@@ -1,0 +1,12 @@
+,TF-IDF + meta LR,Embeddings + meta LR,sample
+Financial,4.3,3.8,paper
+Institutional,19.8,17.0,paper
+Keyword risk,10.3,7.9,paper
+Temporal,2.0,1.8,paper
+Text,46.0,58.7,paper
+Text properties,17.6,10.8,paper
+Financial,2.5,1.8,full
+Institutional,20.8,16.9,full
+Keyword risk,12.7,8.6,full
+Text,54.0,67.3,full
+Text properties,10.0,5.4,full
