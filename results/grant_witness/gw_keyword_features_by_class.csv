@@ -1,0 +1,9 @@
+agency,target_adverse,has_flagged_terms_total,total_flagged_terms_total,flagged_ratio
+EPA,0,0.0,0.0,0.0
+EPA,1,0.007,0.011,0.0
+NIH,0,0.801,7.682,0.018
+NIH,1,0.841,10.384,0.025
+NSF,0,0.766,6.365,0.015
+NSF,1,0.989,24.813,0.056
+SAMHSA,0,0.983,16.573,0.04
+SAMHSA,1,0.833,20.667,0.038

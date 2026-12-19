@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psar"
+version = "1.0.0"
+description = "Predicting science at risk: grant termination (Grant Witness) and data vulnerability (Data Rescue Project)"
+requires-python = ">=3.12"
+# Loose bounds for installing psar into another environment. For exact reproduction of results/ use
+# requirements.txt (exact pins, Python 3.12), which is what `make env` installs.
+dependencies = [
+  "numpy>=2",
+  "pandas>=3",
+  "pyarrow",
+  "scipy",
+  # >=1.8: LogisticRegression honours l1_ratio (the notebooks rely on this);
+  # <1.11: SVC(probability=True) is removed in 1.11. The committed results were produced with 1.9.1.
+  "scikit-learn>=1.8,<1.11",
+  # Pinned exactly: XGBoost results change across versions (3.4.1 shifts test AUC-PR by up to 0.007 vs 3.2.0).
+  "xgboost==3.2.0",
+  "lightgbm>=4",
+  "matplotlib",
+  "seaborn",
+  "shap",
+  "tqdm",
+  "openpyxl",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyter", "nbconvert", "nbclient", "nbformat", "ipykernel"]
+tuning = ["optuna"]
+tables = ["python-docx"]
+upstream = ["sentence-transformers", "torch", "einops", "requests", "pyyaml", "beautifulsoup4", "rapidfuzz", "orjson"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

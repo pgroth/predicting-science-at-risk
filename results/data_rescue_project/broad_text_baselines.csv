@@ -1,0 +1,5 @@
+input,variant,original_label,cv_aucpr,test_aucpr,cv_auc,test_auc,best_C,penalty_actual,paper_cv_aucpr,paper_test_aucpr,paper_cv_auc,paper_test_auc,paper_C,paper_penalty
+Majority,most frequent,DummyClassifier,0.5000 ± 0.0000,0.5,0.5000 ± 0.0000,0.5,,,0.500 ± 0.000,0.5,0.500 ± 0.000,0.5,,
+Keywords (flagged ratio),LR-CV-L2 (lbfgs),LR-CV-L2,0.6552 ± 0.0127,0.6768060836501902,0.6552 ± 0.0127,0.6768060836501901,0.001,L2,0.655 ± 0.013,0.677,0.655 ± 0.013,0.677,0.001,L2
+TF-IDF,LR-CV-L2 (liblinear),LR-CV-L1,0.9936 ± 0.0035,0.9821739176485886,0.9942 ± 0.0028,0.9914846246150731,50.0,L2,0.994 ± 0.003,0.982,0.994 ± 0.003,0.992,50.0,L1
+Embeddings,LR-CV-L2 (lbfgs),LR-CV-L2,0.9891 ± 0.0051,0.9885908331975026,0.9909 ± 0.0035,0.9904726105625353,5.0,L2,0.989 ± 0.005,0.989,0.991 ± 0.003,0.991,5.0,L2

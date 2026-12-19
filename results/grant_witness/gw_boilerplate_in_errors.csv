@@ -1,0 +1,9 @@
+agency,term,outcome,n,share_with_term
+EPA,agreement,FP,9,0.2222222222222222
+EPA,agreement,TN,6,0.0
+EPA,agreement,TP,111,0.8018018018018018
+EPA,agreement,FN,8,0.375
+NIH,supplement,FP,78,0.038461538461538464
+NIH,supplement,TN,825,0.013333333333333334
+NIH,supplement,TP,168,0.08333333333333333
+NIH,supplement,FN,66,0.07575757575757576

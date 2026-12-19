@@ -1,0 +1,6 @@
+agency,abstract_word_count_mean,abstract_word_count_median,title_len_mean,title_len_median,text_len_mean,text_len_median
+EPA,363.9,366.5,62.4,48.0,372.6,374.5
+NIH,394.1,414.0,82.7,78.0,404.8,424.0
+NSF,423.1,414.0,101.4,98.0,435.8,426.0
+SAMHSA,402.3,424.0,77.7,72.0,412.4,434.0
+All,398.9,415.0,83.3,78.0,409.7,425.0

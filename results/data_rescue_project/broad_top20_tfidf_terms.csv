@@ -1,0 +1,41 @@
+class,rank,term,coef
+at risk (DRP),1,state,2.1124934736747427
+at risk (DRP),2,cdc,1.9451224522163066
+at risk (DRP),3,health,1.938267454801352
+at risk (DRP),4,climate,1.6915212897094836
+at risk (DRP),5,influenza,1.6022546165305191
+at risk (DRP),6,summary,1.5068529818742629
+at risk (DRP),7,veterans,1.4380130581982635
+at risk (DRP),8,states,1.423255071888291
+at risk (DRP),9,state summary,1.3937525189654336
+at risk (DRP),10,cdc gov,1.346326625640319
+at risk (DRP),11,deaths,1.300452748710757
+at risk (DRP),12,ncvas,1.2961823791651912
+at risk (DRP),13,ncvas state,1.2961823791651912
+at risk (DRP),14,age,1.2684314183920096
+at risk (DRP),15,gov,1.2558481443650773
+at risk (DRP),16,rates,1.2340831133753385
+at risk (DRP),17,covid,1.2131593643957839
+at risk (DRP),18,avian,1.1641247967009651
+at risk (DRP),19,public,1.1463498048515564
+at risk (DRP),20,covid 19,1.1404341160498428
+not at risk,1,noaa,-1.5862306769067633
+not at risk,2,collected,-1.5577524084615797
+not at risk,3,timeseries,-1.4666729568379069
+not at risk,4,timeseries data,-1.4590044189137898
+not at risk,5,line,-1.196739878962017
+not at risk,6,ocean,-1.1729391572153813
+not at risk,7,data collected,-1.139400332859548
+not at risk,8,tiger,-1.072808722164957
+not at risk,9,coastal,-1.071269804542984
+not at risk,10,water,-1.0340470143343048
+not at risk,11,near,-1.0093658484585564
+not at risk,12,file,-1.008479817042688
+not at risk,13,shapefile,-1.0021997079612577
+not at risk,14,measurements,-0.9552606174100582
+not at risk,15,ncei,-0.9492956015719588
+not at risk,16,multibeam,-0.9371653483671196
+not at risk,17,elevation,-0.9244504672529329
+not at risk,18,station,-0.912991639646082
+not at risk,19,hydrographic,-0.9005711985110925
+not at risk,20,tiger line,-0.8916206522800747

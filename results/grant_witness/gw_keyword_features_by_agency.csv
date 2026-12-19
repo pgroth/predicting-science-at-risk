@@ -1,0 +1,6 @@
+agency,has_flagged_terms_total,has_flagged_word_total,total_flagged_terms_total,total_flagged_terms_title,total_pen_terms_abstract,total_nyt_terms_abstract,flagged_ratio
+EPA,0.006,0.943,0.01,0.01,0.0,0.0,0.0
+NIH,0.809,0.821,8.25,0.168,4.573,3.508,0.02
+NSF,0.911,0.915,18.376,0.121,10.175,8.08,0.042
+SAMHSA,0.983,0.99,16.582,0.0,10.162,6.42,0.04
+All,0.821,0.884,11.398,0.111,6.552,4.735,0.027

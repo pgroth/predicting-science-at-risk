@@ -1,0 +1,17 @@
+condition,repr,reproduced_as,paper_aucpr,original_sample_aucpr,paper_auc,original_sample_auc,full_sample_aucpr,full_sample_auc,diff_vs_paper,change_full_vs_original
+Metadata only,TF-IDF,Metadata only,0.7446,0.7446,0.9314,0.9314,0.713,0.8381,0.0,-0.0316
+Metadata only,Emb,Metadata only (no org_state),0.6975,0.6975,0.8768,0.8768,0.713,0.8381,0.0,0.0155
+Text only,TF-IDF,Text only,0.8955,0.8947,0.9675,0.9675,0.8329,0.9097,-0.0008,-0.0618
+Text only,Emb,Text only,0.8599,0.8555,0.9519,0.9517,0.7473,0.8676,-0.0044,-0.1082
++ keyword risk,TF-IDF,+ keyword risk,0.8949,0.8949,0.967,0.967,0.833,0.9095,0.0,-0.0619
++ keyword risk,Emb,+ keyword risk,0.8579,0.8574,0.9525,0.9523,0.7473,0.8682,-0.0005,-0.1101
++ text properties,TF-IDF,+ text properties,0.8955,0.8948,0.9671,0.967,0.8327,0.9093,-0.0007,-0.0621
++ text properties,Emb,+ text properties,0.8594,0.8592,0.952,0.952,0.7478,0.8677,-0.0002,-0.1114
++ financial,TF-IDF,+ financial,0.8985,0.8985,0.9688,0.9688,0.8388,0.916,0.0,-0.0597
++ financial,Emb,+ financial,0.8587,0.8588,0.9523,0.9523,0.7513,0.8698,0.0001,-0.1075
++ temporal,TF-IDF,+ temporal,0.8948,0.8952,0.9675,0.9677,,,0.0004,
++ temporal,Emb,+ temporal,0.8586,0.8587,0.9515,0.9515,,,0.0001,
++ institutional,TF-IDF,+ institutional,0.9732,0.973,0.9917,0.9916,0.9022,0.9497,-0.0002,-0.0708
++ institutional,Emb,+ institutional,0.9615,0.9615,0.9892,0.9892,0.8415,0.9187,0.0,-0.12
++ all metadata,TF-IDF,+ all metadata,0.9734,0.9735,0.9899,0.9899,0.9073,0.9512,0.0001,-0.0662
++ all metadata,Emb,+ all metadata,0.9628,0.9628,0.989,0.989,0.8433,0.9198,0.0,-0.1195

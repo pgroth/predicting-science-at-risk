@@ -1,0 +1,16 @@
+analysis,pool,model,n_train,n_test,test_positives,test_prevalence,aucpr,auc,setting,seen_aucpr_text,seen_n_test
+held out: Centers for Disease Control and Prevention,sa,Publisher only,1713,801,675,0.8426966292134831,0.8426966292134831,0.5,unseen,,
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,1713,801,675,0.8426966292134831,0.8753592399999276,0.6185773074661962,unseen,0.9526931093785207,178.0
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,1713,801,675,0.8426966292134831,0.8592199462997241,0.562363315696649,unseen,,
+held out: Centers for Medicare & Medicaid Services,sa,Publisher only,2365,149,48,0.3221476510067114,0.3221476510067114,0.5,unseen,,
+held out: Centers for Medicare & Medicaid Services,sa,TF-IDF LR text only,2365,149,48,0.3221476510067114,0.22010452223182234,0.20936468646864687,unseen,0.9086435786435786,32.0
+held out: Centers for Medicare & Medicaid Services,sa,TF-IDF LR text + metadata,2365,149,48,0.3221476510067114,0.20402098052160733,0.1559405940594059,unseen,,
+held out: Department of Veterans Affairs,sa,Publisher only,2195,319,103,0.322884012539185,0.322884012539185,0.5,unseen,,
+held out: Department of Veterans Affairs,sa,TF-IDF LR text only,2195,319,103,0.322884012539185,0.7430703917649653,0.8099604458827759,unseen,0.9416807392813584,53.0
+held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,2195,319,103,0.322884012539185,0.5450710396842093,0.7377292340884574,unseen,,
+held out: HIFLD,sa,Publisher only,2157,357,145,0.4061624649859944,0.4061624649859944,0.5,unseen,,
+held out: HIFLD,sa,TF-IDF LR text only,2157,357,145,0.4061624649859944,0.31366033567298407,0.33713402732595965,unseen,0.7806718288830382,76.0
+held out: HIFLD,sa,TF-IDF LR text + metadata,2157,357,145,0.4061624649859944,0.313258790232304,0.3342225113858165,unseen,,
+held out: U.S. Geological Survey,sa,Publisher only,2214,300,97,0.3233333333333333,0.3233333333333333,0.5,unseen,,
+held out: U.S. Geological Survey,sa,TF-IDF LR text only,2214,300,97,0.3233333333333333,0.41355455297131505,0.622873393936316,unseen,0.89828125,61.0
+held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,2214,300,97,0.3233333333333333,0.2471818377055261,0.34721446346046425,unseen,,

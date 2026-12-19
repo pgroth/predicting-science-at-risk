@@ -1,0 +1,6 @@
+agency,n,start_year (original parse),start_year (ISO8601 fix),award_amount,award_outlaid,award_remaining,org_state,any (original filter),kept (paper sample)
+EPA,616,616,0,0,74,74,0,616,0
+NIH,5796,2844,2844,8,52,52,10,2852,2944
+NSF,1688,0,0,0,1,1,0,1,1687
+SAMHSA,2600,2,2,2,39,39,0,39,2561
+All,10700,3462,2846,10,166,166,10,3508,7192

@@ -1,0 +1,7 @@
+dataset,variant,model,n_masked_tokens,aucpr,auc,aucpr_EPA,aucpr_NIH,aucpr_NSF,top_adverse_terms
+GW,original text,TF-IDF LR text only,0,0.8329040156308899,0.9096985692457287,0.9889622861433984,0.4504248339240563,0.944902188444378,"duke, supplement, agreement, environmental, equity, gender, parent, activities, diversity, subrecipient, black, underrepresented"
+GW,original text,TF-IDF LR text + metadata,0,0.9072849039173159,0.9511676621753021,0.9767257502630834,0.7606285458458276,0.9741536074269843,
+GW,institution & place names removed,TF-IDF LR text only,2987,0.8191170730364736,0.9003050423669954,0.9856099184822208,0.41098526567232774,0.941461637879121,"supplement, agreement, environmental, equity, underrepresented, subrecipient, description, diversity, misinformation, institutions, activities, stem"
+GW,institution & place names removed,TF-IDF LR text + metadata,2987,0.9035642520186495,0.9482594804834005,0.9788548335627871,0.7492860269816326,0.9748539192457347,
+GW,names + grant-mechanism words removed,TF-IDF LR text only,3011,0.8147098442020535,0.8975402139185997,0.9840018385466485,0.4034065455126321,0.9412467012072098,"environmental, equity, description, subrecipient, diversity, underrepresented, activities, institutions, misinformation, stem, gender, activities include"
+GW,names + grant-mechanism words removed,TF-IDF LR text + metadata,3011,0.9016945092367575,0.9474382553132378,0.9779802573889926,0.7458473717192917,0.9742399397778296,

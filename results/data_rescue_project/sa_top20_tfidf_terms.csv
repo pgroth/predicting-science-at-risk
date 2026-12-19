@@ -1,0 +1,41 @@
+class,rank,term,coef
+at risk (DRP),1,usace,1.819538246252106
+at risk (DRP),2,influenza,1.7150647410704012
+at risk (DRP),3,cdc,1.5760599818273529
+at risk (DRP),4,ncvas state,1.5649762903178677
+at risk (DRP),5,usace ienc,1.525442109805175
+at risk (DRP),6,ienc,1.525442109805175
+at risk (DRP),7,climate,1.457200226576502
+at risk (DRP),8,ncvas,1.4552204218192526
+at risk (DRP),9,deaths,1.4004524255644288
+at risk (DRP),10,state summary,1.3096648299715397
+at risk (DRP),11,areas usace,1.279649048033654
+at risk (DRP),12,avian influenza,1.2647494989945038
+at risk (DRP),13,covid,1.2643554640867092
+at risk (DRP),14,avian,1.2466552285774446
+at risk (DRP),15,health,1.22785584162754
+at risk (DRP),16,death,1.2147349715234628
+at risk (DRP),17,climate change,1.1351037322393902
+at risk (DRP),18,covid 19,1.1348192720714483
+at risk (DRP),19,fy2023,1.1127919341429544
+at risk (DRP),20,cdc gov,1.0936449641857973
+not at risk,1,veterans,-1.1981287893421726
+not at risk,2,veteran,-1.1798912898485445
+not at risk,3,medicaid,-1.1526502442801445
+not at risk,4,benefits,-1.1152109664689587
+not at risk,5,application,-1.03631348082666
+not at risk,6,type,-1.0331404940816604
+not at risk,7,files,-0.8944608080140002
+not at risk,8,program,-0.8758079003739203
+not at risk,9,transportation,-0.8723025861511501
+not at risk,10,report,-0.853350925887214
+not at risk,11,service,-0.8502025810534535
+not at risk,12,insurance,-0.8444791267666342
+not at risk,13,geological survey,-0.8313796528262265
+not at risk,14,va,-0.8156792568486216
+not at risk,15,geological,-0.7954513089269016
+not at risk,16,point,-0.7668761929581855
+not at risk,17,benefit,-0.7430195025890294
+not at risk,18,usa,-0.7349921872319027
+not at risk,19,facts,-0.724607138943165
+not at risk,20,field,-0.7197188286869666

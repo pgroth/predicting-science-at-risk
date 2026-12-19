@@ -1,0 +1,9 @@
+group,fields,All,Pos,Neg
+"Text (title, abstract)","title, abstract",0.01,0.0,0.01
+Sentence embeddings,title/abstract emb.,0.0,0.0,0.0
+Keyword risk,derived from text,0.0,0.0,0.0
+Text properties,derived from text,0.0,0.0,0.0
+Financial,award amount/outlaid/remaining,1.55,2.71,1.12
+Institutional,recipient state,0.09,0.21,0.05
+Any imputed metadata field,,1.64,2.92,1.18
+Start date (not used in models),start date,26.6,36.42,22.99

@@ -1,0 +1,9 @@
+agency,target_adverse,n,share_missing
+EPA,0,64,0.0
+EPA,1,552,0.0
+NIH,0,4578,0.393
+NIH,1,1218,0.858
+NSF,0,589,0.0
+NSF,1,1099,0.0
+SAMHSA,0,2594,0.0
+SAMHSA,1,6,0.333

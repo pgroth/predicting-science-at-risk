@@ -1,0 +1,37 @@
+model,features,repr,condition,paper,original_sample,full_sample,diff_vs_paper,change_full_vs_original
+LinearSVC,Text,TF-IDF,Text TF-IDF,0.907,0.906,0.808,-0.001,-0.098
+LinearSVC,Text,Emb,Text Emb,0.898,0.898,0.811,0.0,-0.087
+LinearSVC,Meta,TF-IDF,Metadata,0.978,0.978,0.865,0.0,-0.113
+LinearSVC,Meta,Emb,Metadata,0.978,0.978,0.865,0.0,-0.113
+LinearSVC,Comb.,TF-IDF,Text+Meta TF-IDF,0.979,0.979,0.899,0.0,-0.08
+LinearSVC,Comb.,Emb,Text+Meta Emb,0.982,0.982,0.907,0.0,-0.075
+RandomForest,Text,TF-IDF,Text TF-IDF,0.892,0.889,0.782,-0.003,-0.107
+RandomForest,Text,Emb,Text Emb,0.89,0.891,0.81,0.001,-0.081
+RandomForest,Meta,TF-IDF,Metadata,0.976,0.976,0.916,0.0,-0.06
+RandomForest,Meta,Emb,Metadata,0.976,0.976,0.916,0.0,-0.06
+RandomForest,Comb.,TF-IDF,Text+Meta TF-IDF,0.927,0.927,0.865,0.0,-0.062
+RandomForest,Comb.,Emb,Text+Meta Emb,0.937,0.938,0.859,0.001,-0.079
+LightGBM,Text,TF-IDF,Text TF-IDF,0.899,0.898,0.844,-0.001,-0.054
+LightGBM,Text,Emb,Text Emb,0.917,0.917,0.834,0.0,-0.083
+LightGBM,Meta,TF-IDF,Metadata,0.977,0.976,0.927,-0.001,-0.049
+LightGBM,Meta,Emb,Metadata,0.977,0.976,0.927,-0.001,-0.049
+LightGBM,Comb.,TF-IDF,Text+Meta TF-IDF,0.968,0.969,0.943,0.001,-0.026
+LightGBM,Comb.,Emb,Text+Meta Emb,0.986,0.985,0.938,-0.001,-0.047
+XGBoost,Text,TF-IDF,Text TF-IDF,0.907,0.907,0.848,0.0,-0.059
+XGBoost,Text,Emb,Text Emb,0.919,0.916,0.834,-0.003,-0.082
+XGBoost,Meta,TF-IDF,Metadata,0.968,0.976,0.93,0.008,-0.046
+XGBoost,Meta,Emb,Metadata,0.968,0.976,0.93,0.008,-0.046
+XGBoost,Comb.,TF-IDF,Text+Meta TF-IDF,0.979,0.977,0.941,-0.002,-0.036
+XGBoost,Comb.,Emb,Text+Meta Emb,0.988,0.988,0.942,0.0,-0.046
+HistGradBoost,Text,TF-IDF,Text TF-IDF,0.882,0.901,0.836,0.019,-0.065
+HistGradBoost,Text,Emb,Text Emb,0.908,0.914,0.832,0.006,-0.082
+HistGradBoost,Meta,TF-IDF,Metadata,0.984,0.984,0.913,0.0,-0.071
+HistGradBoost,Meta,Emb,Metadata,0.984,0.984,0.913,0.0,-0.071
+HistGradBoost,Comb.,TF-IDF,Text+Meta TF-IDF,0.977,0.971,0.934,-0.006,-0.037
+HistGradBoost,Comb.,Emb,Text+Meta Emb,0.988,0.99,0.924,0.002,-0.066
+MLP,Text,TF-IDF,Text TF-IDF,0.907,0.908,0.841,0.001,-0.067
+MLP,Text,Emb,Text Emb,0.902,0.899,0.829,-0.003,-0.07
+MLP,Meta,TF-IDF,Metadata,0.982,0.982,0.897,0.0,-0.085
+MLP,Meta,Emb,Metadata,0.982,0.982,0.897,0.0,-0.085
+MLP,Comb.,TF-IDF,Text+Meta TF-IDF,0.983,0.983,0.912,0.0,-0.071
+MLP,Comb.,Emb,Text+Meta Emb,0.984,0.984,0.91,0.0,-0.074

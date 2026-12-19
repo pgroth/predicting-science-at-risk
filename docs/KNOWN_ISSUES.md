@@ -1,0 +1,320 @@
+# Known issues
+
+This file has three parts:
+
+- **(a)** statements in the submitted manuscript that the code does not support, or that change in the rebuilt repository
+- **(b)** bugs in the original code that have been fixed, and where
+- **(c)** limitations that remain, and the parts that cannot be reproduced offline
+
+Paths to CSVs are relative to `results/`. "GW nn" means `grant_witness/nn_*.ipynb` and "DRP nn" means
+`data_rescue_project/nn_*.ipynb`. Item-by-item status is in [RESULTS.md](RESULTS.md) and the reasoning behind each
+choice is in [DECISIONS.md](DECISIONS.md). Data files and how to obtain the missing ones are in [DATA.md](DATA.md).
+
+## (a) Paper statements that are not supported or have changed
+
+### Substantive (they change an interpretation)
+
+**a1. Figure 4, broad pool, embeddings: "the dense representation accounts for most of the predictive performance (95.8%)".**
+
+- **What is wrong.** This comes from a bug. Original cell 127 of 06_01 reused the TF-IDF model's SHAP values and a stale
+  preprocessor (fixed, see b11).
+- **Corrected values** (DRP 06_01 §6, `data_rescue_project/broad_shap_group_shares.csv`, figure `drp_broad_shap_groups.png`):
+  embeddings 49.4%, flagged terms 20.5%, access level 10.3%, engagement 8.0%, text properties 6.7%, completeness 5.2%.
+  With a training-mean background the embeddings share is 49.1%. The original notebook's own correct printout (cell 114)
+  was 50.3%.
+- **What should change.** Embeddings carry about half of the attribution. Metadata carries the other half, led by
+  flagged terms.
+
+**a2. Figure 4, same-agency pool, embeddings: 94.6% embeddings.**
+
+- **Why it is misleading.** The value is reproduced exactly (`emb_meta_pct_original` in
+  `data_rescue_project/sa_shap_group_shares.csv`). But the embeddings model was given a reduced metadata set with no
+  flagged-term or text-property features, while the TF-IDF panel used all metadata.
+- **Symmetric values.** With the same metadata for both models: embeddings 69.2%, flagged 12.4%, text properties
+  13.8% (DRP 06_02 §6). The two panels in the published figure are not comparable.
+
+**a3. GW sample: "the final dataset is 11,434 rows (missing abstracts removed)".**
+
+- **What the data show.**
+  - 11,434 is the count *before* de-duplication, and it still includes 290 rows with no abstract.
+  - The models use 10,700 rows after `drop_duplicates('abstract')`, which also collapses the 290 nulls into 1 row
+    (`grant_witness/gw_sample_flow.csv`).
+- **Sample used for the submitted numbers.** All GW model numbers in the submitted paper come from a complete-case
+  sample of 5,761 / 1,431 rows, which has **no EPA grants**. A date-parsing bug dropped all 616 EPA grants, plus 2,852
+  NIH, 39 SAMHSA and 1 NSF row (`grant_witness/original_sample_dropped_rows.csv`).
+- **Selection on the outcome.** Start date is missing for 85.8% of NIH positives vs 39.3% of NIH negatives, so the
+  dropped NIH rows are mostly positives. The sample was selected on the outcome (`gw_start_date_missing_by_agency.csv`).
+- **Corrected sample.** On the corrected 10,700-grant sample (GW 04), every model number is lower. See a5.
+
+**a4. Table 6 (DRP top-20 terms, climate 9.562, veterans 7.321, …) cannot be reproduced.**
+
+- **No producing code.** No code in the repository produced it.
+- **Regenerated with a defined model** (DRP 06_01 §7, 06_02 §7; DECISIONS D14):
+  - Broad pool: 9 of the 20 published terms appear, and the top coefficient is 2.11.
+  - Same-agency pool: 8 of 20 appear.
+  - **veterans (−1.20) and housing (−0.10) have negative SA coefficients**, and veterans is the strongest not-at-risk term
+    (`data_rescue_project/sa_table6_terms_check.csv`).
+- **Conclusion.** The published table is not from the SA pool. It may come from the broad pool with a larger C, but this
+  could not be confirmed.
+
+**a5. GW performance claims that hold only on the original (no-EPA) sample.**
+
+- §4: "the best performing model feature combination reach a greater than 0.98 AUC-PR" for both tasks. On the
+  corrected GW sample the best is 0.943 (LightGBM, Text+Meta TF-IDF).
+- §4.1: "all models except RandomForest achieved test AUC-PR values above 0.97" once institutional metadata is
+  included. On the corrected sample the Text+Meta TF-IDF values range from 0.865 (RF) to 0.943 (LightGBM).
+- These values are xgboost 3.2.0 values (`general/revision/results/gw_model_comparison_full.csv`), which GW 04
+  reproduces under xgboost 3.2.0.
+- The LR refit falls as well: TF-IDF text only 0.8955 → 0.8329, + all metadata 0.9734 → 0.9073
+  (`grant_witness/gw_lr_refit.csv`).
+
+**a6. §4.1: "removing institutional features (org_state) increases NIH false negatives from 1 to 24".**
+
+- **Original sample.** The original sample gives 2 → 24 (GW 07 §5, `grant_witness/original_sample_per_agency.csv`). The "1"
+  came from a stale evaluation run on a 1,422-row test set that no longer exists.
+- **Corrected sample.** On the corrected sample the change is 66 → 119; text only gives 130 (GW 05 §3,
+  `grant_witness/gw_per_agency_errors.csv`, Table A3).
+
+**a7. §4.1: "False positives frequently contain agency-specific boilerplate (EPA cooperative agreement, NIH supplement-mechanism vocabulary)".**
+
+This claim is weak on the corrected sample (GW 05 §5, `grant_witness/gw_boilerplate_in_errors.csv`):
+
+- 'agreement' appears in 22% of EPA false positives, compared with 80% of EPA true positives.
+- 'supplement' appears in 3.8% of NIH false positives, compared with 1.3% of true negatives.
+
+NIH false positives are mostly diversity and training programmes (R25, T32) and Duke or North Carolina grants. EPA false
+positives are mostly PFAS research. The original test set used for this claim had no EPA rows.
+
+**a8. §5.2: "Datasets with more keywords were consistently assigned higher vulnerability scores."**
+
+The committed outputs do not support this:
+
+- **Broad pool.** Rescued records have *fewer* catalogue keywords than negatives: mean 7.37 vs 19.70. The LR-CV
+  metadata coefficient for `n_keywords` is −1.60 (`data_rescue_project/broad_univariate_auc.csv`,
+  `broad_metadata_coefficients.csv`).
+- **Same-agency pool.** The difference is negligible: 7.37 vs 7.66, coefficient +0.04 (`sa_*` equivalents).
+
+Please check which model this sentence was based on.
+
+**a9. §4.1 term statistics.**
+
+- "supplement … 90% NIH" is 88.9%, "agreement … 86% EPA" is 85.7%, and EPA's 95% is 94.7%. These match.
+- **"NIH 65%" is 58.1%.** That is the share of NIH grants containing 'supplement' that were terminated or frozen
+  (`grant_witness/gw_agency_specific_terms.csv`, `gw_term_agency_profile.csv`).
+- On the corrected sample, the third-largest SHAP group is keyword risk (12.7% / 8.6%), not text properties (10.0% /
+  5.4%) (`grant_witness/gw_shap_groups.csv`).
+
+### Labels, descriptions and methods text
+
+**a10. "L1" penalty labels (App. H).**
+
+"GW Embeddings C=2 L1" and "DRP Broad TF-IDF C=50 L1" were actually **L2** models. The original code passed
+`l1_ratio=1.0` with the default `penalty='l2'`, and the scikit-learn of that run ignored it. The same-agency "L1"
+variants in DRP 06_02 *were* true L1, but none of them appears in the paper. App. F's "L1 (liblinear) & L2 (lbfgs)"
+should be "L2 (liblinear and lbfgs)" for the reported baselines.
+
+**a11. Table 13 / §4.1 "Table 3", Emb "Metadata" row (0.6975 / 0.8768).**
+
+The original notebook redefined `ablation_runs`, so this row is a metadata model **without org_state**. The TF-IDF
+column's 0.7446 includes org_state. GW 07 reproduces both values. The canonical full-sample rows are equal by
+construction.
+
+**a12. §3.1.2: negatives exclude the 1,313 positives "for which normalised titles matched".**
+
+The code (DRP 03 / 05) excludes a data.gov record if its raw title, identifier **or** slug matches a positive. This
+removes 983 rows.
+
+The near-duplicate step (514,352 → 269,083 data.gov records, DRP 03) is not described in the paper at all.
+
+**a13. §3.1.2: broad pool "99% federal, 1% non-federal".**
+
+The committed `05_broad_nb.parquet` is **100% federal**: 1,313 negative rows but only 1,299 unique identifiers. Cell 24
+of DRP 05 read the federal pool twice (b12). The corrected pool changes no conclusion: the largest change over 18 refit
+cells is 0.0056 (DRP 09 §10, `data_rescue_project/corrected_pool_*.csv`).
+
+**a14. §3.3.3: "Candidates were ranked by a composite of PU score and embedding centroid similarity".**
+
+The original code ranked by PU score only, and the paper gives no formula. DRP 08 now offers `RANK_BY = "composite"`
+(the mean of percentile ranks), but the default stays `"pu"`.
+
+**a15. §3.3.3: "We trained classifiers on … a more difficult same-agency pool".**
+
+No such PU run existed in the original code. DRP 08 now has `POOL_SCOPE = "same_agency"`, but it has never been run on
+the real pool.
+
+**a16. §4.3 PU summary.**
+
+- **Mean and median.** "mean score was 0.937 with a median of 0.993" does not appear in any output. The original run
+  printed 0.931 / 0.991.
+- **Other numbers.** The 6 low / 11 medium tier counts, n = 263, 8,594 / 268,100 (3.2%), 6,419, 4,410 and 93.5% match the
+  original outputs.
+- **Figure reference.** The text cites "Figure 3" for the histogram; it is Figure 5.
+
+**a17. §3.2: nomic-embed-text-v1.5 "maximum sequence length of 8192 tokens".**
+
+Both embedding notebooks (GW 02, DRP 04) truncate at `max_seq_length = 1024`. In the DRP token diagnostic, 0.1% of
+texts exceed 2,048 tokens and the 99th percentile is 965.
+
+**a18. App. F: "MLP (PyTorch)" with dropout, BatchNorm, cosine annealing and `pos_weight`.**
+
+No PyTorch MLP exists. All three modelling notebooks use sklearn `MLPClassifier`.
+
+"LinearSVC Optuna TPE, 80" holds only for DRP SA. GW used 50 trials and the DRP broad pool used 20 (80 for XGBoost).
+
+**a19. Table 21: MLP, TF-IDF, Text only.**
+
+The paper prints `hidden_layer_sizes=(512, 256)`. The run used (512, 128) (`config/drp_sa_optuna_best_params.json`).
+This is the only mismatch among 384 checked hyperparameter values.
+
+**a20. Table 15 CV columns.**
+
+The CV columns are not regenerated by default (`RUN_MODEL_CV = False` in GW 04). On the corrected sample, they need
+the flag set to True, which takes about 5 times the runtime.
+
+**a21. GW Table 4 ("Top 20 TF-IDF terms", duke 5.026).**
+
+No code produced this table. The regenerated table (`grant_witness/gw_top_terms.csv`, default C) recovers 17 of the 20
+terms; political, predict and texas are missing. Its coefficients are smaller (duke 3.55).
+
+**a22. §3.2 GW metadata "temporal features (start year)".**
+
+Start year is dropped from the corrected sample because its missingness encodes the outcome (DECISIONS D2). The
+"+ temporal" row of Table 13 and the temporal SHAP share have no corrected-sample equivalent.
+
+**a23. §4.2 SA text-only TF-IDF "0.915" vs Table 4 SA TF-IDF "0.933".**
+
+These are two different TF-IDF configurations:
+
+- Table 4: 5,000 features with grid-searched C=5.
+- Table 5: 10,000 features with C=1.
+
+Both are reproduced, but the paper does not say they differ.
+
+**a24. Numbering and references.**
+
+- "Table 3" and "Table 4" are each used twice.
+- §4.2 cites "Table 5" for the model-family comparison; it should cite Tables 18 and 20.
+- Tables 8–12 and Appendices E, G and I do not exist.
+- The Appendix A and Appendix B bodies are empty.
+- The Appendix D prompt refers to sheet and column names that are not in the committed
+  `02_01_all_matches_checked.xlsx`.
+- §3.1.2 counts (2,972 datasets; 71.8%; 99%) use mixed denominators: projects vs resource rows. The committed snapshot
+  has 2,958 projects and 3,023 resource rows.
+
+**a25. Draft revision text (local only, not in the repository).**
+
+- **Start-date statistic.** It says start date is missing for "98% of terminated NIH grants but 39%" of others. The
+  committed EDA table reports 85.8% for all NIH *positives* (terminated + frozen). Please make sure the sentence says
+  "terminated", not "positive".
+- **NIH temporal prevalence.** The NIH temporal sentence "0.28 against 0.21 within-agency prevalence" uses the
+  random-split NIH prevalence (0.206). The NIH prevalence in the temporal test set is **0.264**
+  (`grant_witness/gw_temporal_split.csv`), so the temporal text model (0.278) is barely above it.
+
+## (b) Bugs in the original code that are fixed
+
+| # | Bug | Where it was | Fix (where) | Effect |
+|---|---|---|---|---|
+| b1 | EPA start dates unparseable, so every EPA grant was dropped as incomplete | GW 04 date handling | ISO8601 parsing in `psar.gw.parse_dates` / `load_gw("full")`. Reproduced on purpose only in `load_gw("paper")`. | Corrected sample includes EPA (DECISIONS D1) |
+| b2 | `dfs` list/dict rebinding, `dfs.remove('cdc')` AttributeError, CDC KeyError in the keyword step | GW 01 | GW 01 (dict of frames; CDC popped before keyword features) | none (outputs identical in shape) |
+| b3 | Broken GW chain: 04 read a Google Drive path, 05 read a predictions file that was never written, and `03_full.csv` was an orphan with different columns (05 cell 33 KeyError) | GW 03/04/05 | `psar.gw.load_gw*` everywhere; 04 writes `grant_witness/test_predictions.csv`, which 05 and 06 read | 05 is now consistent with 04 |
+| b4 | Cell 12 used a stale `df` | GW 03 | removed | none |
+| b5 | `ablation_runs` redefined, so the Emb "Metadata only" model had no state | GW 04 cells 68/73 | `psar.gw.gw_conditions`; the no-state variant is kept as an explicit extra row in GW 07 | see a11 |
+| b6 | Cells with undefined names (spaCy "proper noun strip" cells 150–162; evaluation cells with undefined `cv`; confusion cell 75 with a stale `pipe`) | GW 04 | dropped (masking is done in GW 06 §8) | none on paper |
+| b7 | Grouped-CV labels came from Python `hash()`, which is salted per process, so the folds were not reproducible | `general/revision` | `psar.gw.gw_groups` (deterministic) | GW Table A2 grouped values shift by ≤ 0.001 in the mean |
+| b8 | `from banned_words import add_flagged_column`: ImportError | DRP 01 | `psar.keywords.add_flagged_column_vectorized` (and an alias in the `banned_words.py` shim) | none downstream |
+| b9 | The cell 70 reload of `02_dgf.parquet` dropped `title_norm`, giving a KeyError in cell 94; cell 65 wrote to the working directory | DRP 02 | DRP 02 | none |
+| b10 | Read a non-existent `03_03_…parquet` (FileNotFoundError); `title_topic` NaN for all rows under pandas ≥ 3 | DRP 03 | DRP 03 (`.assign(title_topic=g.name)`) | none on models |
+| b11 | Embeddings SHAP panel reused the TF-IDF `sv` and a stale `meta_pre` | DRP 06_01 cell 127 | DRP 06_01 §6 | Figure 4 embeddings 95.8% → 49.4% (a1) |
+| b12 | The non-federal pool read the federal file again (100% federal broad pool, 14 duplicated identifiers) | DRP 05 cell 24 | DRP 05 (upstream); offline rebuild in DRP 09 §10 | ≤ 0.0056 (a13) |
+| b13 | PU scores attached by position to an unshuffled frame, and nearest-neighbour similarities indexed by a re-sorted index | DRP 08 cells 23/37/45 | DRP 08 (score and carry IDs on `pu_sample`) | Original top candidates, the high-tier agency breakdown (NOAA 2,517, Census 2,086, …) and the nearest-neighbour check were wrong. Tier counts and holdout figures were unaffected. |
+| b14 | SVC unseeded; cupy imported at module level | DRP 08 | `SVC(random_state=bag_seed)`; cuML optional | deterministic CPU runs |
+| b15 | Output names did not match the inputs of the next step (files renamed by hand) | DRP 04 | DRP 04 writes `04_*_nomic.parquet` | none |
+| b16 | The class-mean TF-IDF vectoriser was fit on all records, including the test set | DRP 07 | fit on the training split only | descriptive tables only |
+| b17 | `l1_ratio` ignored (the "L1" models were L2). Under scikit-learn 1.9 the same code would silently fit true L1. | GW 04, DRP 06_01 | explicit L2/liblinear with an honest label | none (a10) |
+| b18 | LightGBM bootstrap used float32 metadata (0.9416) instead of the Table 3 matrices (0.9426) | `general/revision/robustness_analyses.py` | GW 06 reads 04's float64 predictions | GW Table A4 LightGBM row |
+| b19 | Colab / Google Drive paths, `sys.path` hacks, a personal e-mail in DataCite requests, unpinned portal scrape, uncached API responses | all notebooks; DRP 01 | `psar.paths`; `DATACITE_MAILTO`; `PORTAL_REF` with the commit SHA recorded; DataCite cache | none |
+
+**Known bugs documented but deliberately not fixed** (fixing them would change the frozen data):
+
+- **Case-sensitive `total_*` keyword counts in the committed files.** For EPA, `has_flagged_terms_total` is 0.0075
+  stored vs 0.948 recomputed. See `psar.keywords` and DECISIONS D5.
+- **DRP 02 `get_best_abstract`.** NaN handling quirk and the drop of dgm-sourced rows.
+- **DRP 01 double merge.** The DataCite merge ran twice in the original, producing `_x/_y` columns.
+- **Exclusion rule.** Records are excluded by title OR identifier OR slug (a12).
+
+## (c) Remaining limitations and parts that cannot be reproduced offline
+
+**c1. PU learning (paper §4.3, Figure 5, §5 "93.5%").**
+
+The full run needs `data_rescue_project/00_data/05_nondrp.parquet` (268,100 rows with embeddings, several GB). It is
+not committed, and nothing in the repository can rebuild it without the data.gov dump and a GPU. A text-only
+`05_nondrp_text.parquet` would be enough for the paper's TF-IDF PU run. The fixed DRP 05 writes it, but it has not been
+generated yet.
+
+Without either file, DRP 08 runs in SMOKE mode on a 14,016-record stand-in pool. Its outputs are not paper results.
+Even with the file, a CPU sklearn run will not equal the original cuML GPU run bit for bit. Estimated runtime is 0.5–1 h
+for 115 bags on 10 cores, plus 30+ min for the 200-bag diagnostic; this has not been measured.
+
+The convergence diagnostic (115 bags) was run on Nomic embeddings and then applied to the TF-IDF run.
+
+**c2. Upstream data collection.**
+
+- GW raw CSVs: manual download from grant-witness.us, with no recorded date or hash. The committed copy is the snapshot.
+- DRP portal scrape: the original was unpinned, and the live portal has changed (2,972 then vs 2,958 now).
+- DataCite responses: the originals were not cached.
+- data.gov full dump (`datagov_full.jsonl`) and Harvard LIL mirror (`metadata.jsonl`): not committed, no provenance.
+- LLM-assisted match check (Claude Opus 4.6) and the 20% manual check: frozen in `02_01_all_matches_checked.xlsx`,
+  with no log of prompts or outputs.
+
+**c3. Embeddings.**
+
+GW 02 and DRP 04 need a GPU (or hours on CPU) and network access. The Hugging Face model revision was never pinned, and
+the committed vectors are GPU fp16, so recomputed embeddings will differ slightly. The committed parquets are canonical.
+
+The GW parquets carry embeddings keyed only by row order, and `grant_id` has 26 duplicates. Any rebuild must join by
+position.
+
+**c4. Optuna searches.**
+
+The original searches ran on GPUs (XGBoost cuda, LightGBM gpu, CatBoost GPU). Only their best parameters are used
+(`config/*.json`). `RUN_OPTUNA = True` re-searches on CPU and will select different parameters. The DRP CatBoost
+searches were interrupted and have no stored parameters.
+
+**c5. Library-version sensitivity.**
+
+- xgboost must be 3.2.0 to match the GW XGBoost cells and the revision CSVs. 3.4.1 shifts them by up to 0.0071.
+- scikit-learn must be < 1.11; it was run with 1.9.1. `SVC(probability=True)` is removed in 1.11.
+- CPU vs GPU and scikit-learn version differences explain the remaining model-family gaps vs the paper: ≤ 0.0051 for
+  DRP broad, ≤ 0.0068 for DRP SA, and up to 0.019 for one GW original-sample cell.
+
+**c6. Keyword features.**
+
+The committed keyword columns come from an older counter version that is not in git history. Re-running GW 01 or DRP 05
+produces different `total_*` features (DECISIONS D5).
+
+**c7. Hand-made figures.**
+
+Figures 1 and 2 are diagrams. Figure 1 is in `data_rescue_project/00_figures/drp_preprocessing_*.png`. Figure 2 has no
+file in the repository.
+
+**c8. Small or fragile evaluation subsets.**
+
+- **SAMHSA.** One positive in the GW test set, so per-agency results omit it.
+- **DRP temporal split (Table A9).** Approximate. It uses the tracker's last-modified date, excludes a January 2026 bulk
+  edit (1,237 tracker entries) and unmatched titles, and keeps only 355 positives.
+- **SHAP background.** DRP SHAP shares depend on the random background draw: SA TF-IDF text ranges from 47.5 to 50.5
+  over 10 draws.
+
+**c9. Broad-pool label leakage.**
+
+This is a design limitation, not a bug. Broad-pool negatives were chosen to contain no banned words, so text features
+partly reconstruct the sampling rule. The paper discusses this in §5.1. The identity baselines show how much a
+publisher prior alone achieves: 0.963 on the broad pool vs 0.718 on the same-agency pool
+(`data_rescue_project/identity_baselines.csv`).
+
+**c10. Run order and runtimes.**
+
+- GW 06 reads GW 04's outputs, so 04 must run first.
+- GW 07 reads 04's CSVs and falls back to `general/revision/results/`.
+- DRP 06_01 and 06_02 take about 1 h each on a loaded laptop, mostly the six-family refit; expect 15–20 min on an idle
+  machine for 06_02.

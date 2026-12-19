@@ -1,0 +1,9 @@
+feature,All,Pos,Neg
+award_amount,0.09,0.1,0.09
+award_outlaid,1.55,2.71,1.12
+award_remaining,1.55,2.71,1.12
+start_date_original,26.6,36.42,22.99
+org_state,0.09,0.21,0.05
+org_name,0.01,0.0,0.01
+abstract,0.01,0.0,0.01
+project_title,0.01,0.0,0.01

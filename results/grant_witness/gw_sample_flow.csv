@@ -1,0 +1,7 @@
+step,n
+"Raw rows, 4 agencies with abstracts (CDC excluded)",11434
+  of which missing abstract,290
+Removed by drop_duplicates('abstract'),734
+Modelling sample,10700
+  train,8560
+  test,2140

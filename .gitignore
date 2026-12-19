@@ -207,3 +207,23 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# ---- project-specific ----
+# Office lock files
+~$*
+# Local-only manuscript material (kept out of version control on purpose)
+general/*.docx
+general/tables/
+general/revision/proposed_text.md
+general/revision/revision_tables.docx
+general/revision/revision_tables.md
+# Generated Word tables (scripts/make_tables.py)
+results/tables/
+# SMOKE-mode outputs of 08_pulearning (not paper results)
+results/**/*_SMOKE.*
+# Rebuilt pools from 05_negativeclass (never overwrite committed canonical files)
+data_rescue_project/00_data/rebuild/
+# Optional large inputs that are not committed (see docs/DATA.md)
+data_rescue_project/00_data/05_nondrp*.parquet
+data_rescue_project/00_data/datagov_full.jsonl
+data_rescue_project/00_data/metadata.jsonl

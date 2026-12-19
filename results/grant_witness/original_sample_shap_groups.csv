@@ -1,0 +1,7 @@
+group,TF-IDF + meta LR,Embeddings + meta LR,paper TF-IDF,paper Emb
+Financial,4.3,3.8,,
+Institutional,19.8,17.0,19.9,16.5
+Keyword risk,10.3,7.9,,
+Temporal,2.0,1.8,,
+Text,46.0,58.7,46.5,58.7
+Text properties,17.6,10.8,,

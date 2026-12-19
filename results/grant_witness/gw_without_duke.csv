@@ -1,0 +1,13 @@
+sample,model,n_test,aucpr,auc,nih_aucpr,nih_prevalence,terms
+all grants,Text only,2140.0,0.8329040156308899,0.9096985692457287,0.4504248339240563,0.20580474934036938,
+all grants,+ institutional,2140.0,0.9021672537371015,0.9496563411584943,0.7298743584219928,0.20580474934036938,
+all grants,+ all metadata,2140.0,0.9072849039173159,0.9511676621753021,0.7606285458458276,0.20580474934036938,
+all grants,org_state prior only,2140.0,0.4961659200313235,0.740753437977497,,,
+all grants,org_name prior only,2140.0,0.771372561461643,0.9183858869287401,,,
+all grants,top adverse terms,,,,,,"duke, supplement, agreement, environmental, equity, gender, parent, activities, diversity, subrecipient, black, underrepresented, misinformation, lab, description"
+Duke removed,Text only,2110.0,0.8416545007426587,0.917528696401004,0.4479321794973351,0.18828828828828828,
+Duke removed,+ institutional,2110.0,0.8987171901322494,0.949271227518673,0.6861668309309418,0.18828828828828828,
+Duke removed,+ all metadata,2110.0,0.9042962991615824,0.9511078905330173,0.7196061030953195,0.18828828828828828,
+Duke removed,org_state prior only,2110.0,0.4587970903442172,0.7300041190727069,,,
+Duke removed,org_name prior only,2110.0,0.7614924650074245,0.9166564565006086,,,
+Duke removed,top adverse terms,,,,,,"supplement, agreement, environmental, diversity, equity, parent, gender, underrepresented, findings, subrecipient, stem, misinformation, lab, black, description"

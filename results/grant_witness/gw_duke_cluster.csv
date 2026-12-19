@@ -1,0 +1,7 @@
+item,n
+Duke University grants,186
+  positives,176
+  in test split,30
+NIH Frozen Funding grants,157
+  of which Duke University,156
+NIH positives,1218

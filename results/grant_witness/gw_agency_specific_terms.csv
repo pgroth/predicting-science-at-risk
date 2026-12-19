@@ -1,0 +1,13 @@
+term,agency,n_with_term,share_of_term_occurrences,positive_rate_with_term,agency_positive_rate
+supplement,EPA,4,0.026,0.75,0.896
+supplement,NIH,136,0.889,0.581,0.21
+supplement,NSF,5,0.033,0.8,0.651
+supplement,SAMHSA,8,0.052,0.0,0.002
+agreement,EPA,431,0.857,0.947,0.896
+agreement,NIH,11,0.022,0.091,0.21
+agreement,NSF,2,0.004,0.5,0.651
+agreement,SAMHSA,59,0.117,0.0,0.002
+duke,EPA,0,0.0,,0.896
+duke,NIH,51,0.944,0.922,0.21
+duke,NSF,2,0.037,0.0,0.651
+duke,SAMHSA,1,0.019,0.0,0.002

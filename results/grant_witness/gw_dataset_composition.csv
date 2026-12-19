@@ -1,0 +1,12 @@
+panel,label,N,Pos,Neg,Prev_pct
+A. Class composition,All grants,10700,2875,7825,26.87
+A. Class composition,EPA,616,552,64,89.61
+A. Class composition,NIH,5796,1218,4578,21.01
+A. Class composition,NSF,1688,1099,589,65.11
+A. Class composition,SAMHSA,2600,6,2594,0.23
+B. Splits,Train (5-fold CV pool),8560,2300,6260,26.87
+B. Splits,Held-out test,2140,575,1565,26.87
+C. Test split by agency,EPA,134,119,15,88.81
+C. Test split by agency,NIH,1137,234,903,20.58
+C. Test split by agency,NSF,344,221,123,64.24
+C. Test split by agency,SAMHSA,525,1,524,0.19
