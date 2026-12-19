@@ -21,8 +21,10 @@ the code does not support are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Notebook in
   `results/figures/drp_*.png`.
 - GW figures are in `results/figures/`.
 
-To regenerate the paper's DRP numbers run the DRP notebooks with `PSAR_DRP_SNAPSHOT=2026-02` (or
-`make drp SNAPSHOT=2026-02`); by default they now run on 2026-12.
+To regenerate the paper's DRP numbers run `make drp SNAPSHOT=2026-02` (it executes scratch copies of the notebooks in
+`build/notebooks/2026-02/`, so the committed notebooks keep their 2026-12 outputs; see PIPELINE.md); by default the
+notebooks run on 2026-12. `data_rescue_project_2026-02/sa_popularity_ablation.csv` and `series_unseen_test.csv` are
+supplementary robustness outputs on the paper data, not paper results.
 
 **Notebooks.** Notebook names are relative to `grant_witness/` (GW) or `data_rescue_project/` (DRP). A section number
 such as "04 §3" means section 3 of `grant_witness/04_modeling.ipynb`.
@@ -310,6 +312,7 @@ saved cuML run, which cannot be repeated offline.
 | `broad_snapshot_comparison`, `sa_snapshot_comparison`, `robustness_snapshot_comparison` | 06_01 §8, 06_02 §9, 09 §12 | per-notebook comparison with the 2026-02 folder |
 | `series_unseen_test` | 09 §3 | test records with seen / unseen series; training purged of test series |
 | `pu_related_scores` | 08 | PU scores of the 93 records in a positive's series or collection |
+| `pu_holdout_split_comparison` | 08 §5 | holdout coverage: series-grouped split (headline) vs the random split, by series sibling |
 | `snapshot_comparison` | `scripts/make_snapshot_comparison.py` | the side-by-side table of this section |
 
 Figures for 2026-12 are `results/figures/drp_*.png` (same names as the paper figures in `results/figures/2026-02/`).

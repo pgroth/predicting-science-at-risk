@@ -140,6 +140,12 @@ text now come from the December record. Keys, in order (`positives_relocation.cs
   [KNOWN_ISSUES d6](KNOWN_ISSUES.md#d-the-drp-data-snapshots)) and 69 a changed title.
 - After C1 and C2 (below), **1,100 modelling positives** remain: 16 non-public, 13 with an empty access level,
   1 restricted public and 4 `data_series` records were dropped (`positives_relocated.parquet`).
+- **Pool schema 2 (code fixed, rebuild pending).** The table above is the schema-1 build. The relocation was greedy
+  over the positive list, and a title match could fall on another organisation's record. `relocate_positives` now
+  applies each key to all still unmatched positives before the next key and accepts title matches only within the
+  same organisation: identifier 1,083, slug 32, title 15; 183 not relocated (173 with no matching record, 5 duplicate
+  entries of the frozen list, 5 titles found only under another organisation: 4 HIFLD layers now listed by the
+  DOT / FGDC and 1 by NOAA), each with a `not_found_reason`; **1,096 modelling positives** after C1 / C2.
 
 ---
 
@@ -222,7 +228,14 @@ all 19 keyword columns exactly. The broad "no flagged word" filter is computed o
   proportional top-up), but on the **December publisher strings**: the 1,100 positives have 113 publishers, 74 of
   which have non-positive candidates; 614 distribution-matched + 474 top-up = 1,088 negatives. Because the re-harvest
   split CDC into many publisher strings, CDC sub-accounts are sampled separately (see
-  [KNOWN_ISSUES d6](KNOWN_ISSUES.md#d-the-drp-data-snapshots)).
+  [KNOWN_ISSUES d6](KNOWN_ISSUES.md#d-the-drp-data-snapshots)). **Schema 2:** the groups are agencies
+  (`psar.drp.agency_key`: CDC, FEMA, AmeriCorps and NASA fragments merged; 113 publisher strings of the positives ->
+  42 agencies), so each agency's positive count is matched by negatives of the same agency, whatever its publisher
+  string.
+- *Text cleaning (schema 2, T1):* the post-event notice "Updated on <date> to comply with the President's Executive
+  Order 14168" (24 catalogue records, 22 of them positives) is stripped from every record before the funnel
+  (`psar.catalog.strip_agency_boilerplate`), symmetrically for positives, negatives and the PU pool; counts per pool
+  in `MANIFEST.json` (`text_cleaning`).
 
 **C6. Feature audit.**
 - Harvest artefacts are not model inputs: `has_spatial` and `last_harvested_date` are in
@@ -281,9 +294,11 @@ In `data_rescue_project/00_data/snapshots/2026-12/` (all committed, 98 MB in tot
 | `05a_summary.json` | 6 KB | numbers from 05a, copied into the manifest |
 | `MANIFEST.json` | 10 KB | crawl runs, times, stats, drift, DB sha256, funnel, relocation, sampling, pool sizes, feature audit, embedding model and revision, file sha256, package versions, git commit |
 
-The crawl database is not committed (859 MB); its sha256 is in the manifest. The pool files carry bookkeeping
+The crawl database is not committed (859 MB); its sha256 is in the manifest. Schema-1 pool files carry bookkeeping
 columns (`old_identifier`, `old_slug`, `old_title`, `old_publisher`, `match_key`) that are set only for positives;
-they are not model inputs, but they must never be used as features (see KNOWN_ISSUES d9).
+they are not model inputs, but they must never be used as features (see KNOWN_ISSUES d9). Schema-2 pools
+(`MANIFEST.json` `pool_schema_version` 2) drop them (`psar.catalog.POOL_BOOKKEEPING_COLS`); they stay in
+`positives_relocated.parquet`, and 05b asserts that no pool column is filled for one class only.
 
 Tables written by 05a/05b to `results/data_rescue_project/`: `snapshot_crawl_runs`, `snapshot_catalogue_profile`,
 `snapshot_feb_overlap`, `snapshot_relocation_summary`, `snapshot_relocation_not_found_publishers`,
@@ -318,7 +333,10 @@ make test
   forces it off or on.
 - **Determinism.** With the same database the build is deterministic: the catalogue is loaded ordered by slug, the
   near-dedup output is sorted by slug, sampling uses seed 42. Embeddings on MPS can differ in the last float32 digits
-  between runs. The near-dedup keeps a cluster representative chosen with an unstable sort, so its *choice* (not its
-  count) depends on the input order (KNOWN_ISSUES d10).
+  between runs. Since pool schema 2 the near-dedup sorts stably with `slug` as tie-break and the relocation applies
+  each key to all positives before the next, so neither depends on the input order (KNOWN_ISSUES d10, d11).
+- **Code state.** 05b refuses to build if `src/` or the cell sources of 05a / 05b differ from the git HEAD commit
+  (`psar.catalog.require_clean_code`; `PSAR_ALLOW_DIRTY_BUILD=1` overrides with a warning). `MANIFEST.json` records
+  the commit, `code_dirty`, the Python version, the platform and the package versions.
 - **The paper snapshot** is not rebuilt by any of these targets. `make drp SNAPSHOT=2026-02` re-runs the analyses on
-  it and reproduces the committed 2026-02 results.
+  it (on scratch copies of the notebooks in `build/notebooks/2026-02/`) and reproduces the committed 2026-02 results.

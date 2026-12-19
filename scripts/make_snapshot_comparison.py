@@ -22,7 +22,8 @@ import numpy as np
 import pandas as pd
 
 from psar import paths
-from psar.drp import load_drp
+from psar.drp import agency_key, load_drp
+from psar.evaluation import best_family
 from psar.io import save_table
 
 OLD, NEW = paths.PAPER_SNAPSHOT, "2026-12"
@@ -35,6 +36,14 @@ PU_2026_02 = {
     "holdout mean score": 0.931, "holdout median score": 0.991, "holdout share > 0.60": 0.935,
     "High tier (> 0.60)": 8594, "Medium tier (0.35-0.60)": 7702, "Low tier (< 0.35)": 251804,
     "High tier share of pool": 8594 / 268100, "PU score >= 0.70": 6419, "PU score >= 0.80": 4410,
+}
+PU_NOTES = {
+    "holdout share > 0.60": "2026-12: holdout split by dataset series (no holdout positive shares a series with a "
+                            "training positive); 2026-02: random split, as published",
+}
+PU_EXTRA = {  # 2026-12 only (no 2026-02 counterpart in the original run)
+    "holdout share > 0.60, random split (comparison)": "holdout_random_share_gt_0.60",
+    "holdout mean score, random split (comparison)": "holdout_random_mean",
 }
 PU_NEW_KEYS = {
     "positives": "n_positives", "unlabeled pool": "pool_n", "bags": "n_bags", "holdout n": "holdout_n",
@@ -96,12 +105,15 @@ def pools():
                 "negatives not public (share)": float((neg["dcat_access_level"] != "public").mean()),
                 "positives not public (share)": float((df.loc[y == 1, "dcat_access_level"] != "public").mean()),
                 "negatives non-federal (share)": float((neg["org_type"] != "Federal Government").mean()),
-                "publishers": df["publisher"].nunique(),
+                "publishers (agency key)": agency_key(df).nunique(),
+                "publisher strings (raw)": df["publisher"].nunique(),
             }
         for k in stats[OLD]:
             note = ""
-            if k == "publishers":
-                note = "raw publisher strings; the 2026-12 re-harvest splits CDC over many strings (see 09 agency key)"
+            if k == "publishers (agency key)":
+                note = "psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
+            elif k == "publisher strings (raw)":
+                note = "raw data.gov publisher strings; the 2026-12 re-harvest splits CDC over many strings"
             add("pool", k, pool, stats[OLD][k], stats[NEW][k], "psar.drp.load_drp", note)
 
 
@@ -141,25 +153,24 @@ def modelling():
     S = "identity baselines (test AUC-PR)"
     for pool in ("broad", "sa"):
         both(S, "Publisher (agency) only", pool, "identity_baselines", "test_aucpr",
-             "2026-12: CDC sub-accounts merged into one agency key (09); equals the raw string on 2026-02",
+             "PRIMARY. 2026-12: psar.drp.agency_key (CDC, FEMA, AmeriCorps, NASA fragments merged); "
+             "2026-02: the raw publisher string, as published",
              dataset=ds(pool), baseline="Publisher (agency) only")
         add(S, "Publisher string (raw) only", pool,
             pick(OLD, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher (agency) only"),
             pick(NEW, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher string (raw) only"),
-            "identity_baselines.csv", "raw data.gov publisher string (= 06_02 and 07 'publisher prior')")
+            "identity_baselines.csv", "SECONDARY: raw data.gov publisher string (2026-02 column = the agency row)")
         both(S, "Parent organisation only", pool, "identity_baselines", "test_aucpr",
              dataset=ds(pool), baseline="Parent organisation only")
 
-    S = "best tuned model family (test AUC-PR)"
+    S = "tuned model family selected by CV AUC-PR (test AUC-PR of the selected family)"
     for pool in ("broad", "sa"):
         mc = {s: read(s, f"{pool}_model_comparison") for s in (OLD, NEW)}
         for cond in ("Text TF-IDF", "Metadata", "Text+Meta TF-IDF", "Text Emb", "Text+Meta Emb"):
-            best = {}
-            for s, df in mc.items():
-                d = df[df["condition"] == cond]
-                best[s] = d.loc[d["test_aucpr"].idxmax()]
+            best = {s: best_family(df, cond) for s, df in mc.items()}
             add(S, cond, pool, best[OLD]["test_aucpr"], best[NEW]["test_aucpr"], f"{pool}_model_comparison.csv",
-                f"best family 2026-02: {best[OLD]['model']}; 2026-12: {best[NEW]['model']} "
+                f"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): "
+                f"2026-02 {best[OLD]['model']}; 2026-12 {best[NEW]['model']} "
                 "(2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)")
 
     S = "SHAP group share (%)"
@@ -230,7 +241,14 @@ def pu():
         add("PU learning (08)", metric, "unlabeled", old, pd.to_numeric(v, errors="coerce") if v is not None else None,
             "pu_summary.csv (2026-12); original saved run (2026-02)",
             "2026-02: cuML GPU run, Nomic convergence diagnostic, not recomputable offline; "
-            "2026-12: CPU sklearn, TF-IDF convergence diagnostic")
+            "2026-12: CPU sklearn, TF-IDF convergence diagnostic" + ("; " + PU_NOTES[metric] if metric in PU_NOTES else ""))
+    for metric, key in PU_EXTRA.items():
+        v = new.get(key)
+        old = PU_2026_02["holdout share > 0.60"] if metric.startswith("holdout share") else PU_2026_02["holdout mean score"]
+        add("PU learning (08)", metric, "unlabeled", old, pd.to_numeric(v, errors="coerce") if v is not None else None,
+            "pu_summary.csv (2026-12); original saved run (2026-02)",
+            "random 80/20 split of the positives (series siblings of training positives in the holdout); "
+            "2026-12: scored by a second set of bags trained on the random-split positives, see 08 section 5")
 
 
 def main() -> int:

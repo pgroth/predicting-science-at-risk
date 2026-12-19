@@ -44,6 +44,24 @@ def fmt_cv(values) -> str:
     return f"{v.mean():.4f} ± {v.std():.4f}"
 
 
+def cv_mean(value) -> float:
+    """Mean of a :func:`fmt_cv` string (``"0.9123 ± 0.0101"`` -> 0.9123); numbers are returned as floats."""
+    if isinstance(value, str):
+        return float(value.split("±")[0])
+    return float(value)
+
+
+def best_family(comparison: pd.DataFrame, condition: str | None = None, cv_col: str = "cv_aucpr") -> pd.Series:
+    """Row of a model-family comparison table (``model``, ``condition``, ``cv_aucpr``, ``test_aucpr``, ...) with the
+    highest mean CV AUC-PR (training-split cross-validation), optionally within one ``condition``.
+
+    Model selection must not look at the test set: the "best family" is the CV winner, and its test score is then
+    reported as is. Ties are broken by the order of the rows."""
+    d = comparison if condition is None else comparison[comparison["condition"] == condition]
+    cv = d[cv_col].map(cv_mean).to_numpy()
+    return d.iloc[int(np.nanargmax(cv))]
+
+
 # ----------------------------------------------------------------------------- baselines
 def prior_scores(train: pd.DataFrame, test: pd.DataFrame, key: str, y: str) -> np.ndarray:
     """Identity baseline: score = training positive rate of the test row's ``key`` value

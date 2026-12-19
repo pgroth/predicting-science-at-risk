@@ -22,6 +22,18 @@ judgement calls are in [`DECISIONS.md`](DECISIONS.md), and the paper statements 
   Set `PSAR_DRP_SNAPSHOT=2026-02` (or `make drp SNAPSHOT=2026-02`) to run on the paper data. The snapshot selects the
   inputs (`psar.paths.snapshot_dir`: `00_data/` for 2026-02, `00_data/snapshots/2026-12/` for 2026-12), the stored
   parameters (`config/drp_*_optuna_best_params.json` vs `..._2026-12.json`) and the output folders below.
+  **Warning:** the committed notebooks show the 2026-12 outputs. `make` runs any other snapshot on scratch copies in
+  `build/notebooks/<snapshot>/`; executing a DRP notebook in place with `PSAR_DRP_SNAPSHOT=2026-02` (by hand, or
+  `make ... INPLACE=1`) overwrites them (see "Running the paper snapshot" below).
+
+**Running the paper snapshot without touching the committed notebooks.** The committed DRP notebooks carry the
+2026-12 outputs. `make drp SNAPSHOT=2026-02` (and every `drp-*` / `robustness` target with `SNAPSHOT=2026-02`)
+therefore executes **scratch copies** into `build/notebooks/2026-02/` (gitignored); the 2026-02 tables are still
+written to `results/data_rescue_project_2026-02/` and must come out byte-identical (`git diff` is empty). Running
+`PSAR_DRP_SNAPSHOT=2026-02 jupyter nbconvert --execute --inplace ...` by hand, or `make ... INPLACE=1`,
+**overwrites the committed notebooks' 2026-12 outputs**; restore them with `git checkout -- data_rescue_project/*.ipynb`.
+Safe manual form: `PSAR_DRP_SNAPSHOT=2026-02 .venv/bin/jupyter nbconvert --to notebook --execute
+--output-dir=build/notebooks/2026-02 --ExecutePreprocessor.kernel_name=psar --ExecutePreprocessor.timeout=-1 <nb>`.
 - **Outputs.** `psar.io.save_table(df, study, name)` writes `results/<study>/<name>.csv`; DRP tables go to
   `results/data_rescue_project/` (2026-12) or `results/data_rescue_project_2026-02/` (paper).
   `psar.plotting.savefig(fig, name)` writes `results/figures/<name>.png`; DRP figures of the paper snapshot go to
@@ -565,8 +577,10 @@ split with seed 42.
     (14,016 records) with 5 bags.
 - **Outputs** (`results/data_rescue_project/`, with the suffix `_SMOKE` in SMOKE mode):
   - Tables: `pu_convergence`, `pu_holdout_scores`, `pu_tier_counts`, `pu_high_tier_agencies`,
-    `pu_top_candidates`, `pu_summary`, and on 2026-12 `pu_related_scores` (the 93 related records). Every CSV has a
-    `mode` column.
+    `pu_top_candidates`, `pu_summary`, and on 2026-12 `pu_related_scores` (the 93 related records) and
+    `pu_holdout_split_comparison` (series-grouped holdout, the headline, vs the random 80/20 split). Every CSV has a
+    `mode` column. On 2026-12 the held-out positives are 20% of the positives' dataset series (`GroupShuffleSplit` on
+    `psar.drp.series_key`); on 2026-02 a random 80/20 split, as published.
   - Figures: `drp_pu_convergence`, `drp_pu_holdout_hist` (Figure 5), `drp_pu_tiers`.
   - SMOKE files are gitignored and are not paper results.
 - **Flags.**

@@ -141,7 +141,9 @@ make all          # re-execute every analysis notebook of both studies (about 4-
 ```
 
 Other targets: `make gw` (GW analysis notebooks), `make drp` (DRP analysis notebooks on the 2026-12 snapshot;
-`make drp SNAPSHOT=2026-02` for the paper data), `make robustness`
+`make drp SNAPSHOT=2026-02` for the paper data: this runs scratch copies in `build/notebooks/2026-02/` and writes
+the tables to `results/data_rescue_project_2026-02/`; do **not** execute a DRP notebook in place with
+`PSAR_DRP_SNAPSHOT=2026-02`, which overwrites the committed 2026-12 outputs), `make robustness`
 (GW 06 and DRP 09 only), `make tables` (format the paper tables into `results/tables/`, which is not committed),
 `make upstream-check` (a static parse-and-compile check of the upstream notebooks; nothing is executed),
 `make crawl` and `make drp-snapshot` (re-crawl data.gov and rebuild the December 2026 snapshot; network, torch and

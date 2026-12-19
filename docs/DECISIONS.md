@@ -634,7 +634,7 @@ are in [RESULTS.md §7](RESULTS.md#7-results-on-the-2026-12-snapshot). C1-C11 ar
   in the SA pool the CDC records carry 2 strings in 2026-02 and 52 in 2026-12. The merged key is the like-for-like
   comparison with 2026-02; the raw string is what the model actually sees.
 - **Alternative considered.** One key everywhere (recommended for a future pass: merged key primary, raw string
-  secondary, moved into `psar.drp`).
+  secondary, moved into `psar.drp`). **Superseded by D55.**
 - **Effect.** SA publisher-only baseline 0.642 (agency key) vs 0.711 (raw string); broad 0.949 vs 0.954. 07 also
   uses its own CDC regex plus bureau code 009:20 (1,037 SA records) instead of 09's pattern (1,060). README and
   RESULTS use the agency key as primary and give the raw value alongside.
@@ -648,3 +648,23 @@ are in [RESULTS.md §7](RESULTS.md#7-results-on-the-2026-12-snapshot). C1-C11 ar
   offline).
 - **Why.** One reproducible place for "what changed", instead of numbers copied into the docs. The per-notebook
   comparisons (`broad_snapshot_comparison`, `sa_snapshot_comparison`, `robustness_snapshot_comparison`) remain.
+
+### D55. One agency key; pool schema 2 (fixes after the verification of the 2026-12 build)
+
+- **Decision.** (1) One publisher identity in `psar.drp`: `is_cdc` and `agency_key` (CDC fragments merged by bureau
+  code 009:20, publisher pattern or a cdc.gov identifier / landing page on HHS records; FEMA 024:070, AmeriCorps
+  485:00 and NASA 026:00 merged; other publishers by their normalised string). It is the primary publisher key in
+  05b (same-agency sampling), 06_02, 07 and 09 on 2026-12; the raw string is a secondary, labelled row. 2026-02 keeps
+  the raw string, as published. (2) Pool schema 2 in 05b: EO 14168 notices stripped from all text before the funnel;
+  SA negatives drawn per agency; order-independent relocation without cross-organisation title matches; stable
+  near-dedup sort; bookkeeping columns dropped from the pools; MANIFEST with python / platform / package versions and
+  the code state, and no build from uncommitted code. (3) 08 holds out whole dataset series of the positives
+  (headline), the random split is a comparison row. (4) "Best family" = highest CV AUC-PR, not highest test AUC-PR.
+  (5) For SNAPSHOT != 2026-12 the Makefile runs scratch copies of the DRP notebooks.
+- **Why.** Raised by the independent verification (KNOWN_ISSUES d6, d7, d9-d12, d14, d15): two publisher definitions
+  under one label; SA negatives matched on fragments of an agency; a label-pure post-event sentence in positive text;
+  label-only columns in the pools; an order-dependent relocation that counted namesake records of other
+  organisations; an optimistic PU holdout; model selection on the test set; a manifest that could not pin the code.
+- **Effect.** Takes effect when 05a/05b and the analyses are re-run (positives 1,100 -> 1,096; SA negatives
+  re-drawn). The 2026-02 results are unchanged. Not changed: TF-IDF fitted outside the CV folds of the family search
+  (KNOWN_ISSUES d17).

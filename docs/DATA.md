@@ -180,7 +180,8 @@ Notes:
   normalised access level and is constant "public" (C1).
 - **Bookkeeping columns.** `old_identifier`, `old_slug`, `old_title`, `old_publisher` and `match_key`
   link a positive to its February record. They are empty for negatives, so they identify the label perfectly: never use
-  them as features (they are not in `DRP_NUM`, `DRP_CAT` or the text).
+  them as features (they are not in `DRP_NUM`, `DRP_CAT` or the text). Pools built with schema 2 (`MANIFEST.json`
+  `pool_schema_version`) no longer contain them; they are in `positives_relocated.parquet` (join on `slug`).
 - **Embeddings.** `title_embeddings_nomic` and `desc_embeddings_nomic`: nomic-embed-text-v1.5 at a pinned revision,
   MPS fp32, normalised (settings in `MANIFEST.json`). Rows shared by the two pools have identical vectors.
 - **Keyword features** are computed with the current case-insensitive `psar.keywords` (unlike the frozen 2026-02

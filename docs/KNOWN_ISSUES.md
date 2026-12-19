@@ -383,6 +383,18 @@ in 2026-12. Consequences:
   pattern on identifier, landing page and publisher (1,060). 07's per-publisher table groups raw strings and is not
   comparable 1:1 with 2026-02.
 
+**Fixed in code (schema-2 build, see below); the numbers in this item are those of the schema-1 build until the 2026-12 snapshot and analyses are re-run.** One definition now lives in `psar.drp`: `is_cdc` (bureau code 009:20, or an HHS record whose publisher
+matches `CDC_PUBLISHER_RE` or whose identifier / landing page is on cdc.gov; 1,061 records of the schema-1 SA pool)
+and `agency_key` (CDC as one key; FEMA 024:070, AmeriCorps 485:00 and NASA 026:00 merged by bureau code or publisher
+pattern; otherwise the publisher string with a trailing "(ACRONYM)" and "/" separators normalised: 113 raw strings
+-> 43 keys in the schema-1 SA pool, 244 -> 113 in broad). Bureau codes are not used in general because they are
+inconsistent within publishers (VA 029:00/15/25/40, BTS 021:00/021:04/010:25). The agency key is the PRIMARY
+publisher identity everywhere on 2026-12: 05b samples the SA negatives per agency, 06_02 / 07 / 09 use it for the
+publisher prior ("Publisher (agency) only", "Publisher prior"), the per-publisher error table, the publisher-grouped
+CV and leave-one-publisher-out; the raw string is a secondary row ("Publisher string (raw) only", "Publisher prior
+(raw string)"). Records of HHS offices hosted on data.cdc.gov (e.g. HHS ASPA) count as CDC, as their February
+publisher string did. 2026-02 analyses keep the raw publisher string, as published.
+
 **d7. Post-event text edits in the positives.** Positive text now comes from the December crawl (C7), so agency
 edits made after the rescue leak in. 22 positives in each pool carry "Updated on <date> to comply with the
 President's Executive Order 14168" (CDC NCIPC and Environmental Public Health Tracking); the sentence appears in no
@@ -392,7 +404,11 @@ TF-IDF terms; positive flag rate 43.7% with February text vs 44.1% with December
 Masked check (critic stage): removing every sentence containing "Executive Order 14168" from the pool text and
 refitting the text-only TF-IDF LR on the canonical split changes test AUC-PR by -0.00004 (broad, 0.992934 → 0.992896)
 and +0.0002 (SA, 0.926272 → 0.926513); 3 and 5 of the 22 records are in the test splits. The artefact does not
-drive the results. Fix for a later rebuild: strip that sentence in 05b.
+drive the results. **Fixed in code (schema-2 build, see below); the numbers in this item are those of the schema-1 build until the 2026-12 snapshot and analyses are re-run.** 05b strips the notice (`psar.catalog.strip_agency_boilerplate`:
+"Updated on <date> to comply with the President's Executive Order 14168", plus any other sentence citing EO 14168)
+from every catalogue record before the funnel, i.e. symmetrically from positives, negative candidates and the PU
+pool; 08 applies it to the positives it reads. The crawl holds 24 such records (22 positives); the counts per pool are
+in `MANIFEST.json` (`text_cleaning`) and the funnel.
 
 **d8. Harvest artefacts and other non-input columns.** `has_spatial` (AUC 0.75 in the broad pool), `n_themes`
 (0.75), `dcat_modified` (≥ 2025 for 79% of positives vs about 50% of negatives) and an empty raw DCAT access level
@@ -400,8 +416,11 @@ drive the results. Fix for a later rebuild: strip that sentence in 05b.
 `HARVEST_ARTEFACT_COLS`). Any "use all columns" analysis would pick them up.
 
 **d9. Bookkeeping columns in the pool files.** `old_identifier`, `old_slug`, `old_title`, `old_publisher` and
-`match_key` are set only for positives (AUC 1.0). They are not model inputs; drop them on the next rebuild or never
-select them as features.
+`match_key` are set only for positives (AUC 1.0). They are not model inputs. **Fixed in code (schema-2 build, see below); the numbers in this item are those of the schema-1 build until the 2026-12 snapshot and analyses are re-run.** 05b drops them (and every other bookkeeping column,
+`psar.catalog.POOL_BOOKKEEPING_COLS`) from `05_broad.parquet` / `05_sa.parquet` and asserts that no column is filled
+for one class only (`label_only_columns`); they stay in `positives_relocated.parquet`. 09 reads `old_title` /
+`old_publisher` from there by slug. Note: the paper pools (2026-02, frozen) have two such columns, `desc_len` and
+`desc_norm` (set for one class only by the upstream 03/05 notebooks); they are not model inputs either.
 
 **d10. Collection children and near-duplicates.**
 - Collection children are kept (C3): 4.8% of positives, 17.6% of broad negatives (194), 11.7% of the PU pool. 7 of
@@ -413,7 +432,9 @@ select them as features.
   broad negatives vs 4 positives; granule publishers TAMU 112, Axiom 61).
 - The near-dedup keeps a cluster representative chosen with an unstable sort on description length, so *which*
   record is kept depends on input order (the count does not: shuffled input also gives 168,071, but 39,958 slugs
-  differ). The build is deterministic because the catalogue is loaded in slug order.
+  differ). The build is deterministic because the catalogue is loaded in slug order. **Fixed in code (schema-2 build, see below); the numbers in this item are those of the schema-1 build until the 2026-12 snapshot and analyses are re-run.** `dedup_group` now sorts
+stably by description length with `slug` as tie-break, so the kept representative no longer depends on input order
+(tested with shuffled input).
 
 **d11. Relocation counts.** Relocation is greedy over the positives: the frozen list has duplicate-title pairs (e.g.
 CDC "Daily Census Tract-Level PM2.5/Ozone"), and an earlier positive can take the one surviving record by slug. As a
@@ -421,8 +442,14 @@ result 3 positives with an exact identifier + organisation match are reported as
 identifier 1,083, slug 32, not found 175 plus 3 collapsed February duplicates. The pools are unaffected (the same
 catalogue records are positives either way). One "not found" HUD LIHTC positive exists under an ArcGIS-URL
 identifier, and 4 HIFLD positives were matched by title to another organisation's record (FGDC ×3, NOAA "Wrecks and
-Obstructions"), probably the source records of the HIFLD mirrors. Fix: run each key over all positives before the
-next key, and flag cross-organisation title matches.
+Obstructions"), probably the source records of the HIFLD mirrors. **Fixed in code (schema-2 build, see below); the numbers in this item are those of the schema-1 build until the 2026-12 snapshot and analyses are re-run.** `relocate_positives` now
+runs each key over all still unmatched positives before the next key (order-independent, tested), and a title match
+counts only within the same organisation. Result on the December crawl: identifier 1,083, slug 32, title (same
+organisation) 15; not relocated 183 = 173 without any matching record, 5 duplicate entries of the frozen list whose
+record went to their twin, and 5 titles that exist only under another organisation (`title_other_org`: 4 HIFLD
+layers now listed by the DOT / FGDC, 1 by NOAA), each with a `not_found_reason` in `positives_relocation.csv`. The
+4 HIFLD positives formerly kept by a cross-organisation title match are dropped, so the schema-2 build has 1,096
+modelling positives (1,100 before).
 
 **d12. PU learning is not comparable across snapshots.** The 2026-02 numbers come from an unseeded cuML GPU run on a
 268,100-record pool of all access levels with 1,313 positives and a Nomic-space diagnostic (115 bags); 2026-12 is a
@@ -431,7 +458,11 @@ composite ranking with an embedding centroid is not available (the PU pool has n
 centroid is used. The PU holdout recall is optimistic in both snapshots: the positives are split at random, and
 33% of the 2026-12 holdout positives (73 of 220) share a dataset series (`psar.drp.series_key`) with a training
 positive. Those 73 all score above 0.60 (mean 0.989); the 147 holdout positives of unseen series score above 0.60 in
-85.0% (mean 0.878), against 90.0% overall. The `same_collection_as_positive` flag misses 2 parent records of positive children (NCSES-NTEWS,
+85.0% (mean 0.878), against 90.0% overall. **Fixed in code (schema-2 build, see below); the numbers in this item are those of the schema-1 build until the 2026-12 snapshot and analyses are re-run.** On 2026-12, 08 now holds out 20% of the positives' dataset
+series (`GroupShuffleSplit` on `series_key`, seed 42), so no held-out positive shares a series with a training
+positive; that recall (> 0.60) is the headline (`holdout_share_gt_0.60`). The random 80/20 split is kept as a
+comparison row (`holdout_random_*` in `pu_summary.csv`, `pu_holdout_split_comparison.csv`), scored by a second set of
+bags that scores only the held-out positives. 2026-02 keeps the published random split. The `same_collection_as_positive` flag misses 2 parent records of positive children (NCSES-NTEWS,
 NCSES-GSS; neither is in a pool).
 
 **d13. Library versions and determinism.**
@@ -448,7 +479,8 @@ NCSES-GSS; neither is in a pool).
   `broad_refit.csv`: `paper_*`, `max_abs_diff_vs_paper`) and prints a "max |test AUC-PR − paper|" line. They compare
   2026-12 with the paper's 2026-02 values and are meaningless there; 06_02 already restricts them to 2026-02. One
   source line of 06_01 (the 5.1 task list) was edited after execution without re-running (it gives the same list on
-  2026-12). Fix: guard with the snapshot and re-run 06_01 (about 1 h with the stored parameters).
+  2026-12). Fix: guard with the snapshot and re-run 06_01 (about 1 h with the stored parameters). The guard is now in the code
+(`if PAPER`, as 06_02); the committed 2026-12 CSVs keep the columns until 06_01 is re-run.
 - `broad_shap_group_shares.csv` keeps the `emb_meta_pct_original_bug` column for schema compatibility; it is
   meaningless on 2026-12.
 - The popularity ablation reuses parameters tuned *with* popularity; the MLP becomes unstable without it (SA
@@ -456,12 +488,31 @@ NCSES-GSS; neither is in a pool).
   embeddings) and lacks `cv_aucpr_with`, which the broad file has.
 - Two new 2026-02 outputs exist that are not paper results: `data_rescue_project_2026-02/sa_popularity_ablation.csv`
   (its XGBoost "with" values are xgboost 3.2.0 refits and differ slightly from the committed comparison) and
-  `series_unseen_test.csv`. `snapshot_comparison.csv` reads the first.
+  `series_unseen_test.csv`. They are kept (committed) as supplementary robustness outputs on the paper data;
+  `snapshot_comparison.csv` reads the first. Neither is quoted as a paper number.
+- "Best tuned family" summaries (06_01 / 06_02 key results and snapshot comparison, `make_snapshot_comparison.py`)
+  used to pick the family with the highest **test** AUC-PR, i.e. model selection on the test set. They now pick the
+  family with the highest 5-fold **CV** AUC-PR on the training split (`psar.evaluation.best_family`) and report its
+  test AUC-PR; the rows are labelled "selected by CV AUC-PR".
 
 **d15. Records of the build.** `MANIFEST.json` lacks the Python version and platform, and records `git.dirty = true`:
-the build ran on commit 702643a plus uncommitted changes, so the manifest alone cannot pin the code state. `duckdb`
-(needed by `make crawl` and 05a/05b) is in the `upstream` extra of `pyproject.toml`, not in `requirements.txt`
-(the analysis does not need it); install it with the upstream extras (DATA_CREATION §7).
+the build ran on commit 702643a plus uncommitted changes, so the manifest alone cannot pin the code state.
+**Fixed in code (schema-2 build).** The manifest now records `runtime` (python, platform), `package_versions`
+(pandas, numpy, scikit-learn, scipy, xgboost, lightgbm, optuna, duckdb, torch, sentence-transformers, transformers,
+joblib, pyarrow), the git commit, `dirty` and `code_dirty` (`psar.catalog.code_state`: `src/` and the cell sources of
+05a / 05b against HEAD; notebook outputs refreshed by 05a do not count). 05b refuses to build from uncommitted code
+(`PSAR_ALLOW_DIRTY_BUILD=1` overrides with a loud warning that the manifest records). `duckdb==2.0.1` is now pinned in
+`requirements.txt` (it is also in the `upstream` extra).
 
 **d16. Cost of re-tuning.** The 2026-12 searches took 4.1 h (broad) and 5.6 h (SA) wall on a shared 10-core machine
 (D51), well over the planned 3 h per pool; pruning saved little. Later runs refit the stored parameters.
+
+**d17. TF-IDF is fitted outside the CV folds of the family search and the refit CV.** `psar.drp.table3_matrices`
+fits the TF-IDF vocabulary and IDF weights (and the metadata scaler) on the whole training split; the Optuna
+objective (`psar.models.run_optuna`) and the reported `cv_aucpr` of the model-family comparison then cross-validate
+on these fixed matrices, so each validation fold has contributed to the vocabulary / IDF it is scored with. The
+fit is unsupervised (no labels), the test split is never involved, and the test numbers are unaffected; only the CV
+numbers (and therefore the tuning and the CV-based family selection) are slightly optimistic. Moving the TF-IDF into
+a per-fold pipeline would need the search code to take raw text instead of matrices and a re-tune of both pools
+(4-6 h each), so it was not changed. The LR baselines and refits of 06 / 09 use `drp_pipe`, which fits TF-IDF inside
+each fold.

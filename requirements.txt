@@ -9,8 +9,10 @@
 #   xgboost==3.2.0       reproduces the XGBoost cells of the results CSVs exactly (3.4.1 shifts them by up to 0.007 AUC-PR)
 #   scikit-learn==1.9.1  must stay <1.11 (SVC(probability=True) is removed there); 1.8+ honours LogisticRegression(l1_ratio)
 #   pandas==3.1.2
+#   duckdb==2.0.1        reads the crawl database in the 2026-12 snapshot build (05a / 05b, psar.catalog)
 # Upstream-only extras (sentence-transformers, torch, ...; see pyproject [upstream]) are not pinned here: the
-# committed embedding parquets are canonical and the executed notebooks do not need them.
+# committed embedding parquets are canonical and the analysis notebooks do not need them. The 2026-12 snapshot
+# build (05b embeddings) records the versions it used in snapshots/2026-12/MANIFEST.json.
 alembic==1.20.1
 anyio==4.16.0
 appnope==1.0.0
@@ -32,6 +34,7 @@ contourpy==1.4.0
 cycler==0.12.1
 debugpy==1.8.22
 defusedxml==0.7.1
+duckdb==2.0.1
 et-xmlfile==2.0.0
 executing==2.3.0
 fastjsonschema==2.22.3

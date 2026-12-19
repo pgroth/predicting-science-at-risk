@@ -105,6 +105,95 @@ assert not set(HARVEST_ARTEFACT_COLS) & set(DRP_NUM + DRP_CAT), "harvest artefac
 TABLE3_CONDITIONS = ["Text TF-IDF", "Metadata", "Text+Meta TF-IDF", "Text Emb", "Text+Meta Emb"]
 """Model-comparison conditions (06_01 c53 / 06_02 c52); also the keys in ``config/drp_*_optuna_best_params.json``."""
 
+# ----------------------------------------------------------------------------- publisher / agency identity
+CDC = "Centers for Disease Control and Prevention"
+"""Agency key (and, in the paper snapshot 2026-02, the single publisher string) of the CDC."""
+CDC_BUREAU = "009:20"
+"""OMB bureau code of the CDC."""
+CDC_PUBLISHER_RE = (r"\bcdc\b|@cdc\.gov|centers for disease control|national center for health statistics|\bnchs\b|"
+                    r"\bncird\b|nccdphp|ncipc|corvd|dhdsp|\bnwss\b")
+"""Publisher strings of CDC records in the re-harvested catalogue (2026-12): the agency, its centres (NCHS, NCIRD,
+NCCDPHP, NCIPC, ...), programmes and the data.cdc.gov (Socrata) account e-mails ``xxxx@cdc.gov``."""
+CDC_URL_RE = r"(?:^|[/.@])cdc\.gov\b"
+"""``identifier`` or ``dcat_landing_page`` on a cdc.gov host (data.cdc.gov, www.cdc.gov)."""
+AGENCY_BUREAUS = {
+    "024:070": "Federal Emergency Management Agency",
+    "485:00": "AmeriCorps",
+    "026:00": "National Aeronautics and Space Administration",
+}
+"""Bureau codes whose records are merged into one agency key, whatever their publisher string. Chosen from the 2026-12
+pools, where these agencies are split over many publisher strings (FEMA directorates, AmeriCorps / CNCS offices and
+staff names, NASA data centres). Bureau codes are NOT used in general: they are inconsistent within some publishers
+(the VA uses 029:00 / 029:15 / 029:25 / 029:40, BTS 021:00 / 021:04 / 010:25) and some codes group grant recipients
+(019:20 contains universities and companies)."""
+AGENCY_PUBLISHER_RE = {
+    "Federal Emergency Management Agency": r"^fema\b",
+    "AmeriCorps": r"americorps|\bcncs\b|corporation for national and community service",
+}
+"""Publisher-string patterns of the merged agencies (records without the bureau code)."""
+_HHS_RE = r"health (?:&|and) human services"
+
+
+def _bureau_codes(df: pd.DataFrame) -> pd.Series:
+    if "dcat_bureau_code" not in df:
+        return pd.Series([[] for _ in range(len(df))], index=df.index)
+    return df["dcat_bureau_code"].map(lambda x: [] if x is None or isinstance(x, float) else [str(c) for c in x])
+
+
+def is_cdc(df: pd.DataFrame) -> pd.Series:
+    """CDC records, one definition for every DRP analysis (07, 09, 05b sampling).
+
+    A record is CDC if its bureau code is ``009:20`` (:data:`CDC_BUREAU`), or if it is an HHS record (``org_name``
+    = U.S. Department of Health & Human Services, or a ``009:`` bureau code) whose publisher matches
+    :data:`CDC_PUBLISHER_RE` or whose ``identifier`` / ``dcat_landing_page`` is on a cdc.gov host
+    (:data:`CDC_URL_RE`). In the paper snapshot (2026-02) this equals ``publisher == CDC`` on the modelling pools;
+    the paper analyses keep the publisher-string definition.
+    """
+    codes = _bureau_codes(df)
+    col = lambda c: df[c].fillna("").astype(str) if c in df else pd.Series("", index=df.index)
+    hhs = col("org_name").str.contains(_HHS_RE, case=False, regex=True) | codes.map(
+        lambda cs: any(c.startswith("009:") for c in cs))
+    by_pub = col("publisher").str.contains(CDC_PUBLISHER_RE, case=False, regex=True)
+    by_url = (col("identifier").str.lower().str.contains(CDC_URL_RE, regex=True)
+              | col("dcat_landing_page").str.lower().str.contains(CDC_URL_RE, regex=True))
+    return codes.map(lambda cs: CDC_BUREAU in cs) | (hhs & (by_pub | by_url))
+
+
+def normalize_publisher(s: pd.Series) -> pd.Series:
+    """Light publisher-string normalisation: a trailing acronym in brackets is dropped ("Bureau of Transportation
+    Statistics (BTS)" -> "Bureau of Transportation Statistics"), "/" separators and runs of white space become one
+    space ("HHS/ASPA" -> "HHS ASPA")."""
+    s = s.fillna("").astype(str)
+    s = s.str.replace(r"\s*\([A-Z][A-Za-z&.\- ]{0,15}\)\s*$", "", regex=True)
+    s = s.str.replace(r"\s*/\s*", " ", regex=True).str.replace(r"\s+", " ", regex=True).str.strip()
+    return s
+
+
+def agency_key(df: pd.DataFrame) -> pd.Series:
+    """Agency identity of each record: the PRIMARY publisher key of the DRP publisher analyses (identity baselines,
+    publisher-grouped CV, leave-one-publisher-out, per-publisher errors) and of the same-agency negative sampling
+    (05b) on re-crawled snapshots.
+
+    The data.gov publisher string is fragmented in the 2026-12 re-harvest: CDC records name a centre, a programme,
+    a Socrata account e-mail or a person (52 strings for the CDC records of the 2026-12 SA pool, 2 in 2026-02),
+    FEMA records a directorate, NASA records a data centre. Rules, in order:
+
+    1. :func:`is_cdc` -> :data:`CDC`;
+    2. bureau code in :data:`AGENCY_BUREAUS`, or publisher matching :data:`AGENCY_PUBLISHER_RE` -> that agency;
+    3. otherwise the publisher string, normalised by :func:`normalize_publisher`.
+
+    The raw publisher string stays available as ``publisher`` (secondary baseline, labelled "raw publisher string").
+    The paper snapshot (2026-02) analyses use the raw string, as published.
+    """
+    key = normalize_publisher(df["publisher"]) if "publisher" in df else pd.Series("", index=df.index)
+    pub = df["publisher"].fillna("").astype(str) if "publisher" in df else pd.Series("", index=df.index)
+    codes = _bureau_codes(df)
+    for name, pat in AGENCY_PUBLISHER_RE.items():
+        key = key.mask(pub.str.contains(pat, case=False, regex=True), name)
+    for code, name in AGENCY_BUREAUS.items():
+        key = key.mask(codes.map(lambda cs, c=code: c in cs), name)
+    return key.mask(is_cdc(df), CDC).rename("agency")
+
 
 # ----------------------------------------------------------------------------- loading
 def series_key(titles: pd.Series) -> pd.Series:

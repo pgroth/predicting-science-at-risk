@@ -50,6 +50,25 @@ LIST_COLS = ["dcat_bureau_code", "dcat_program_code", "dcat_language"]
 (as in the old ``02_dgf.parquet``)."""
 POOL_TEXT_COLS = ["identifier", "slug", "title", "description", "org_name", "org_type", "publisher", "title_norm"]
 """Columns of the unlabeled (PU) pool file."""
+RELOCATION_COLS = ["old_identifier", "old_slug", "old_title", "old_publisher", "match_key"]
+"""Relocation bookkeeping that :func:`relocate_positives` adds to the positives. They are set for positives only, so
+each one separates the classes perfectly: they are kept in ``positives_relocated.parquet`` and dropped from the
+modelling pools (:data:`POOL_BOOKKEEPING_COLS`)."""
+POOL_BOOKKEEPING_COLS = RELOCATION_COLS + ["not_found_reason", "n_title_candidates", "kept", "drop_reason",
+                                           "same_series_as_positive", "same_collection_as_positive", "is_child",
+                                           "series", "agency"]
+"""Label-only or build-only columns that must not be in ``05_broad.parquet`` / ``05_sa.parquet``."""
+POOL_SCHEMA_VERSION = 2
+"""Version of the pool files written by 05b (``MANIFEST.json`` ``pool_schema_version``). 2: bookkeeping columns
+dropped, EO 14168 notices stripped, same-agency negatives per agency key, order-independent relocation and dedup."""
+
+EO_14168_RE = (r"\s*Updated\s+(?:on\s+)?[^.\n]{0,40}?,?\s+to\s+comply\s+with\s+(?:the\s+)?President[\u2019'`]?s?\s+"
+               r"Executive\s+Order\s+14168\.?")
+"""Post-event agency edit notice ("Updated on April 28, 2025, to comply with the President's Executive Order 14168.").
+Added to CDC descriptions after the rescue, so it is present in December 2026 positive text but in (almost) no
+negative: a label-pure token set. Stripped from every record before modelling (:func:`strip_agency_boilerplate`)."""
+EO_14168_SENTENCE_RE = r"[^.\n]*\b(?:Executive\s+Order|E\.?O\.?)\s+14168\b[^.\n]*\.?"
+"""Fallback for close variants: any other sentence that cites Executive Order 14168."""
 
 EMBED_SETTINGS = {
     "model": "nomic-ai/nomic-embed-text-v1.5",
@@ -173,59 +192,90 @@ def _last_token(identifier: str) -> str:
 def relocate_positives(pos: pd.DataFrame, cat: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Find each frozen positive in a new catalogue crawl (correction C7).
 
-    Keys, in order (first hit wins; a catalogue record is assigned to at most one positive):
+    Keys, in order; each key is run over ALL positives that are still unmatched before the next key is tried (so the
+    result does not depend on the order of the positives), and a catalogue record is assigned to at most one positive:
 
     1. ``identifier`` with the same ``org_name`` (identifiers are not unique across organisations: e.g. "500"
        belongs to the CPSC in Feb 2026 and to the DOJ in the new crawl);
     2. ``slug``;
-    3. ``title_norm``: if several unassigned records carry the title, prefer the same ``org_name``, then a record
-       whose identifier contains the last token of the old identifier; still ambiguous -> not relocated.
+    3. ``title_norm`` within the same ``org_name``: if several unassigned records of the organisation carry the title,
+       a record whose identifier contains the last token of the old identifier is preferred; still several ->
+       ``ambiguous_title`` (not relocated). A title found ONLY under other organisations is not a relocation (e.g.
+       HIFLD mirror layers of DHS whose source records are listed by the FGDC or NOAA): ``title_other_org``.
+
+    Within a key, positives are processed in the order given; a catalogue record claimed by two positives (duplicate
+    titles in the frozen list) goes to the first. If two positives share an identifier (duplicates in the frozen
+    list), the first takes the record.
 
     Returns ``(relocated, report)``. ``relocated`` holds the catalogue rows (NEW metadata) of the relocated
     positives plus ``old_identifier``, ``old_slug``, ``old_title``, ``old_publisher``, ``match_key``.
     ``report`` has one row per frozen positive (``match_key`` in identifier / slug / title_norm / ambiguous_title /
-    not_found, the new slug and identifier, and whether the title or publisher changed).
+    title_other_org / not_found, ``not_found_reason`` for the unmatched ones, the new slug and identifier, and
+    whether the title or publisher changed).
     """
     pos = pos.reset_index(drop=True)
     cat_idx = cat.reset_index(drop=True)
     by_id = cat_idx.groupby("identifier").indices
     by_slug = cat_idx.groupby("slug").indices
     by_title = cat_idx.groupby("title_norm").indices
+    org = cat_idx["org_name"].to_numpy()
     used: set[int] = set()
+    hit: dict[int, int] = {}
+    key = {i: "not_found" for i in range(len(pos))}
+    reason = {i: "no record with the identifier (same organisation), slug or normalised title" for i in range(len(pos))}
+    n_cand = {i: 0 for i in range(len(pos))}
+
+    def assign(i, j, k):
+        hit[i], key[i] = j, k
+        used.add(j)
+
+    # 1. identifier within the organisation
+    for i, p in pos.iterrows():
+        cands = [j for j in by_id.get(p["identifier"], []) if org[j] == p["org_name"]]
+        free = [j for j in cands if j not in used]
+        if len(free) == 1:
+            assign(i, free[0], "identifier")
+        elif cands and not free:
+            reason[i] = "record with the identifier already taken by another frozen positive (duplicate)"
+    # 2. slug
+    for i, p in pos.iterrows():
+        if i in hit:
+            continue
+        free = [j for j in by_slug.get(p["slug"], []) if j not in used]
+        if len(free) == 1:
+            assign(i, free[0], "slug")
+    # 3. normalised title, same organisation only
+    for i, p in pos.iterrows():
+        if i in hit or not p["title_norm"]:
+            continue
+        cands = list(by_title.get(p["title_norm"], []))
+        n_cand[i] = len(cands)
+        same_org = [j for j in cands if org[j] == p["org_name"] and j not in used]
+        if len(same_org) > 1:
+            tok = _last_token(p["identifier"])
+            with_tok = [j for j in same_org if tok and tok in str(cat_idx.at[j, "identifier"])]
+            same_org = with_tok or same_org
+        if len(same_org) == 1:
+            assign(i, same_org[0], "title_norm")
+        elif len(same_org) > 1:
+            key[i], reason[i] = "ambiguous_title", f"{len(same_org)} records of the organisation carry the title"
+        elif any(org[j] != p["org_name"] for j in cands):
+            others = sorted({str(org[j]) for j in cands if org[j] != p["org_name"]})
+            key[i] = "title_other_org"
+            reason[i] = "title found only under another organisation: " + "; ".join(others)[:200]
+        elif cands:
+            reason[i] = "record with the title already taken by another frozen positive (duplicate)"
+
     rows = []
     for i, p in pos.iterrows():
-        hit, key, n_cand = None, "not_found", 0
-        cands = [j for j in by_id.get(p["identifier"], []) if j not in used
-                 and cat_idx.at[j, "org_name"] == p["org_name"]]
-        if len(cands) == 1:
-            hit, key = cands[0], "identifier"
-        if hit is None:
-            cands = [j for j in by_slug.get(p["slug"], []) if j not in used]
-            if len(cands) == 1:
-                hit, key = cands[0], "slug"
-        if hit is None and p["title_norm"]:
-            cands = [j for j in by_title.get(p["title_norm"], []) if j not in used]
-            n_cand = len(cands)
-            if len(cands) > 1:
-                same_org = [j for j in cands if cat_idx.at[j, "org_name"] == p["org_name"]]
-                cands = same_org or cands
-            if len(cands) > 1:
-                tok = _last_token(p["identifier"])
-                with_tok = [j for j in cands if tok and tok in str(cat_idx.at[j, "identifier"])]
-                cands = with_tok or cands
-            if len(cands) == 1:
-                hit, key = cands[0], "title_norm"
-            elif len(cands) > 1:
-                key = "ambiguous_title"
-        if hit is not None:
-            used.add(hit)
         rows.append({"pos_row": i, "old_identifier": p["identifier"], "old_slug": p["slug"],
                      "old_title": p["title"], "old_publisher": p["publisher"], "old_org_name": p["org_name"],
-                     "match_key": key, "n_title_candidates": n_cand, "cat_row": hit})
+                     "match_key": key[i], "not_found_reason": "" if i in hit else reason[i],
+                     "n_title_candidates": n_cand[i], "cat_row": hit.get(i)})
     rep = pd.DataFrame(rows)
     found = rep["cat_row"].notna()
     new = cat_idx.loc[rep.loc[found, "cat_row"].astype(int)].reset_index(drop=True)
-    for c in ("old_identifier", "old_slug", "old_title", "old_publisher", "match_key"):
+    for c in RELOCATION_COLS:
         new[c] = rep.loc[found, c].to_numpy()
     rep["new_slug"] = rep["cat_row"].map(lambda j: cat_idx.at[int(j), "slug"] if pd.notna(j) else None)
     rep["new_identifier"] = rep["cat_row"].map(lambda j: cat_idx.at[int(j), "identifier"] if pd.notna(j) else None)
@@ -249,6 +299,31 @@ def positive_match_mask(df: pd.DataFrame, pos: pd.DataFrame, old: pd.DataFrame |
 
 
 # ----------------------------------------------------------------------------- near-deduplication (03)
+def strip_agency_boilerplate(text: pd.Series) -> pd.Series:
+    """Remove the Executive Order 14168 compliance notices (:data:`EO_14168_RE`, then any remaining sentence citing
+    EO 14168, :data:`EO_14168_SENTENCE_RE`) from a text column; missing values stay missing. Idempotent."""
+    def clean(t):
+        if not isinstance(t, str) or "14168" not in t:
+            return t
+        t = re.sub(EO_14168_RE, "", t, flags=re.IGNORECASE)
+        t = re.sub(EO_14168_SENTENCE_RE, "", t, flags=re.IGNORECASE)
+        return t.strip()
+    return text.map(clean)
+
+
+def strip_boilerplate_frame(df: pd.DataFrame, cols=("title", "description")) -> tuple[pd.DataFrame, pd.Series]:
+    """Copy of ``df`` with :func:`strip_agency_boilerplate` applied to ``cols``; also returns a boolean mask of the
+    records that changed."""
+    df = df.copy()
+    changed = pd.Series(False, index=df.index)
+    for c in cols:
+        if c in df:
+            new = strip_agency_boilerplate(df[c])
+            changed |= (new.fillna("") != df[c].fillna(""))
+            df[c] = new
+    return df, changed
+
+
 def normalize_desc(t) -> str:
     """03_deduplication ``normalize_desc``: strip HTML, years, FY / quarter / version markers, states, months."""
     if not t or not isinstance(t, str):
@@ -266,10 +341,12 @@ def normalize_desc(t) -> str:
 
 
 def dedup_group(group: pd.DataFrame, threshold: float = 0.7) -> pd.DataFrame:
-    """03_deduplication ``dedup_group`` (unchanged)."""
+    """03_deduplication ``dedup_group``, with one change: the sort by description length is stable and ties are
+    broken by ``slug`` (03 used the default quicksort, so the kept representative depended on the input order)."""
     if len(group) == 1:
         return group
-    group = (group.sort_values('desc_len').drop_duplicates('desc_norm', keep='first').reset_index(drop=True))
+    by = ['desc_len', 'slug'] if 'slug' in group else ['desc_len']
+    group = (group.sort_values(by, kind='mergesort').drop_duplicates('desc_norm', keep='first').reset_index(drop=True))
     if len(group) == 1:
         return group
     descs = group['desc_norm'].tolist()
@@ -442,14 +519,17 @@ def sample_broad(cands: pd.DataFrame, positives: pd.DataFrame, n: int | None = N
     return pd.concat([s_fed, s_nonfed], ignore_index=True), alloc
 
 
-def sample_sa(non_drp: pd.DataFrame, positives: pd.DataFrame, seed: int = SEED) -> tuple[pd.DataFrame, dict]:
-    """Same-agency negatives (05 sections 5): part 1 matches each positive publisher's count (capped by what the
-    publisher has), part 2 tops up publishers with surplus records proportionally to their positive frequency."""
-    pub_counts = positives['publisher'].value_counts()
+def sample_sa(non_drp: pd.DataFrame, positives: pd.DataFrame, seed: int = SEED,
+              key: str = "publisher") -> tuple[pd.DataFrame, dict]:
+    """Same-agency negatives (05 sections 5): part 1 matches each positive group's count (capped by what the group
+    has), part 2 tops up groups with surplus records proportionally to their positive frequency. ``key`` is the
+    grouping column of both frames: ``"publisher"`` (05, 2026-02) or ``"agency"`` (:func:`psar.drp.agency_key`,
+    2026-12 onwards: the re-harvested publisher strings split agencies such as the CDC over dozens of strings)."""
+    pub_counts = positives[key].value_counts()
     n_pos = len(positives)
     phase1_parts, surplus = [], {}
     for pub, count in pub_counts.items():
-        pool = non_drp[non_drp['publisher'] == pub]
+        pool = non_drp[non_drp[key] == pub]
         if len(pool) == 0:
             continue
         take = min(count, len(pool))
@@ -468,13 +548,31 @@ def sample_sa(non_drp: pd.DataFrame, positives: pd.DataFrame, seed: int = SEED) 
         capped = {pub: min(raw_alloc[pub], len(surplus[pub])) for pub in surplus}
         parts = [surplus[pub].sample(n=k, random_state=seed) for pub, k in capped.items() if k > 0]
         phase2 = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
-    info = {"publishers_with_positives": int(len(pub_counts)),
-            "publishers_with_candidates": int(sum(1 for p in pub_counts.index if (non_drp['publisher'] == p).any())),
+    info = {"key": key, "groups_with_positives": int(len(pub_counts)),
+            "groups_with_candidates": int(sum(1 for p in pub_counts.index if (non_drp[key] == p).any())),
             "phase1_distribution_matched": len(phase1), "phase2_topup": len(phase2)}
     return pd.concat([phase1, phase2], ignore_index=True), info
 
 
 # ----------------------------------------------------------------------------- feature audit (C6)
+def label_only_columns(df: pd.DataFrame, label: str = "label") -> list[str]:
+    """Columns (other than ``label``) that are filled for one class only, i.e. whose missing / empty pattern
+    separates the classes perfectly (bookkeeping columns such as ``old_identifier``). Must be empty for a pool."""
+    y = df[label].to_numpy() == 1
+    out = []
+    for c in df.columns:
+        if c == label:
+            continue
+        x = df[c]
+        filled = x.notna().to_numpy() & ~x.map(lambda v: isinstance(v, str) and v == "").to_numpy()
+        filled &= ~x.map(lambda v: isinstance(v, (list, np.ndarray)) and len(v) == 0).to_numpy()
+        if filled.all() or not filled.any():
+            continue
+        if (filled == y).all() or (filled == ~y).all():
+            out.append(c)
+    return out
+
+
 def univariate_auc(df: pd.DataFrame, cols, label: str = "label") -> pd.DataFrame:
     """ROC-AUC of each column on its own (numeric as is, booleans as 0/1, categoricals by positive rate per level,
     i.e. the best one-feature ranking); ``auc_max`` = max(AUC, 1-AUC)."""
@@ -541,8 +639,14 @@ def embed_texts(model, texts, batch_size: int | None = None) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------- provenance
-def package_versions(names=("pandas", "numpy", "scikit-learn", "duckdb", "torch", "sentence-transformers",
-                            "transformers", "joblib", "pyarrow")) -> dict:
+MANIFEST_PACKAGES = ("pandas", "numpy", "scikit-learn", "scipy", "xgboost", "lightgbm", "optuna", "duckdb", "torch",
+                     "sentence-transformers", "transformers", "joblib", "pyarrow")
+"""Packages whose versions are recorded in ``MANIFEST.json``."""
+CODE_PATHS = ("src", "data_rescue_project/05a_catalog_snapshot.ipynb", "data_rescue_project/05b_snapshot_pools.ipynb")
+"""Code that determines a snapshot build: :func:`code_state` checks it against the git HEAD commit."""
+
+
+def package_versions(names=MANIFEST_PACKAGES) -> dict:
     from importlib.metadata import PackageNotFoundError, version
 
     out = {}
@@ -554,14 +658,75 @@ def package_versions(names=("pandas", "numpy", "scikit-learn", "duckdb", "torch"
     return out
 
 
-def git_commit() -> dict:
-    """HEAD commit and whether the working tree has changes (no paths)."""
+def runtime_info() -> dict:
+    """Python version and platform (for ``MANIFEST.json``)."""
+    import platform
+    import sys
+
+    return {"python": sys.version.split()[0], "implementation": platform.python_implementation(),
+            "platform": platform.platform(), "machine": platform.machine()}
+
+
+def _git(*a):
     import subprocess
 
-    def run(*a):
-        try:
-            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-        except Exception:
-            return None
-    return {"commit": run("rev-parse", "HEAD"), "branch": run("rev-parse", "--abbrev-ref", "HEAD"),
-            "dirty": bool(run("status", "--porcelain", "--untracked-files=no"))}
+    try:
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    except Exception:
+        return None
+
+
+def _notebook_sources(text: str) -> list:
+    nb = json.loads(text)
+    return [(c.get("cell_type"), "".join(c.get("source", []))) for c in nb.get("cells", [])]
+
+
+def code_state(paths=CODE_PATHS) -> dict:
+    """Is the build code (:data:`CODE_PATHS`) identical to the git HEAD commit?
+
+    Files under ``src/`` must be unchanged (``git status --porcelain``, untracked ``.py`` files count). For the
+    notebooks only the cell SOURCES are compared with HEAD, so a notebook whose outputs were just refreshed by an
+    earlier build step (05a before 05b) still counts as clean. Returns ``{"commit", "dirty", "dirty_files"}``.
+    """
+    commit = (_git("rev-parse", "HEAD") or "").strip() or None
+    dirty = []
+    for p in paths:
+        if p.endswith(".ipynb"):
+            head = _git("show", f"HEAD:{p}")
+            try:
+                cur = (ROOT / p).read_text()
+                if head is None or _notebook_sources(head) != _notebook_sources(cur):
+                    dirty.append(p)
+            except (OSError, ValueError):
+                dirty.append(p)
+        else:
+            out = _git("status", "--porcelain", "--", p) or ""
+            dirty += [ln[3:] for ln in out.splitlines() if ln.strip() and not ln[3:].endswith((".pyc", "/"))
+                      and "__pycache__" not in ln]
+    return {"commit": commit, "dirty": bool(dirty) or commit is None, "dirty_files": dirty}
+
+
+def require_clean_code(allow_env: str = "PSAR_ALLOW_DIRTY_BUILD") -> dict:
+    """Refuse to build a snapshot from code that is not committed (:func:`code_state`); set the environment
+    variable ``PSAR_ALLOW_DIRTY_BUILD=1`` to build anyway (a loud warning is printed and the manifest records it)."""
+    import os
+    import warnings
+
+    st = code_state()
+    if st["dirty"]:
+        msg = (f"snapshot build code differs from git HEAD {st['commit']}: {st['dirty_files']} - commit it first so "
+               f"MANIFEST.json pins the code (or set {allow_env}=1 to build anyway)")
+        if os.environ.get(allow_env) != "1":
+            raise RuntimeError(msg)
+        warnings.warn("DIRTY BUILD: " + msg, stacklevel=2)
+        print("!" * 100 + "\n!  DIRTY BUILD: " + msg + "\n" + "!" * 100)
+    return st
+
+
+def git_commit() -> dict:
+    """HEAD commit, branch, whether the working tree has tracked changes (no paths), and the build-code state
+    (:func:`code_state`)."""
+    st = code_state()
+    return {"commit": st["commit"], "branch": (_git("rev-parse", "--abbrev-ref", "HEAD") or "").strip() or None,
+            "dirty": bool((_git("status", "--porcelain", "--untracked-files=no") or "").strip()),
+            "code_dirty": st["dirty"], "code_dirty_files": st["dirty_files"]}

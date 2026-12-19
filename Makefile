@@ -8,14 +8,28 @@
 # It is passed to the notebooks as PSAR_DRP_SNAPSHOT and selects the input pools and the output folders
 # (results/data_rescue_project/ for 2026-12, results/data_rescue_project_2026-02/ for 2026-02).
 # Example: `make drp SNAPSHOT=2026-02` re-runs the paper analyses.
+#
+# The committed DRP notebooks carry the outputs of the default snapshot (2026-12). For any other SNAPSHOT the DRP
+# notebooks are executed into scratch copies in build/notebooks/<SNAPSHOT>/ (gitignored), so the committed notebooks
+# are not overwritten; their result tables still go to results/data_rescue_project_<SNAPSHOT>/ (for 2026-02 they
+# must come out byte-identical). INPLACE=1 executes in place anyway (then restore the notebooks with git).
 
 PY      ?= .venv/bin/python
 JUPYTER ?= .venv/bin/jupyter
 KERNEL  ?= psar
 SNAPSHOT ?= 2026-12
 CRAWL_ARGS ?=
-NBEXEC   = $(JUPYTER) nbconvert --to notebook --execute --inplace \
+INPLACE ?=
+NBRUN    = $(JUPYTER) nbconvert --to notebook --execute \
            --ExecutePreprocessor.kernel_name=$(KERNEL) --ExecutePreprocessor.timeout=-1
+NBEXEC   = $(NBRUN) --inplace
+ifeq ($(SNAPSHOT)$(INPLACE),2026-12)
+DRP_NBEXEC = $(NBEXEC)
+else ifeq ($(INPLACE),1)
+DRP_NBEXEC = $(NBEXEC)
+else
+DRP_NBEXEC = $(NBRUN) --output-dir=build/notebooks/$(SNAPSHOT)
+endif
 
 GW_NOTEBOOKS = \
 	grant_witness/03_eda.ipynb \
@@ -34,10 +48,6 @@ DRP_NOTEBOOKS = \
 DRP_SNAPSHOT_NOTEBOOKS = \
 	data_rescue_project/05a_catalog_snapshot.ipynb \
 	data_rescue_project/05b_snapshot_pools.ipynb
-
-ROBUSTNESS_NOTEBOOKS = \
-	grant_witness/06_robustness.ipynb \
-	data_rescue_project/09_robustness.ipynb
 
 .DEFAULT_GOAL := help
 .PHONY: help env gw drp robustness tables snapshot-comparison test upstream-check clean-results all crawl drp-snapshot \
@@ -75,6 +85,8 @@ help:
 	@echo ""
 	@echo "Variables: PY=$(PY)  JUPYTER=$(JUPYTER)  KERNEL=$(KERNEL)  SNAPSHOT=$(SNAPSHOT)"
 	@echo "  SNAPSHOT selects the DRP data snapshot for drp, robustness and drp-* targets: 2026-12 (default) or 2026-02 (paper)"
+	@echo "  For SNAPSHOT != 2026-12 the DRP notebooks run on scratch copies in build/notebooks/SNAPSHOT/ (the committed"
+	@echo "  notebooks keep their 2026-12 outputs); INPLACE=1 executes in place instead."
 
 # requirements.txt holds the exact pins and ends with "-e ." (installs the psar package, editable).
 env:
@@ -90,15 +102,13 @@ gw:
 
 drp:
 	@for nb in $(DRP_NOTEBOOKS); do \
-		echo ">>> executing $$nb (DRP snapshot $(SNAPSHOT))"; \
-		PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) $$nb || exit 1; \
+		echo ">>> executing $$nb (DRP snapshot $(SNAPSHOT); $(if $(findstring output-dir,$(DRP_NBEXEC)),copy in build/notebooks/$(SNAPSHOT)/,in place))"; \
+		PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) $$nb || exit 1; \
 	done
 
 robustness:
-	@for nb in $(ROBUSTNESS_NOTEBOOKS); do \
-		echo ">>> executing $$nb (DRP snapshot $(SNAPSHOT))"; \
-		PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) $$nb || exit 1; \
-	done
+	$(NBEXEC) grant_witness/06_robustness.ipynb
+	PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) data_rescue_project/09_robustness.ipynb
 
 crawl:
 	$(PY) scripts/fetch_datagov_catalog.py $(CRAWL_ARGS)
@@ -115,11 +125,11 @@ gw-modeling:        ; $(NBEXEC) grant_witness/04_modeling.ipynb
 gw-evaluation:      ; $(NBEXEC) grant_witness/05_evaluation.ipynb
 gw-robustness:      ; $(NBEXEC) grant_witness/06_robustness.ipynb
 gw-original-sample: ; $(NBEXEC) grant_witness/07_original_sample_check.ipynb
-drp-broad:          ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/06_01_modeling_broad.ipynb
-drp-sa:             ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/06_02_modeling_sa.ipynb
-drp-evaluation:     ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/07_evaluation.ipynb
-drp-pu:             ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/08_pulearning.ipynb
-drp-robustness:     ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/09_robustness.ipynb
+drp-broad:          ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) data_rescue_project/06_01_modeling_broad.ipynb
+drp-sa:             ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) data_rescue_project/06_02_modeling_sa.ipynb
+drp-evaluation:     ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) data_rescue_project/07_evaluation.ipynb
+drp-pu:             ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) data_rescue_project/08_pulearning.ipynb
+drp-robustness:     ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(DRP_NBEXEC) data_rescue_project/09_robustness.ipynb
 
 tables: snapshot-comparison
 	$(PY) scripts/make_tables.py
