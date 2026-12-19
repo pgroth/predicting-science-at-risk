@@ -1,6 +1,14 @@
 """Data Rescue Project (DRP): data loading, feature groups and preprocessing.
 
-Two candidate pools, both committed and frozen (decision 3):
+Data snapshots (:data:`psar.paths.SNAPSHOTS`): every loader takes ``snapshot=None`` = the active snapshot
+(environment variable ``PSAR_DRP_SNAPSHOT``, default ``"2026-12"``).
+
+* ``"2026-02"`` (paper): the two committed, frozen pools described below, read exactly as before.
+* ``"2026-12"`` (re-crawl, corrected construction): ``snapshots/2026-12/05_broad.parquet`` and
+  ``05_sa.parquet``, same schema as ``05_broad_nb`` (plus extra columns). The split uses the same
+  ``train_test_split(0.2, stratify, seed 42)``; its sizes are computed (:func:`split_sizes`), not asserted.
+
+Paper-snapshot pools (2026-02), both committed and frozen (decision 3):
 
 * ``"broad"``: ``data_rescue_project/00_data/05_broad_nb.parquet`` (2,626 records; negatives drawn from
   federal and non-federal data.gov records without banned words; built by 05_negativeclass, including
@@ -25,13 +33,16 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from .models import SEED, column_transformer, lr, tfidf
-from .paths import DRP_DATA
+from .paths import DRP_DATA, PAPER_SNAPSHOT, resolve_snapshot, snapshot_dir
 from .text import normalize_title, topicalize_title
 
 POOL_FILES = {"broad": "05_broad_nb.parquet", "sa": "05_sa.parquet"}
-"""Committed modelling pools."""
+"""Committed modelling pools of the paper snapshot ``2026-02`` (in ``data_rescue_project/00_data/``)."""
+SNAPSHOT_POOL_FILES = {"broad": "05_broad.parquet", "sa": "05_sa.parquet"}
+"""Modelling pools of the other snapshots (in ``snapshot_dir(snapshot)``)."""
 DRP_SPLIT_SIZES = {"broad": (2100, 526), "sa": (2011, 503)}
-"""Asserted train(+validation) / test sizes."""
+"""Asserted train(+validation) / test sizes of the paper snapshot ``2026-02``."""
+_SPLIT_SIZES: dict[tuple[str, str], tuple[int, int]] = {(PAPER_SNAPSHOT, k): v for k, v in DRP_SPLIT_SIZES.items()}
 TRACKER_FILE = DRP_DATA / "datarescuetracker.csv"
 """DRP tracker snapshot (``last_modified`` dates used by the approximate temporal split)."""
 TARGET = "label"
@@ -83,6 +94,14 @@ META_ABLATION_CONDITIONS = {
 FEATURE_GROUPS = {"Flagged terms": DRP_FLAGGED, "Text properties": DRP_TEXT_PROPS, "Engagement": DRP_ENGAGEMENT,
                   "Completeness": DRP_COMPLETENESS, "Org type": DRP_ORG_CAT, "Access level": DRP_ACCESS_CAT}
 """Metadata groups for SHAP group shares (text features form the ``Text`` group)."""
+HARVEST_ARTEFACT_COLS = ["has_spatial", "last_harvested_date"]
+"""Columns that describe the harvest / catalogue record rather than the dataset (plan C6). They are present in
+the pools but are not model inputs (asserted below)."""
+POPULARITY_COLS = ["popularity"]
+"""data.gov page views (an engagement signal); drop it with ``drop=POPULARITY_COLS`` in :func:`meta_columns`,
+:func:`drop_features` or :func:`table3_matrices` for the engagement ablation."""
+assert not set(HARVEST_ARTEFACT_COLS) & set(DRP_NUM + DRP_CAT), "harvest artefacts must not be features"
+
 TABLE3_CONDITIONS = ["Text TF-IDF", "Metadata", "Text+Meta TF-IDF", "Text Emb", "Text+Meta Emb"]
 """Model-comparison conditions (06_01 c53 / 06_02 c52); also the keys in ``config/drp_*_optuna_best_params.json``."""
 
@@ -95,20 +114,69 @@ def series_key(titles: pd.Series) -> pd.Series:
     return s.where(s != "", norm)
 
 
-def load_drp(pool: str) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
-    """Load a DRP pool and its split.
-
-    Returns ``(df, train_idx, test_idx)``: the committed frame (plus a ``series`` column, see
-    :func:`series_key`) and *positional* train / test indices (use ``df.iloc``).
-    """
+def pool_path(pool: str, snapshot: str | None = None):
+    """Parquet file of a modelling pool: ``00_data/05_broad_nb.parquet`` / ``05_sa.parquet`` for ``2026-02``,
+    ``snapshots/<id>/05_broad.parquet`` / ``05_sa.parquet`` otherwise."""
     if pool not in POOL_FILES:
         raise ValueError("pool must be 'broad' or 'sa'")
-    df = pd.read_parquet(DRP_DATA / POOL_FILES[pool])
+    s = resolve_snapshot(snapshot)
+    files = POOL_FILES if s == PAPER_SNAPSHOT else SNAPSHOT_POOL_FILES
+    return snapshot_dir(s) / files[pool]
+
+
+def load_drp(pool: str, snapshot: str | None = None) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+    """Load a DRP pool of a data snapshot and its split.
+
+    Returns ``(df, train_idx, test_idx)``: the pool frame (plus a ``series`` column, see :func:`series_key`)
+    and *positional* train / test indices (use ``df.iloc``) from ``train_test_split(np.arange(n),
+    test_size=0.2, stratify=label, random_state=42)``. ``snapshot=None`` = the active snapshot.
+    For ``2026-02`` the sizes are asserted (:data:`DRP_SPLIT_SIZES`); for other snapshots they are recorded
+    (:func:`split_sizes`). ``df.attrs`` carries ``snapshot``, ``pool`` and ``split_sizes``.
+    """
+    s = resolve_snapshot(snapshot)
+    path = pool_path(pool, s)
+    if not path.is_file():
+        raise FileNotFoundError(f"DRP pool {pool!r} of snapshot {s} not found: {path.relative_to(DRP_DATA.parents[1])}"
+                                " (build it with `make drp-snapshot`, or set PSAR_DRP_SNAPSHOT=2026-02)")
+    df = pd.read_parquet(path)
     idx = np.arange(len(df))
     tv, ts = train_test_split(idx, test_size=0.2, stratify=df[TARGET].values, random_state=SEED)
-    assert (len(tv), len(ts)) == DRP_SPLIT_SIZES[pool]
+    sizes = (len(tv), len(ts))
+    if s == PAPER_SNAPSHOT:
+        assert sizes == DRP_SPLIT_SIZES[pool]
+    _SPLIT_SIZES[(s, pool)] = sizes
     df["series"] = series_key(df["title"])
+    df.attrs.update(snapshot=s, pool=pool, split_sizes=sizes)
     return df, tv, ts
+
+
+def split_sizes(pool: str, snapshot: str | None = None) -> tuple[int, int]:
+    """Train(+validation) / test sizes of a pool's canonical split (computed from the labels if the pool has not
+    been loaded in this process)."""
+    s = resolve_snapshot(snapshot)
+    if (s, pool) not in _SPLIT_SIZES:
+        y = pd.read_parquet(pool_path(pool, s), columns=[TARGET])[TARGET].values
+        tv, ts = train_test_split(np.arange(len(y)), test_size=0.2, stratify=y, random_state=SEED)
+        _SPLIT_SIZES[(s, pool)] = (len(tv), len(ts))
+    return _SPLIT_SIZES[(s, pool)]
+
+
+def meta_columns(drop=()) -> tuple[list[str], list[str]]:
+    """``(num, cat)`` metadata feature lists (:data:`DRP_NUM`, :data:`DRP_CAT`) without the columns in ``drop``
+    (e.g. ``drop=POPULARITY_COLS`` for the engagement ablation)."""
+    drop = set(drop)
+    return [c for c in DRP_NUM if c not in drop], [c for c in DRP_CAT if c not in drop]
+
+
+def drop_features(conditions: dict, drop=()) -> dict:
+    """Copy of an ablation dict ``{name: (num, cat)}`` (e.g. :data:`ABLATION_CONDITIONS`) without ``drop``;
+    conditions that become empty are removed unless they were empty to begin with (``"text only"``)."""
+    drop, out = set(drop), {}
+    for k, (num, cat) in conditions.items():
+        n2, c2 = [c for c in num if c not in drop], [c for c in cat if c not in drop]
+        if n2 or c2 or not (num or cat):
+            out[k] = (n2, c2)
+    return out
 
 
 def drp_cv_folds(y, n_splits: int = 5, seed: int = SEED) -> tuple[list[tuple[np.ndarray, np.ndarray]], np.ndarray]:
@@ -164,17 +232,19 @@ def feature_group(name: str) -> str:
     return "Other"
 
 
-def table3_matrices(df: pd.DataFrame, train_idx, test_idx) -> dict:
+def table3_matrices(df: pd.DataFrame, train_idx, test_idx, drop=()) -> dict:
     """Dense matrices for the DRP model-family comparison (06_01 c42-53 / 06_02 c41-52).
 
     Metadata (:data:`DRP_NUM` + :data:`DRP_CAT`) preprocessor and TF-IDF are fit on the training rows.
     Dtypes follow the notebooks (TF-IDF / metadata float64, embeddings float32, ``Text+Meta Emb`` cast to
     float32 as ``X_b6_full``). Returns ``{condition: (X_train, X_test)}`` for :data:`TABLE3_CONDITIONS`.
+    ``drop``: metadata columns to leave out (e.g. :data:`POPULARITY_COLS`); default none (paper setting).
     """
     tr, te = df.iloc[train_idx], df.iloc[test_idx]
-    meta = column_transformer(drp_meta_pre())
-    meta_tr = meta.fit_transform(tr[DRP_NUM + DRP_CAT])
-    meta_te = meta.transform(te[DRP_NUM + DRP_CAT])
+    num, cat = meta_columns(drop)
+    meta = column_transformer(drp_meta_pre(num, cat))
+    meta_tr = meta.fit_transform(tr[num + cat])
+    meta_te = meta.transform(te[num + cat])
     tf = tfidf()
     tf_tr = tf.fit_transform(tr["all_text"]).toarray()
     tf_te = tf.transform(te["all_text"]).toarray()

@@ -1,0 +1,63 @@
+error,publisher,title,flagged_ratio,desc_word_count,score TF-IDF,score Embeddings,score TF-IDF + Meta
+FN,Agency-Wide,FOIA Logs,0.0,9,0.40442783750703254,0.15357307,0.48149475818680265
+FN,Bureau of Labor Statistics,Job Openings and Labor Turnover Survey,0.0,145,0.39280879120212864,0.44946566,0.4057692684168242
+FN,Bureau of Labor Statistics,Employment Projections,0.0,28,0.410739158597584,0.3106293,0.3990050508836617
+FN,Bureau of Transportation Statistics,National Transportation Noise Map,0.0,28,0.374145292748385,0.38570064,0.4520138896467371
+FN,Centers for Disease Control and Prevention,PONE-D-15-23803,0.0,32,0.3225888235729602,0.26372793,0.3787249838229867
+FN,Centers for Medicare & Medicaid Services,Advance Investment Payment Spend Plan,0.0,25,0.47240019679905143,0.21421017,0.4763789223707644
+FN,Centers for Medicare & Medicaid Services,Value Modifier,0.0,107,0.45368281705104063,0.29732025,0.46444809639269924
+FN,Centers for Medicare & Medicaid Services,Medicare Current Beneficiary Survey - Survey File,0.017857142857142856,56,0.4501685974056438,0.40735176,0.4458120858390321
+FN,City of Sioux Falls GIS,Elementary School Districts,0.0,17,0.32471624375522845,0.21230653,0.21279140606215513
+FN,"City of Washington, DC",Floodplain Base Flood Elevations,0.0,62,0.37339346377127003,0.060942322,0.2638762077313633
+FN,Consumer Financial Protection Bureau,Home Mortgage Disclosure Act (HMDA) Public Data from 2007-2017,0.02197802197802198,91,0.275621224100059,0.31852818,0.2938826926210278
+FN,Department of Veterans Affairs,VA All Employee Survey (AES),0.0,6,0.3137389132475824,0.41975465,0.3495068144264219
+FN,Department of Veterans Affairs,2014 Minority Veteran Report,0.15384615384615385,26,0.28715700943809264,0.24929635,0.40484621716564806
+FN,Department of Veterans Affairs,VetPop2020 Branch of Service FY2000-2023,0.0,31,0.3558193225986765,0.39309102,0.3879886196532645
+FN,FEMA/Response and Recovery/Recovery Directorate,Public Assistance Applicants Program Deliveries,0.007751937984496124,258,0.46531641326482814,0.40533826,0.49412547335001883
+FN,Federal Highway Administration,Weekly Gasoline Product Supplied,0.0,74,0.37630497255790174,0.18220353,0.4325034885540066
+FN,Federal Highway Administration (FHWA),National Tunnel Inventory,0.01990049751243781,201,0.44727050128689166,0.3567173,0.3275638031314665
+FN,HIFLD,Tsunami Capable Tide Stations,0.0,15,0.24156043491614174,0.19827034,0.23421268621590915
+FN,HIFLD,Environmental Protection Agency (EPA) Facility Registry Service (FRS) Power Plants,0.0,21,0.29111242838553303,0.28018746,0.2582978806719096
+FN,HIFLD,Microwave Service Towers,0.0,14,0.25585633533806734,0.36346993,0.2515692878253816
+FN,HIFLD,Broadband Radio Service (BRS) and Educational Broadband Service (EBS) Transmitters,0.0,21,0.16185527612259754,0.2169128,0.14809712699496086
+FN,HIFLD,Natural Gas Processing Plants,0.0,15,0.24839459013629753,0.31423652,0.25233511861429875
+FN,HIFLD,US Coast Guard (USCG) Maritime Differential GPS (DGPS) Locations,0.0,20,0.36947767355966116,0.34571728,0.3721188843279725
+FN,HIFLD,Submerged Land Act (SLA) Boundary,0.0,16,0.2231808682612884,0.24812882,0.2295527737413427
+FN,HIFLD,Formerly Used Defense Sites (FUDS) Program District Boundaries,0.0,19,0.42842588527408576,0.39013058,0.4076005361535729
+FN,HIFLD,Ferrous Metal Processing Plants,0.0,15,0.26775014041238915,0.4096465,0.2618631385035245
+FN,HIFLD,Navigable Waterway Network Lines,0.0,15,0.2301203883501357,0.22204293,0.24048106426015925
+FN,HIFLD,Electric Retail Service Territories,0.0,15,0.31420697996182423,0.2525702,0.3289934883916459
+FN,HIFLD,Oil and Natural Gas Wells,0.0,16,0.2633397721903681,0.17170979,0.26461088823029005
+FN,HIFLD,National Bridge Inventory (NBI) Bridges,0.0,16,0.3750499133777029,0.30415604,0.35798947214049537
+FN,HIFLD,Refractory Abrasive and Other Industrial Mineral Operations,0.0,18,0.4294889941313113,0.3288406,0.423804733144588
+FN,Institute of Museum and Library Services,Public Library Survey (PLS) 2022,0.0,32,0.3616485267585179,0.24840891,0.3913008007100237
+FN,National Center for PTSD,Trauma-Focused Psychotherapy for PTSD,0.11764705882352941,17,0.4125005349235853,0.10768539,0.46395176412382744
+FN,National Park Service,"Hydrographic and Impairment Statistics for Parks, Regions, Networks and NPS Wild and Scenic Rivers",0.015037593984962405,266,0.2941808713859799,0.18432066,0.44591732080602703
+FN,Office of the Secretary,FOIA Electronic Reading Room,0.0,43,0.3699957796996066,0.117162704,0.4134269424503069
+FN,SEDAC,Geocoded Disasters (GDIS) Dataset,0.0,116,0.47208505017987246,0.41452712,0.3800168935666232
+FN,U.S. Department of Housing and Urban Development,HOME Rent Limits,0.0,101,0.4163268269878814,0.35906324,0.2930851248797585
+FN,U.S. Geological Survey,"United States Large-Scale Solar Photovoltaic Database (ver. 3.0, April 2025)",0.013422818791946308,149,0.3684232587200909,0.24616495,0.37365712118610694
+FN,U.S. Geological Survey,"Drainage Basins Used for Assessing Trends in Concentration of Pesticides in Streams of the United States, 1992-2010",0.0,99,0.342600775340678,0.33380008,0.24538905849046655
+FN,U.S. Geological Survey,Potential Effects of Climate Change on Streamflow in Eastern and Central Montana - PRMS Model Input and Output (2013–2014 Analyses),0.007142857142857143,140,0.497164721840343,0.41928473,0.4911174373455658
+FN,U.S. Geological Survey,"Distribution, frequency, and global extent of hypoxia in rivers",0.0,69,0.45636994300057726,0.42235258,0.3635259655667193
+FP,AmeriCorps Office of Research and Evaluation,2025 CEV Update: Understanding Civic Life in American Society,0.0,101,0.6810472721514931,0.84553325,0.7008622450319669
+FP,AmeriCorps Office of Research and Evaluation,2023 CEV Findings: Volunteering and Civic Life in America Toplines,0.005917159763313609,169,0.7648996793489924,0.7725974,0.813581666355783
+FP,Bureau of Transportation Statistics,Passenger Indicators (weekly),0.0,18,0.6476856754021917,0.548386,0.6803579105769658
+FP,Centers for Disease Control and Prevention,NNDSS - TABLE 1EE. Salmonella Paratyphi infection to Salmonellosis (excluding Salmonella Typhi infection and Salmonella Paratyphi infection),0.0,448,0.871420986208943,0.91140735,0.8778525979919671
+FP,Centers for Disease Control and Prevention,"NNDSS - TABLE 1A. Anthrax to Arboviral diseases, Eastern equine encephalitis virus disease",0.0,382,0.8294464880324313,0.90015525,0.8230887823065441
+FP,Centers for Disease Control and Prevention,"DEV DQS Use of selected substances in the past 30 days among 12th graders, 10th graders, and 8th graders, by sex and race: United States.",0.10256410256410256,78,0.7052495704963831,0.8831433,0.913841917358828
+FP,Centers for Disease Control and Prevention,"2023 Respiratory Virus Response - NSSP Emergency Department Visits - COVID-19, Flu, RSV, Combined",0.0,31,0.5348171234244229,0.7165627,0.5749975071400228
+FP,Centers for Disease Control and Prevention,"NNDSS - TABLE 1CC. Rabies, Animal to Rabies, Human",0.0,377,0.8747099086977908,0.85060924,0.869411852699519
+FP,Centers for Disease Control and Prevention,"Percentage of Adults Who Report Driving After Drinking Too Much (in the past 30 days), All States, 2012 & 2014",0.0,10,0.8167755224950701,0.84147865,0.8147779975464988
+FP,Centers for Disease Control and Prevention,NNDSS - Table 1G. Carbapenemase-producing carbapenem-resistant Enterobacteriaceae to Chlamydia trachomatis infection,0.0,422,0.89430289423236,0.9140161,0.9001563643029783
+FP,Centers for Disease Control and Prevention,"NNDSS - Table 1E. Botulism, Foodborne to Botulism, Other (wound & unspecified)",0.0,422,0.8477959844688414,0.8585507,0.849963160522428
+FP,Centers for Disease Control and Prevention,"SDOH Measures for ZCTA, ACS 2017-2021",0.008130081300813009,123,0.7156582599556821,0.78416044,0.764697589178816
+FP,Centers for Disease Control and Prevention,"NNDSS - Table 1B. Arboviral diseases, Jamestown Canyon to Powassan",0.0,369,0.7979533913742214,0.8213834,0.7956407273818566
+FP,Centers for Disease Control and Prevention,NNDSS - TABLE 1G. Carbapenemase-producing carbapenem-resistant Enterobacteriaceae to Chancroid,0.0,393,0.8815799120841233,0.88782734,0.8750937124224814
+FP,Centers for Medicare & Medicaid Services,Medicare Advantage Geographic Variation - National & State,0.0,41,0.5479670279485658,0.7184141,0.5230016977265081
+FP,HIFLD,Buoys (USACE IENC),0.0,14,0.7349176109530537,0.5018876,0.7405125095676599
+FP,HIFLD,Floodwalls (USACE IENC),0.0,14,0.7349176109530537,0.5734168,0.7418615627918171
+FP,HIFLD,Coastlines (USACE IENC),0.0,14,0.6696746652801104,0.5912146,0.6651284348276322
+FP,HIFLD,Roads (USACE IENC),0.0,14,0.6769887757933742,0.5037496,0.6822266301224188
+FP,HIFLD,Sea Areas (USACE IENC),0.0,15,0.7788204586584071,0.6388244,0.7841113861853969
+FP,www.data.va.gov,NCVAS State Summary West Virginia FY2021,0.0,6,0.8070177635872297,0.7584602,0.7910538561259092

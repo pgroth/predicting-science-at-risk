@@ -1,0 +1,4 @@
+mode,review_tier,n_candidates,share_of_pool,median_pu,p90_pu,median_centroid_sim_tfidf,share_nn_sim_gt_0_70,n_agencies,share_collection_children
+FULL,High,6246,0.0372,0.8100,0.9691,0.1155,0.0708,78,0.0347
+FULL,Medium,6419,0.0382,0.4495,0.5634,0.0900,0.0111,93,0.0226
+FULL,Low,155313,0.9246,0.0288,0.1431,0.0431,0.0078,104,0.1238

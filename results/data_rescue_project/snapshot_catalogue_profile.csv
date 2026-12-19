@@ -1,0 +1,45 @@
+dimension,value,n,share
+org_type,Federal Government,481195,0.9167592262715594
+org_type,State Government,26255,0.0500202900814842
+org_type,City Government,13468,0.025658856096645564
+org_type,County Government,3003,0.005721231426954754
+org_type,University,939,0.0017889564801566813
+org_type,(empty),27,5.143964319939339e-05
+access_level,public,292669,0.5575847753897506
+access_level,non-public,228442,0.43522129525021575
+access_level,restricted public,2691,0.005126817772206208
+access_level,(empty),1085,0.0020671115878274754
+dcat_access_level_raw,non-public,228302,0.43495457117436703
+dcat_access_level_raw,public,187953,0.3580827873427995
+dcat_access_level_raw,(empty),106129,0.20219399604105265
+dcat_access_level_raw,restricted public,2503,0.004768645441780802
+type,dataset,524303,0.9988873795693168
+type,data_series,505,0.0009621118450256912
+type,data_service,79,0.00015050858565748439
+is_part_of,not a child,340855,0.6493873919529346
+is_part_of,child (is_part_of set),184032,0.35061260804706534
+publisher,"U.S. Department of Commerce, U.S. Census Bureau, Geography Division, Spatial Data Collection and Products Branch",146938,0.2799421589789802
+publisher,"U.S. Department of Commerce, U.S. Census Bureau, Geography Division",102742,0.1957411785774843
+publisher,NOAA National Centers for Environmental Information,53087,0.10113986438985915
+publisher,U.S. Geological Survey,40430,0.07702610276116574
+publisher,TAMU,11437,0.021789451824868973
+publisher,National Aeronautics and Space Administration,10985,0.02092831409427172
+publisher,Bureau of Reclamation,8929,0.01701128052323643
+publisher,Axiom Data Science,6200,0.011812066216157002
+publisher,National Park Service,5243,0.009988816640534057
+publisher,U.S. EPA Office of Research and Development (ORD),4049,0.007714041307938661
+publisher,"U.S. Department of Commerce, U.S. Census Bureau, Geography Division, Geographic Customer Services Branch",3963,0.007550196518488741
+publisher,Small Bodies,3952,0.007529239626814914
+publisher,National Geodetic Survey,3929,0.007485420671496912
+publisher,Office of Enterprise Data and Analytics (OEDA),3551,0.006765265666705405
+publisher,data.austintexas.gov,2806,0.005345912548796217
+publisher,Pennsylvania Department of Environmental Protection,2764,0.005265895326041605
+publisher,data.cityofnewyork.us,2734,0.0052087401669311684
+publisher,National Institute of Standards and Technology,2641,0.005031559173688813
+publisher,"Coral Reef Ecosystem Division (CRED), Pacific Islands Fisheries Science Center (PIFSC), National Marine Fisheries Service (NMFS), National Oceanic and Atmospheric Administration (NOAA)",2593,0.004940110919112114
+publisher,California Department of Fish and Wildlife,2431,0.0046314730599157534
+publisher,Social Security Administration,2371,0.004517162741694879
+publisher,Pennsylvania Spatial Data Access (PASDA),2264,0.004313309340867653
+publisher,opendata.maryland.gov,2194,0.0041799473029433005
+publisher,NASA/GSFC/SED/ESD/TISL/GESDISC,2111,0.004021818029404424
+publisher,"U.S. Department of Commerce, U.S. Census Bureau, Geography Division, Customer Engagement Branch",2062,0.003928464602857377

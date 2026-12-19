@@ -1,12 +1,16 @@
 # Known issues
 
-This file has three parts:
+This file has four parts:
 
 - **(a)** statements in the submitted manuscript that the code does not support, or that change in the rebuilt repository
 - **(b)** bugs in the original code that have been fixed, and where
 - **(c)** limitations that remain, and the parts that cannot be reproduced offline
+- **(d)** issues of the two DRP data snapshots: problems of the paper data that the December 2026 snapshot corrects,
+  and caveats of the new snapshot (see [DATA_CREATION.md](DATA_CREATION.md))
 
-Paths to CSVs are relative to `results/`. "GW nn" means `grant_witness/nn_*.ipynb` and "DRP nn" means
+Paths to CSVs are relative to `results/`. Parts (a)-(c) are about the paper, so their DRP CSVs are those of the
+paper data snapshot, `data_rescue_project_2026-02/`; the default results folder `data_rescue_project/` now holds the
+December 2026 snapshot. "GW nn" means `grant_witness/nn_*.ipynb` and "DRP nn" means
 `data_rescue_project/nn_*.ipynb`. Item-by-item status is in [RESULTS.md](RESULTS.md) and the reasoning behind each
 choice is in [DECISIONS.md](DECISIONS.md). Data files and how to obtain the missing ones are in [DATA.md](DATA.md).
 
@@ -18,7 +22,7 @@ choice is in [DECISIONS.md](DECISIONS.md). Data files and how to obtain the miss
 
 - **What is wrong.** This comes from a bug. Original cell 127 of 06_01 reused the TF-IDF model's SHAP values and a stale
   preprocessor (fixed, see b11).
-- **Corrected values** (DRP 06_01 §6, `data_rescue_project/broad_shap_group_shares.csv`, figure `drp_broad_shap_groups.png`):
+- **Corrected values** (DRP 06_01 §6, `data_rescue_project_2026-02/broad_shap_group_shares.csv`, figure `drp_broad_shap_groups.png`):
   embeddings 49.4%, flagged terms 20.5%, access level 10.3%, engagement 8.0%, text properties 6.7%, completeness 5.2%.
   With a training-mean background the embeddings share is 49.1%. The original notebook's own correct printout (cell 114)
   was 50.3%.
@@ -28,7 +32,7 @@ choice is in [DECISIONS.md](DECISIONS.md). Data files and how to obtain the miss
 **a2. Figure 4, same-agency pool, embeddings: 94.6% embeddings.**
 
 - **Why it is misleading.** The value is reproduced exactly (`emb_meta_pct_original` in
-  `data_rescue_project/sa_shap_group_shares.csv`). But the embeddings model was given a reduced metadata set with no
+  `data_rescue_project_2026-02/sa_shap_group_shares.csv`). But the embeddings model was given a reduced metadata set with no
   flagged-term or text-property features, while the TF-IDF panel used all metadata.
 - **Symmetric values.** With the same metadata for both models: embeddings 69.2%, flagged 12.4%, text properties
   13.8% (DRP 06_02 §6). The two panels in the published figure are not comparable.
@@ -90,7 +94,7 @@ positives are mostly PFAS research. The original test set used for this claim ha
 The committed outputs do not support this:
 
 - **Broad pool.** Rescued records have *fewer* catalogue keywords than negatives: mean 7.37 vs 19.70. The LR-CV
-  metadata coefficient for `n_keywords` is −1.60 (`data_rescue_project/broad_univariate_auc.csv`,
+  metadata coefficient for `n_keywords` is −1.60 (`data_rescue_project_2026-02/broad_univariate_auc.csv`,
   `broad_metadata_coefficients.csv`).
 - **Same-agency pool.** The difference is negligible: 7.37 vs 7.66, coefficient +0.04 (`sa_*` equivalents).
 
@@ -257,12 +261,21 @@ for 115 bags on 10 cores, plus 30+ min for the 200-bag diagnostic; this has not 
 
 The convergence diagnostic (115 bags) was run on Nomic embeddings and then applied to the TF-IDF run.
 
+On the December 2026 snapshot the PU pool *is* committed (`snapshots/2026-12/05_unlabeled_text.parquet`), and DRP 08
+runs in FULL mode offline (about 45 min on a CPU), with the diagnostic in the TF-IDF space (DECISIONS D49). Those
+numbers are not the paper's and are not comparable bit for bit (d12).
+
 **c2. Upstream data collection.**
 
 - GW raw CSVs: manual download from grant-witness.us, with no recorded date or hash. The committed copy is the snapshot.
 - DRP portal scrape: the original was unpinned, and the live portal has changed (2,972 then vs 2,958 now).
 - DataCite responses: the originals were not cached.
-- data.gov full dump (`datagov_full.jsonl`) and Harvard LIL mirror (`metadata.jsonl`): not committed, no provenance.
+- data.gov full dump (`datagov_full.jsonl`): not committed and not recorded at the time. Its provenance has since
+  been reconstructed from evidence (a cursor crawl of catalog-beta.data.gov on 22-23 Feb 2026;
+  [DATA_CREATION.md §1](DATA_CREATION.md#1-snapshot-2026-02-the-paper-data-reconstructed-provenance)), but the dump
+  itself cannot be recovered: the catalogue API has no point-in-time access. The December 2026 crawl is fully
+  recorded (`scripts/fetch_datagov_catalog.py`, `snapshots/2026-12/MANIFEST.json`).
+- Harvard LIL mirror (`metadata.jsonl`): not committed, no recorded date or checksum.
 - LLM-assisted match check (Claude Opus 4.6) and the 20% manual check: frozen in `02_01_all_matches_checked.xlsx`,
   with no log of prompts or outputs.
 
@@ -310,7 +323,8 @@ file in the repository.
 This is a design limitation, not a bug. Broad-pool negatives were chosen to contain no banned words, so text features
 partly reconstruct the sampling rule. The paper discusses this in §5.1. The identity baselines show how much a
 publisher prior alone achieves: 0.963 on the broad pool vs 0.718 on the same-agency pool
-(`data_rescue_project/identity_baselines.csv`).
+(`data_rescue_project_2026-02/identity_baselines.csv`). On the December 2026 snapshot the broad
+negatives still contain no flagged word by construction, so the keyword features still reach AUC 0.72 there (d5).
 
 **c10. Run order and runtimes.**
 
@@ -318,3 +332,136 @@ publisher prior alone achieves: 0.963 on the broad pool vs 0.718 on the same-age
 - GW 07 reads 04's CSVs and falls back to `general/revision/results/`.
 - DRP 06_01 and 06_02 take about 1 h each on a loaded laptop, mostly the six-family refit; expect 15–20 min on an idle
   machine for 06_02.
+
+## (d) The DRP data snapshots
+
+The DRP study now has two data snapshots: `2026-02` (the paper data) and `2026-12` (a re-crawl of 19 Dec 2026 with
+corrections C1-C11, the default). How each was made is in [DATA_CREATION.md](DATA_CREATION.md), the decisions in
+[DECISIONS.md](DECISIONS.md) D40-D54, the numbers side by side in
+`results/data_rescue_project/snapshot_comparison.csv` and [RESULTS.md §7](RESULTS.md#7-results-on-the-2026-12-snapshot).
+Items d2-d5 are problems of the **paper data** that the new snapshot corrects or measures; the rest are caveats of
+the **new snapshot**, mostly found by the independent verification of the build and of the analyses.
+
+### Problems of the paper data (2026-02)
+
+**d1. Provenance reconstructed, not recorded.** The February dump was a cursor crawl of catalog-beta.data.gov between
+22 Feb 17:18 and 23 Feb 03:21 UTC (evidence: record schema, the site's own count of 514,352 in exactly that window).
+Paging details and drift during the crawl are unknown.
+
+**d2. Access-level shortcut.** The paper's pools did not filter on access level. In the broad pool 770 of 1,313
+negatives (59%) are non-public metadata stubs against 23 of 1,313 positives (2%); in the SA pool 96 of 1,201
+negatives (8%). The access-level SHAP group takes 14.5% (TF-IDF + metadata) and 10.3% (embeddings + metadata) of
+the broad-pool attribution, and access level alone gives AUC 0.74 in an unfiltered December pool. Part of the
+paper's broad "metadata" signal is therefore "is this a public dataset with real content", not rescue risk. The new
+snapshot keeps public records only (C1): broad metadata-only LR 0.967 → 0.951, access-level share 0.
+
+**d3. Survivor bias.** Of the 1,313 frozen positives, 179 are no longer listed in December 2026 (or cannot be
+matched unambiguously): HIFLD (DHS) 141, CDC 10, VA 6, FHFA 6, BTS 3, HUD 3, others ≤ 2. The 2026-12 results
+therefore describe rescued datasets that *survived* on data.gov, and the HIFLD cluster that dominated the paper's
+false negatives (30% of them, DRP 07) is gone. The disappearance is itself a finding, but it makes the snapshots
+differ in their positives, not only in their corrections. Negatives also turned over: 16-22% of the February
+negatives are no longer listed.
+
+**d4. Case-sensitive keyword counts** (c6, DECISIONS D5) are kept in the paper data; the new snapshot recomputes all
+keyword features case-insensitively (C4).
+
+**d5. The broad negatives encode their sampling rule** in both snapshots (no flagged word by construction): the
+keyword features reach AUC 0.72 in the 2026-12 broad pool. This is the paper's §5.1 limitation and is unchanged.
+
+### Caveats of the new snapshot (2026-12)
+
+**d6. Fragmented publisher strings (CDC).** The re-harvest replaced many publisher strings: 605 relocated positives
+have a different publisher, and CDC records now carry centre names (NCHS, NCIPC, ...), Socrata account e-mails
+(e.g. `aso7@cdc.gov`) or people's names. In the SA pool, CDC records had 2 publisher strings in 2026-02 and have 52
+in 2026-12. Consequences:
+- The SA negatives (C5) were sampled per *raw* string, i.e. per CDC sub-account. CDC makes up 29% of the SA true
+  negatives in 07 (9% in 2026-02); NCHS alone contributes 432 records to the SA pool.
+- Two publisher-identity definitions exist (DECISIONS D53): the CDC-merged agency key of 09 (SA 0.642, broad 0.949)
+  and the raw string of 06_02 and 07 (SA 0.711, broad 0.954). Quote the agency key as the like-for-like comparison
+  with 2026-02 (0.718 / 0.963).
+- The CDC definition also differs: 07 uses a publisher regex plus bureau code 009:20 (1,037 SA records), 09 a
+  pattern on identifier, landing page and publisher (1,060). 07's per-publisher table groups raw strings and is not
+  comparable 1:1 with 2026-02.
+
+**d7. Post-event text edits in the positives.** Positive text now comes from the December crawl (C7), so agency
+edits made after the rescue leak in. 22 positives in each pool carry "Updated on <date> to comply with the
+President's Executive Order 14168" (CDC NCIPC and Environmental Public Health Tracking); the sentence appears in no
+negative, in no February positive text and in 5 of the 168k PU records. Some wording was also scrubbed ("age/gender"
+→ "age/sex"). The effect is small (2% of positives, single-feature AUC about 0.51, none of these terms in the top-20
+TF-IDF terms; positive flag rate 43.7% with February text vs 44.1% with December text), but it is label-specific.
+Masked check (critic stage): removing every sentence containing "Executive Order 14168" from the pool text and
+refitting the text-only TF-IDF LR on the canonical split changes test AUC-PR by -0.00004 (broad, 0.992934 → 0.992896)
+and +0.0002 (SA, 0.926272 → 0.926513); 3 and 5 of the 22 records are in the test splits. The artefact does not
+drive the results. Fix for a later rebuild: strip that sentence in 05b.
+
+**d8. Harvest artefacts and other non-input columns.** `has_spatial` (AUC 0.75 in the broad pool), `n_themes`
+(0.75), `dcat_modified` (≥ 2025 for 79% of positives vs about 50% of negatives) and an empty raw DCAT access level
+(SA negatives 29% vs positives 15%) separate the classes but are **not** model inputs (asserted for
+`HARVEST_ARTEFACT_COLS`). Any "use all columns" analysis would pick them up.
+
+**d9. Bookkeeping columns in the pool files.** `old_identifier`, `old_slug`, `old_title`, `old_publisher` and
+`match_key` are set only for positives (AUC 1.0). They are not model inputs; drop them on the next rebuild or never
+select them as features.
+
+**d10. Collection children and near-duplicates.**
+- Collection children are kept (C3): 4.8% of positives, 17.6% of broad negatives (194), 11.7% of the PU pool. 7 of
+  the 42 SA false negatives in 07 are CMS OEDA dated version records ("Medicaid Spending by Drug : 2024-01-01").
+- The frozen positive list is not de-duplicated, so near-duplicates cross the train/test split: 37.5% of broad test
+  rows (51% of positives) and 31% of SA test rows have a training row with TF-IDF cosine ≥ 0.9, almost always with
+  the same label (99.4% / 92%); 1-NN test accuracy 0.94 / 0.85. In 2026-02 the shares were similar (44.5% / 33%).
+  The series-grouped CV in 09 measures the cost (≤ 0.019). Template negatives remain (TIGER/Line boilerplate in 146
+  broad negatives vs 4 positives; granule publishers TAMU 112, Axiom 61).
+- The near-dedup keeps a cluster representative chosen with an unstable sort on description length, so *which*
+  record is kept depends on input order (the count does not: shuffled input also gives 168,071, but 39,958 slugs
+  differ). The build is deterministic because the catalogue is loaded in slug order.
+
+**d11. Relocation counts.** Relocation is greedy over the positives: the frozen list has duplicate-title pairs (e.g.
+CDC "Daily Census Tract-Level PM2.5/Ozone"), and an earlier positive can take the one surviving record by slug. As a
+result 3 positives with an exact identifier + organisation match are reported as not found; the true split is
+identifier 1,083, slug 32, not found 175 plus 3 collapsed February duplicates. The pools are unaffected (the same
+catalogue records are positives either way). One "not found" HUD LIHTC positive exists under an ArcGIS-URL
+identifier, and 4 HIFLD positives were matched by title to another organisation's record (FGDC ×3, NOAA "Wrecks and
+Obstructions"), probably the source records of the HIFLD mirrors. Fix: run each key over all positives before the
+next key, and flag cross-organisation title matches.
+
+**d12. PU learning is not comparable across snapshots.** The 2026-02 numbers come from an unseeded cuML GPU run on a
+268,100-record pool of all access levels with 1,313 positives and a Nomic-space diagnostic (115 bags); 2026-12 is a
+seeded CPU run on 167,978 public records with 1,100 positives and a TF-IDF diagnostic (155 bags). The paper's
+composite ranking with an embedding centroid is not available (the PU pool has no embeddings, by design); the TF-IDF
+centroid is used. The PU holdout recall is optimistic in both snapshots: the positives are split at random, and
+33% of the 2026-12 holdout positives (73 of 220) share a dataset series (`psar.drp.series_key`) with a training
+positive. Those 73 all score above 0.60 (mean 0.989); the 147 holdout positives of unseen series score above 0.60 in
+85.0% (mean 0.878), against 90.0% overall. The `same_collection_as_positive` flag misses 2 parent records of positive children (NCSES-NTEWS,
+NCSES-GSS; neither is in a pool).
+
+**d13. Library versions and determinism.**
+- The 06_02 stage found that the committed 2026-02 SA XGBoost cells (`sa_model_comparison.csv`) were produced with
+  xgboost 3.4.1, not the pinned 3.2.0: under 3.2.0 they differ by up to 0.0036 (LinearSVC by about 2e-5). The
+  committed files were left as they are. The same probably applies to the 2026-02 broad XGBoost cells.
+- The liblinear L1 variants in 06_02 (`sa_lr_variants.csv`) have no `random_state` and jitter by about 1e-4 between
+  runs (none is a paper number).
+- Re-tuned parameters (D51) are reproducible for a given machine and library set, not across machines; the
+  `*_model_comparison.csv` refits depend on the sorted training indices (D17), as for 2026-02.
+
+**d14. Notebook outputs to tidy.**
+- 06_01 on 2026-12 still writes the paper columns (`paper_test_aucpr`, `paper_test_auc`, `diff_aucpr`;
+  `broad_refit.csv`: `paper_*`, `max_abs_diff_vs_paper`) and prints a "max |test AUC-PR − paper|" line. They compare
+  2026-12 with the paper's 2026-02 values and are meaningless there; 06_02 already restricts them to 2026-02. One
+  source line of 06_01 (the 5.1 task list) was edited after execution without re-running (it gives the same list on
+  2026-12). Fix: guard with the snapshot and re-run 06_01 (about 1 h with the stored parameters).
+- `broad_shap_group_shares.csv` keeps the `emb_meta_pct_original_bug` column for schema compatibility; it is
+  meaningless on 2026-12.
+- The popularity ablation reuses parameters tuned *with* popularity; the MLP becomes unstable without it (SA
+  Text + Meta Emb 0.947 → 0.902). `sa_popularity_ablation.csv` lists the metadata-only LR row twice (TF-IDF and
+  embeddings) and lacks `cv_aucpr_with`, which the broad file has.
+- Two new 2026-02 outputs exist that are not paper results: `data_rescue_project_2026-02/sa_popularity_ablation.csv`
+  (its XGBoost "with" values are xgboost 3.2.0 refits and differ slightly from the committed comparison) and
+  `series_unseen_test.csv`. `snapshot_comparison.csv` reads the first.
+
+**d15. Records of the build.** `MANIFEST.json` lacks the Python version and platform, and records `git.dirty = true`:
+the build ran on commit 702643a plus uncommitted changes, so the manifest alone cannot pin the code state. `duckdb`
+(needed by `make crawl` and 05a/05b) is in the `upstream` extra of `pyproject.toml`, not in `requirements.txt`
+(the analysis does not need it); install it with the upstream extras (DATA_CREATION §7).
+
+**d16. Cost of re-tuning.** The 2026-12 searches took 4.1 h (broad) and 5.6 h (SA) wall on a shared 10-core machine
+(D51), well over the planned 3 h per pool; pruning saved little. Later runs refit the stored parameters.

@@ -1,4 +1,9 @@
-"""Consistent matplotlib style and figure saving (``results/figures/<name>.png``, 200 dpi, tight bbox)."""
+"""Consistent matplotlib style and figure saving (``results/figures/<name>.png``, 200 dpi, tight bbox).
+
+DRP figures (names starting with ``drp_``, or ``study="drp"``) are routed by data snapshot: the default snapshot
+``2026-12`` writes ``results/figures/<name>.png``, the paper snapshot ``results/figures/2026-02/<name>.png``
+(see :func:`psar.paths.figures_dir`).
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -29,9 +34,16 @@ def set_style() -> None:
     matplotlib.rcParams.update(STYLE)
 
 
-def savefig(fig, name: str, dpi: int = 200, close: bool = False) -> Path:
-    """Save ``fig`` to ``results/figures/<name>.png`` (dpi 200, ``bbox_inches="tight"``) and return the path."""
-    p = figures_dir() / (name if name.endswith(".png") else f"{name}.png")
+def savefig(fig, name: str, dpi: int = 200, close: bool = False, study: str | None = None,
+            snapshot: str | None = None) -> Path:
+    """Save ``fig`` to ``<figures_dir>/<name>.png`` (dpi 200, ``bbox_inches="tight"``) and return the path.
+
+    ``study=None`` infers the study from the name: ``drp_*`` -> DRP (folder of ``snapshot``, default the active
+    snapshot), anything else -> ``results/figures/``.
+    """
+    if study is None and name.startswith("drp_"):
+        study = "drp"
+    p = figures_dir(study, snapshot) / (name if name.endswith(".png") else f"{name}.png")
     fig.savefig(p, dpi=dpi, bbox_inches="tight")
     if close:
         import matplotlib.pyplot as plt

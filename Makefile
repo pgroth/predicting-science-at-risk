@@ -3,10 +3,17 @@
 #
 # Notebooks are executed in place, so the committed notebooks carry fresh outputs, and they write
 # results/<study>/*.csv and results/figures/*.png. Runtimes are for a 10-core laptop CPU.
+#
+# DRP data snapshot: SNAPSHOT=2026-12 (default; the Dec 2026 re-crawl) or SNAPSHOT=2026-02 (the paper data).
+# It is passed to the notebooks as PSAR_DRP_SNAPSHOT and selects the input pools and the output folders
+# (results/data_rescue_project/ for 2026-12, results/data_rescue_project_2026-02/ for 2026-02).
+# Example: `make drp SNAPSHOT=2026-02` re-runs the paper analyses.
 
 PY      ?= .venv/bin/python
 JUPYTER ?= .venv/bin/jupyter
 KERNEL  ?= psar
+SNAPSHOT ?= 2026-12
+CRAWL_ARGS ?=
 NBEXEC   = $(JUPYTER) nbconvert --to notebook --execute --inplace \
            --ExecutePreprocessor.kernel_name=$(KERNEL) --ExecutePreprocessor.timeout=-1
 
@@ -24,12 +31,16 @@ DRP_NOTEBOOKS = \
 	data_rescue_project/08_pulearning.ipynb \
 	data_rescue_project/09_robustness.ipynb
 
+DRP_SNAPSHOT_NOTEBOOKS = \
+	data_rescue_project/05a_catalog_snapshot.ipynb \
+	data_rescue_project/05b_snapshot_pools.ipynb
+
 ROBUSTNESS_NOTEBOOKS = \
 	grant_witness/06_robustness.ipynb \
 	data_rescue_project/09_robustness.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help env gw drp robustness tables test upstream-check clean-results all \
+.PHONY: help env gw drp robustness tables snapshot-comparison test upstream-check clean-results all crawl drp-snapshot \
         gw-eda gw-modeling gw-evaluation gw-robustness gw-original-sample \
         drp-broad drp-sa drp-evaluation drp-pu drp-robustness
 
@@ -39,21 +50,31 @@ help:
 	@echo "  make gw              execute grant_witness 03,04,05,06,07 in order                      (~1.5 h)"
 	@echo "                         03 eda ~1 min, 04 modeling 45-60 min, 05 evaluation <1 min,"
 	@echo "                         06 robustness ~10 min, 07 original-sample check 20-25 min"
-	@echo "  make drp             execute data_rescue_project 06_01,06_02,07,08,09 in order          (~1.5 h)"
-	@echo "                         06_01 broad ~55 min, 06_02 same-agency 15-70 min, 07 evaluation <1 min,"
-	@echo "                         08 PU learning ~3 min (SMOKE mode unless 05_nondrp.parquet is present), 09 robustness ~5 min"
+	@echo "  make drp             execute data_rescue_project 06_01,06_02,07,08,09 in order on SNAPSHOT  (~3 h / ~1.5 h)"
+	@echo "                         2026-12: 06_01 and 06_02 ~1 h each (stored re-tuned parameters; 5-7 h each if"
+	@echo "                         config/drp_*_2026-12.json is missing, which re-runs Optuna), 07 <1 min, 08 PU FULL ~45 min,"
+	@echo "                         09 ~2 min.  2026-02: 06_01 ~55 min, 06_02 15-70 min, 07 <1 min,"
+	@echo "                         08 ~3 min (SMOKE mode unless 05_nondrp.parquet is present), 09 ~5 min"
 	@echo "  make robustness      execute only grant_witness/06 and data_rescue_project/09            (~15 min; needs 04's outputs)"
-	@echo "  make tables          build Word + Markdown tables in results/tables/ from the results CSVs  (~10 s)"
+	@echo "  make crawl           crawl the data.gov catalogue into data_rescue_project/00_data/datagov_catalog.duckdb"
+	@echo "                         (scripts/fetch_datagov_catalog.py, 2 passes, ~35 min, network; CRAWL_ARGS=... to pass options)"
+	@echo "  make drp-snapshot    build the 2026-12 snapshot pools: execute data_rescue_project/05a then 05b  (~10 min)"
+	@echo "                         (needs the crawl database, torch + sentence-transformers and a model download;"
+	@echo "                         writes data_rescue_project/00_data/snapshots/2026-12/; see docs/DATA_CREATION.md)"
+	@echo "  make tables          snapshot-comparison, then the paper's Word + Markdown tables in results/tables/"
+	@echo "                         (paper tables always use the 2026-02 results)                     (~15 s)"
+	@echo "  make snapshot-comparison  write results/data_rescue_project/snapshot_comparison.csv (2026-02 vs 2026-12)"
 	@echo "  make test            run the test suite (pytest -q)"
 	@echo "  make upstream-check  static check of the upstream notebooks (parse + compile, no execution)  (~5 s)"
 	@echo "  make clean-results   delete results/tables/ and *_SMOKE outputs (committed CSVs are kept)"
-	@echo "  make all             gw + drp + tables + test                                           (~3 h)"
+	@echo "  make all             gw + drp + tables + test                                         (~4.5 h)"
 	@echo ""
 	@echo "Single notebooks (the names used in the notebook headers):"
 	@echo "  gw-eda gw-modeling gw-evaluation gw-robustness gw-original-sample"
 	@echo "  drp-broad drp-sa drp-evaluation drp-pu drp-robustness"
 	@echo ""
-	@echo "Variables: PY=$(PY)  JUPYTER=$(JUPYTER)  KERNEL=$(KERNEL)"
+	@echo "Variables: PY=$(PY)  JUPYTER=$(JUPYTER)  KERNEL=$(KERNEL)  SNAPSHOT=$(SNAPSHOT)"
+	@echo "  SNAPSHOT selects the DRP data snapshot for drp, robustness and drp-* targets: 2026-12 (default) or 2026-02 (paper)"
 
 # requirements.txt holds the exact pins and ends with "-e ." (installs the psar package, editable).
 env:
@@ -69,14 +90,23 @@ gw:
 
 drp:
 	@for nb in $(DRP_NOTEBOOKS); do \
-		echo ">>> executing $$nb"; \
-		$(NBEXEC) $$nb || exit 1; \
+		echo ">>> executing $$nb (DRP snapshot $(SNAPSHOT))"; \
+		PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) $$nb || exit 1; \
 	done
 
 robustness:
 	@for nb in $(ROBUSTNESS_NOTEBOOKS); do \
+		echo ">>> executing $$nb (DRP snapshot $(SNAPSHOT))"; \
+		PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) $$nb || exit 1; \
+	done
+
+crawl:
+	$(PY) scripts/fetch_datagov_catalog.py $(CRAWL_ARGS)
+
+drp-snapshot:
+	@for nb in $(DRP_SNAPSHOT_NOTEBOOKS); do \
 		echo ">>> executing $$nb"; \
-		$(NBEXEC) $$nb || exit 1; \
+		PSAR_DRP_SNAPSHOT=2026-12 $(NBEXEC) $$nb || exit 1; \
 	done
 
 # One target per analysis notebook. gw-evaluation and gw-robustness need gw-modeling's outputs.
@@ -85,14 +115,17 @@ gw-modeling:        ; $(NBEXEC) grant_witness/04_modeling.ipynb
 gw-evaluation:      ; $(NBEXEC) grant_witness/05_evaluation.ipynb
 gw-robustness:      ; $(NBEXEC) grant_witness/06_robustness.ipynb
 gw-original-sample: ; $(NBEXEC) grant_witness/07_original_sample_check.ipynb
-drp-broad:          ; $(NBEXEC) data_rescue_project/06_01_modeling_broad.ipynb
-drp-sa:             ; $(NBEXEC) data_rescue_project/06_02_modeling_sa.ipynb
-drp-evaluation:     ; $(NBEXEC) data_rescue_project/07_evaluation.ipynb
-drp-pu:             ; $(NBEXEC) data_rescue_project/08_pulearning.ipynb
-drp-robustness:     ; $(NBEXEC) data_rescue_project/09_robustness.ipynb
+drp-broad:          ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/06_01_modeling_broad.ipynb
+drp-sa:             ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/06_02_modeling_sa.ipynb
+drp-evaluation:     ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/07_evaluation.ipynb
+drp-pu:             ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/08_pulearning.ipynb
+drp-robustness:     ; PSAR_DRP_SNAPSHOT=$(SNAPSHOT) $(NBEXEC) data_rescue_project/09_robustness.ipynb
 
-tables:
+tables: snapshot-comparison
 	$(PY) scripts/make_tables.py
+
+snapshot-comparison:
+	$(PY) scripts/make_snapshot_comparison.py
 
 test:
 	$(PY) -m pytest -q

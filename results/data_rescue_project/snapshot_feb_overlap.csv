@@ -1,0 +1,5 @@
+set,n,by_identifier,by_slug,by_title_norm,ambiguous_title,not_found,slug_unchanged,still_listed_share,slug_unchanged_share
+"positives (02_03, frozen)",1313,1080,35,19,1,178,285,0.8636709824828637,0.21706016755521707
+broad negatives (05_broad_nb),1299,515,572,3,0,209,962,0.8391070053887606,0.7405696689761355
+SA negatives (05_sa),1201,839,78,20,8,256,551,0.7801831806827644,0.4587843463780183
+non-federal candidates (05_c0_nonfed_nb),14016,12451,544,22,5,994,12989,0.9287243150684932,0.926726598173516

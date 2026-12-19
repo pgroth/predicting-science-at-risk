@@ -1,7 +1,9 @@
 dataset,baseline,test_aucpr,test_auc
-DRP broad,Publisher (agency) only,0.9632938148287444,0.9775332880336566
-DRP broad,Parent organisation only,0.923687846548455,0.9517052436785265
+DRP broad,Publisher (agency) only,0.9488573914637907,0.9562293388429751
+DRP broad,Publisher string (raw) only,0.954024669422534,0.9573243801652892
+DRP broad,Parent organisation only,0.8992038279071249,0.9354545454545453
 DRP broad,Prevalence (chance),0.5,0.5
-DRP sa,Publisher (agency) only,0.7182162068728984,0.7053390367553866
-DRP sa,Parent organisation only,0.6859624816341818,0.6977186311787071
-DRP sa,Prevalence (chance),0.5228628230616302,0.5
+DRP sa,Publisher (agency) only,0.6416519028638709,0.6690054211843203
+DRP sa,Publisher string (raw) only,0.7112336011605286,0.6605608840700584
+DRP sa,Parent organisation only,0.6380346954532977,0.6775125104253544
+DRP sa,Prevalence (chance),0.502283105022831,0.5

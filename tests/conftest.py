@@ -8,7 +8,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from psar import drp, gw
+from psar import drp, gw, paths
 
 
 def pytest_configure(config):
@@ -34,11 +34,15 @@ def gw_paper():
     return gw.load_gw("paper")
 
 
+# The DRP exact-reproduction tests check the paper snapshot (2026-02), whatever PSAR_DRP_SNAPSHOT says.
+PAPER = paths.PAPER_SNAPSHOT
+
+
 @pytest.fixture(scope="session")
 def drp_broad():
-    return drp.load_drp("broad")
+    return drp.load_drp("broad", snapshot=PAPER)
 
 
 @pytest.fixture(scope="session")
 def drp_sa():
-    return drp.load_drp("sa")
+    return drp.load_drp("sa", snapshot=PAPER)

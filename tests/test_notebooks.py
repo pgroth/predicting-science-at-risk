@@ -27,6 +27,11 @@ EXECUTED = [
     "data_rescue_project/08_pulearning.ipynb",
     "data_rescue_project/09_robustness.ipynb",
 ]
+# Snapshot build notebooks (2026-12 data build; executed once by `make drp-snapshot`, slow and needs the local
+# crawl database). Checked like the executed notebooks once they exist.
+SNAPSHOT_BUILD = [rel for rel in ("data_rescue_project/05a_catalog_snapshot.ipynb",
+                                  "data_rescue_project/05b_snapshot_pools.ipynb") if (ROOT / rel).is_file()]
+EXECUTED += SNAPSHOT_BUILD
 UPSTREAM = [
     "grant_witness/01_data_prep.ipynb",
     "grant_witness/02_embeddings.ipynb",

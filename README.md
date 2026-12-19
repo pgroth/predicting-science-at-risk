@@ -6,7 +6,7 @@ against US science in 2025-2026 could have been predicted from text and metadata
 | Study | Question | Unit | Label |
 |---|---|---|---|
 | **Grant Witness (GW)**, `grant_witness/` | Which grant terminations or freezes of 2025 **persisted**? | 10,700 NIH, NSF, EPA and SAMHSA grants | 1 = still terminated or frozen; 0 = termination or freeze later reversed |
-| **Data Rescue Project (DRP)**, `data_rescue_project/` | Which federal datasets on data.gov were **rescued** by volunteers? | 1,313 rescued data.gov records plus sampled non-rescued records | 1 = rescued by the DRP; 0 = not rescued |
+| **Data Rescue Project (DRP)**, `data_rescue_project/` | Which federal datasets on data.gov were **rescued** by volunteers? | 1,313 rescued data.gov records (1,100 still listed and public in December 2026) plus sampled non-rescued records | 1 = rescued by the DRP; 0 = not rescued |
 
 Both studies use TF-IDF and sentence-embedding (`nomic-embed-text-v1.5`) representations of the text, together with
 metadata (institution, agency or publisher, financial, keyword-risk, completeness, engagement), and compare logistic
@@ -20,6 +20,9 @@ data.gov catalogue.
   models predict *which interventions persisted*, not which grants were targeted.
 - **DRP positives are "rescued", not "deleted".** A positive means volunteers chose to archive the dataset. That
   mixes real risk with the rescuers' own priorities.
+- **DRP results depend on the catalogue copy.** data.gov changes daily. The paper used a February 2026 copy; the
+  repository's default is a fully recorded December 2026 re-crawl with corrections. Both are kept and both are
+  reproducible (`PSAR_DRP_SNAPSHOT=2026-02` for the paper data).
 
 ## Headline findings (stated cautiously)
 
@@ -39,22 +42,35 @@ given in brackets.
   Trained before 1 May 2025 and tested on later terminations, text-only TF-IDF gives 0.707, against 0.853 for a random
   split of the same records (`gw_leave_agency_out.csv`, `gw_temporal_split.csv`).
 
-**Data Rescue Project**
-- The broad pool (negatives drawn from all of data.gov) is close to trivially separable, and much of that comes from
-  **publisher identity**. A publisher-only baseline scores 0.963 and text-only TF-IDF 0.975 (prevalence 0.5;
-  `identity_baselines.csv`, `broad_refit.csv`).
-- The same-agency (SA) pool has negatives from the same publishers and is the harder setting. There, TF-IDF text
-  gives 0.915 (LR refit) and a publisher-only baseline gives 0.718 (prevalence 0.523). The keyword-risk ratio gives
-  0.563.
+**Data Rescue Project.** The DRP numbers are given for two data snapshots
+([`docs/DATA_CREATION.md`](docs/DATA_CREATION.md)): the **December 2026 re-crawl of data.gov** (`2026-12`, the
+default, with corrections such as public records only and positives re-located in the new crawl; 1,100 positives) and,
+in brackets, the **paper data** (`2026-02`, 1,313 positives). CSVs are in `results/data_rescue_project/` (2026-12) and
+`results/data_rescue_project_2026-02/` (paper); `results/data_rescue_project/snapshot_comparison.csv` lists them side
+by side.
+- The broad pool (negatives drawn from all of data.gov) is close to trivially separable. Text-only TF-IDF gives
+  **0.993, 95% CI 0.987-0.997** (paper 0.975), and a publisher-only baseline 0.949 (0.963) (prevalence 0.5;
+  `broad_refit.csv`, `bootstrap_ci.csv`, `identity_baselines.csv`). Without non-public records (C1), metadata alone
+  falls from 0.967 to 0.951: part of the paper's broad metadata signal was an access-level shortcut.
+- The same-agency (SA) pool has negatives from the same publishers and is the harder setting. TF-IDF text gives
+  **0.926, CI 0.892-0.953** (0.915); a publisher-only baseline gives 0.642 with all CDC sub-accounts merged, 0.711 with
+  raw publisher strings (0.718); the keyword-risk ratio gives 0.545 (0.563) (prevalence 0.502 (0.523)). Adding all
+  metadata lowers the LR to 0.882 (0.885), mostly because of the skewed page-view feature: without it, 0.920 (0.901)
+  (`sa_popularity_ablation.csv`).
 - **Transfer to unseen publishers and to later rescues is weak.** With publisher-grouped CV on the SA pool, text-only
-  TF-IDF falls from 0.914 (seen publishers) to 0.630 (unseen) (`publisher_grouped_cv.csv`). Held-out publishers
-  include CMS at 0.220 (prevalence 0.322) and HIFLD at 0.314 (prevalence 0.406) (`leave_one_publisher_out.csv`).
-  For the temporal split on the SA pool, the figures are 0.634, against 0.838 for a random split
-  (`temporal_split.csv`).
-- Corrected SHAP attribution (Figure 4): with embeddings, the text carries about **49%** of the attribution in the
-  broad pool, not the 95.8% in the submitted paper, which came from a code bug. In the SA pool the text carries
-  **69%** when the metadata set matches the TF-IDF model, against 94.6% in the asymmetric original
+  TF-IDF falls from 0.917 (seen publishers) to 0.656 (unseen) (0.914 / 0.630; `publisher_grouped_cv.csv`). Trained
+  without CDC and tested on CDC it gives 0.707 against a prevalence of 0.630 (0.875 / 0.843; `cdc_removed.csv`). For
+  the approximate temporal split on the SA pool, 0.601 against 0.835 for a random split (0.634 / 0.838;
+  `temporal_split.csv`). Series-grouped CV costs at most 0.019, so near-duplicate series do not explain the scores
+  (`grouped_split.csv`).
+- Corrected SHAP attribution (Figure 4): with embeddings, the text carries about **53%** (paper data: 49%) of the
+  attribution in the broad pool, not the 95.8% in the submitted paper, which came from a code bug. In the SA pool the
+  text carries **74%** (69%) when the metadata set matches the TF-IDF model, against 94.6% in the asymmetric original
   (`broad_shap_group_shares.csv`, `sa_shap_group_shares.csv`).
+- PU learning over the public, de-duplicated catalogue (167,978 records, 2026-12 only; committed and run offline):
+  90.0% of held-out rescued records score above 0.60 (85.0% of those whose dataset series has no training positive),
+  and 6,246 records (3.7%) fall in the High tier
+  (`pu_summary.csv`). The paper's run (93.5%; 8,594 of 268,100) cannot be repeated offline.
 
 In short, both outcomes are partly predictable from text. Institutional and publisher identity are strong baselines
 on their own, and predictive performance drops sharply across agencies, publishers and time.
@@ -67,21 +83,25 @@ on their own, and predictive performance drops sharply across agencies, publishe
 README.md                     this file
 Makefile                      env / gw / drp / robustness / tables / test / upstream-check / clean-results / all
 pyproject.toml                the `psar` package and its dependency groups
-config/                       stored Optuna best hyperparameters (gw_, drp_broad_, drp_sa_optuna_best_params.json)
-src/psar/                     shared package: paths, text, keywords, gw, drp, models, evaluation, io, plotting
+config/                       stored Optuna best hyperparameters (gw_, drp_broad_, drp_sa_optuna_best_params.json;
+                              drp_*_2026-12.json re-tuned on the December 2026 snapshot)
+src/psar/                     shared package: paths, text, keywords, gw, drp, models, evaluation, io, plotting, catalog
 grant_witness/
   00_data/                    raw Grant Witness exports, 01_*.csv, 02_*_nomic.parquet (see docs/DATA.md)
   01_data_prep, 02_embeddings                       upstream (not executed by default)
   03_eda, 04_modeling, 05_evaluation,
   06_robustness, 07_original_sample_check           analysis (executed)
 data_rescue_project/
-  00_data/                    DRP tracker snapshot, matched positives, modelling pools (see docs/DATA.md)
+  00_data/                    DRP tracker snapshot, matched positives, modelling pools of the paper data (see docs/DATA.md)
+  00_data/snapshots/2026-12/  pools, PU pool, relocated positives and MANIFEST of the December 2026 snapshot
+  00_data/datagov_catalog.duckdb   crawl database (make crawl; not committed)
   00_figures/                 hand-made pipeline diagrams and the original SHAP PNGs (legacy)
   01_data_prep_drp, 02_eda_dgm_dgf, 03_deduplication,
   04_embeddings, 05_negativeclass                   upstream (not executed by default)
+  05a_catalog_snapshot, 05b_snapshot_pools          build the December 2026 snapshot from the crawl (make drp-snapshot)
   06_01_modeling_broad, 06_02_modeling_sa,
-  07_evaluation, 09_robustness                      analysis (executed)
-  08_pulearning                                     executed in SMOKE mode (the full pool is not committed)
+  07_evaluation, 08_pulearning, 09_robustness       analysis (executed on the 2026-12 snapshot; PSAR_DRP_SNAPSHOT=2026-02
+                                                    for the paper data, where 08 runs in SMOKE mode)
 general/
   data/                       keyword lists (PEN America, NYT) used for the keyword-risk features
   util/banned_words.py        backwards-compatible shim; re-exports psar.keywords
@@ -89,17 +109,21 @@ general/
   dataset_statistics.py, make_dataset_statistics_docx.py   older dataset-statistics scripts (superseded by GW 03_eda and scripts/make_tables.py)
 results/
   grant_witness/*.csv         every GW table the notebooks write (committed)
-  data_rescue_project/*.csv   every DRP table the notebooks write (committed; *_SMOKE files are not)
-  figures/*.png               every figure the notebooks write (committed; *_SMOKE files are not)
+  data_rescue_project/*.csv   every DRP table on the 2026-12 snapshot, incl. snapshot_comparison.csv (committed)
+  data_rescue_project_2026-02/*.csv   every DRP table on the paper data (committed; *_SMOKE files are not)
+  figures/*.png               every figure (committed; DRP figures of the paper data in figures/2026-02/)
   tables/                     Word/Markdown tables from make tables (not committed)
 docs/
   PIPELINE.md                 notebook-by-notebook inputs, outputs, flags, runtimes, dependency order
   DATA.md                     data lineage, every data file, missing inputs and how to get them
+  DATA_CREATION.md            how both DRP data snapshots were created: provenance, crawl, funnel, corrections C1-C11
   RESULTS.md                  every paper table, figure and in-text number -> notebook section, CSV, reproduction status
   DECISIONS.md                the judgement calls made in the rebuild, with their effect on the numbers
   KNOWN_ISSUES.md             paper statements that changed, original bugs that were fixed, remaining limitations
 scripts/
   make_tables.py              formats the results CSVs as Word/Markdown tables (make tables)
+  make_snapshot_comparison.py DRP 2026-02 vs 2026-12 key metrics (make tables / make snapshot-comparison)
+  fetch_datagov_catalog.py    crawls data.gov into a DuckDB database (make crawl)
   check_upstream.py           static check of the upstream notebooks (make upstream-check)
 tests/                        pytest suite: package, notebooks, results consistency, key numbers (make test)
 ```
@@ -107,23 +131,27 @@ tests/                        pytest suite: package, notebooks, results consiste
 ## Quick start
 
 Requirements: Python 3.12 and [uv](https://docs.astral.sh/uv/). The analysis runs offline on a laptop CPU. The
-committed input data take about 545 MB (`grant_witness/00_data` 291 MB, `data_rescue_project/00_data` 240 MB,
-`general/data` 14 MB).
+committed input data take about 640 MB (`grant_witness/00_data` 291 MB, `data_rescue_project/00_data` 334 MB including
+the 98 MB December 2026 snapshot, `general/data` 14 MB).
 
 ```bash
 make env          # create .venv with uv, install pinned dependencies + psar (editable), register the Jupyter kernel "psar"
 make test         # run the pytest suite (tests/)
-make all          # re-execute every analysis notebook of both studies (about 3 hours on a laptop CPU)
+make all          # re-execute every analysis notebook of both studies (about 4-5 hours on a laptop CPU)
 ```
 
-Other targets: `make gw` (GW analysis notebooks), `make drp` (DRP analysis notebooks), `make robustness`
+Other targets: `make gw` (GW analysis notebooks), `make drp` (DRP analysis notebooks on the 2026-12 snapshot;
+`make drp SNAPSHOT=2026-02` for the paper data), `make robustness`
 (GW 06 and DRP 09 only), `make tables` (format the paper tables into `results/tables/`, which is not committed),
-`make upstream-check` (a static parse-and-compile check of the upstream notebooks; nothing is executed) and
+`make upstream-check` (a static parse-and-compile check of the upstream notebooks; nothing is executed),
+`make crawl` and `make drp-snapshot` (re-crawl data.gov and rebuild the December 2026 snapshot; network, torch and
+duckdb needed, see [`docs/DATA_CREATION.md`](docs/DATA_CREATION.md#7-how-to-re-crawl-and-rebuild)) and
 `make clean-results` (delete `results/tables/` and SMOKE outputs; the committed CSVs and figures are kept). There is
 also one target per analysis notebook, for example `make gw-modeling` or `make drp-robustness` (`make help` lists
 them). The `Makefile` lists exactly which notebooks each target runs.
 
-**Version pins that matter.** `xgboost==3.2.0` reproduces the committed CSVs exactly. Version 3.4.1 shifts XGBoost
+**Version pins that matter.** `xgboost==3.2.0` reproduces the committed GW CSVs exactly (the committed 2026-02 DRP
+SA XGBoost cells appear to come from 3.4.1 and differ by up to 0.004 under 3.2.0; KNOWN_ISSUES d13). Version 3.4.1 shifts XGBoost
 cells by up to 0.007. `scikit-learn` must be `<1.11`, because 08 uses `SVC(probability=True)`, which 1.11 removes.
 The committed results were produced with scikit-learn 1.9.1 and pandas 3.1.2 on Python 3.12, on macOS (Apple
 silicon, CPU only). On other platforms or BLAS builds, some tree-model and MLP cells may differ in the last decimals;
@@ -157,11 +185,13 @@ It ends with a "Key results" cell.
 | DRP | `03_deduplication` | upstream | ~18 min | `02_dgf.parquet` (not committed) |
 | DRP | `04_embeddings` | upstream | hours without a GPU | GPU, Hugging Face download |
 | DRP | `05_negativeclass` | upstream | tens of minutes, ~10 GB of RAM | `04_dgf_dedup_nomic.parquet` (not committed) |
-| DRP | `06_01_modeling_broad` | analysis | ~55 min | committed data, `config/drp_broad_optuna_best_params.json` |
-| DRP | `06_02_modeling_sa` | analysis | 15-20 min (idle), ~70 min under load | committed data, `config/drp_sa_optuna_best_params.json` |
+| DRP | `05a_catalog_snapshot` | snapshot build | ~2-3 min | crawl database (`make crawl`, network, ~35 min) |
+| DRP | `05b_snapshot_pools` | snapshot build | ~6-15 min | crawl database, 05a, torch + sentence-transformers, model download |
+| DRP | `06_01_modeling_broad` | analysis | ~1 h (2026-12, stored parameters); ~55 min (2026-02) | committed data, `config/drp_broad_optuna_best_params[_2026-12].json` |
+| DRP | `06_02_modeling_sa` | analysis | ~1 h (2026-12, estimate); 15-70 min (2026-02) | committed data, `config/drp_sa_optuna_best_params[_2026-12].json` |
 | DRP | `07_evaluation` | analysis | <1 min | committed data |
-| DRP | `08_pulearning` | analysis (SMOKE) | ~3 min SMOKE; FULL est. 0.5-1 h plus 30+ min convergence check | full run needs `05_nondrp*.parquet` (not committed) |
-| DRP | `09_robustness` | analysis | ~4-6 min | committed data |
+| DRP | `08_pulearning` | analysis | ~45 min FULL (2026-12); ~3 min SMOKE (2026-02) | committed data; a FULL 2026-02 run needs `05_nondrp*.parquet` (not committed) |
+| DRP | `09_robustness` | analysis | ~2 min (2026-12); ~4-6 min (2026-02) | committed data |
 
 The runtimes were measured on a shared, heavily loaded machine, so expect less on an idle laptop.
 
@@ -172,24 +202,33 @@ needed for any analysis notebook, because their outputs are committed. Details a
 
 ## What cannot be reproduced offline
 
-- **PU learning, full run** (DRP 08, paper section 4.3 and Figure 5). It needs `05_nondrp.parquet` (268,100 data.gov
-  records), which is not committed. Without it, 08 runs in SMOKE mode on a 14,016-record stand-in pool. SMOKE outputs
-  carry a `_SMOKE` suffix, are not paper results and are not committed.
+- **PU learning on the paper data** (DRP 08, paper section 4.3 and Figure 5). It needs `05_nondrp.parquet` (268,100
+  data.gov records), which is not committed. Without it, 08 runs in SMOKE mode on a 14,016-record stand-in pool. SMOKE
+  outputs carry a `_SMOKE` suffix, are not paper results and are not committed. On the December 2026 snapshot the PU
+  pool is committed and 08 runs in FULL mode offline.
 - **Upstream data collection.** The Grant Witness downloads are manual and undated. The DRP portal scrape and
-  DataCite enrichment need the network. The data.gov full dump and the Harvard LIL mirror are manual downloads. The
+  DataCite enrichment need the network. The February 2026 data.gov dump was not kept and cannot be downloaded again
+  (its provenance is reconstructed in `docs/DATA_CREATION.md`); `make crawl` makes a new, recorded snapshot. The
+  Harvard LIL mirror is a manual download. The
   LLM-assisted match check (Claude Opus 4.6, plus a 20% manual check) is frozen in
   `02_01_all_matches_checked.xlsx`.
 - **GPU embeddings.** The committed `*_nomic.parquet` files are canonical, and a re-run gives slightly different
   vectors.
 - **The original Optuna searches** ran on a GPU. The notebooks refit the stored best parameters from `config/` on a
-  CPU. Set `RUN_OPTUNA = True` to search again on a CPU, which takes hours.
+  CPU. On the December 2026 snapshot the DRP parameters were re-tuned on a CPU (4-6 h per pool); they are stored and
+  refit. `PSAR_RUN_OPTUNA=1` (DRP) or `RUN_OPTUNA = True` searches again.
 
 [`docs/DATA.md`](docs/DATA.md) says how to obtain each missing input.
 
 ## Known caveats
 
-- **Frozen keyword features.** The committed keyword-risk columns come from an older, case-sensitive counter (see
-  the `psar.keywords` docstring and [`docs/DATA.md`](docs/DATA.md)). Re-running the upstream notebooks changes them.
+- **Frozen keyword features.** The committed keyword-risk columns of GW and of the DRP paper data come from an older,
+  case-sensitive counter (see the `psar.keywords` docstring and [`docs/DATA.md`](docs/DATA.md)). Re-running the
+  upstream notebooks changes them. The DRP December 2026 snapshot recomputes them with the current counter.
+- **DRP snapshot caveats.** 179 rescued datasets (141 of them HIFLD) could not be re-located in the December crawl (about 175 are gone from
+  data.gov; KNOWN_ISSUES d11), the re-harvest split
+  CDC over many publisher strings, and 22 positives carry post-event text edits; see
+  [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) (d).
 - **Regenerated tables.** Paper Table 4 (GW top terms) and Table 6 (DRP top terms) had no producing code. They are
   regenerated from one defined model and do not match the published coefficients.
 - **"L1" labels.** Appendix H's "DRP Broad TF-IDF C=50 L1" and the GW embeddings "L1" were in fact L2 models,
@@ -204,10 +243,13 @@ needed for any analysis notebook, because their outputs are committed. Details a
   dependency order and flowcharts.
 - [`docs/DATA.md`](docs/DATA.md): data lineage, every committed data file (canonical, legacy or orphan), files that
   are missing and how to obtain them, and the frozen-feature caveat.
+- [`docs/DATA_CREATION.md`](docs/DATA_CREATION.md): how the two DRP data snapshots were created (the reconstructed
+  February 2026 provenance, the December 2026 crawl, positive relocation, the funnel, corrections C1-C11) and how to
+  re-crawl and rebuild.
 - [`docs/RESULTS.md`](docs/RESULTS.md): every numbered paper item and every revision table, mapped to the notebook
   section, CSV and figure that produce it, with its reproduction status.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): the judgement calls made in the rebuild (D1-D39), why, the alternative,
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): the judgement calls made in the rebuild (D1-D54), why, the alternative,
   and the effect on the numbers. It starts with the decisions the authors may want to revisit.
 - [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md): paper statements that are not supported or have changed, the
-  original-code bugs that were fixed, and the remaining limitations.
+  original-code bugs that were fixed, the remaining limitations, and the issues of the two DRP data snapshots.
 - `src/psar/__init__.py` and the module docstrings describe the shared package.

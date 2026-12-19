@@ -31,7 +31,7 @@ dependencies = [
 notebooks = ["jupyter", "nbconvert", "nbclient", "nbformat", "ipykernel"]
 tuning = ["optuna"]
 tables = ["python-docx"]
-upstream = ["sentence-transformers", "torch", "einops", "requests", "pyyaml", "beautifulsoup4", "rapidfuzz", "orjson"]
+upstream = ["sentence-transformers", "torch", "einops", "requests", "pyyaml", "beautifulsoup4", "rapidfuzz", "orjson", "duckdb"]
 test = ["pytest"]
 
 [tool.setuptools.packages.find]

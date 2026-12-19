@@ -22,10 +22,19 @@ original complete-case sample).
 (both searches were interrupted). They agree with paper Tables 19/21 except Table 21 MLP / TF-IDF /
 text-only, where the paper prints ``(512, 256)`` but the notebook selected ``arch_idx=5`` = ``(512, 128)``.
 MLP parameters store ``arch_idx`` (index into :data:`MLP_ARCHITECTURES`), not the layer sizes.
+Snapshot-specific DRP parameters (re-tuned on another data snapshot) are stored as
+``config/drp_<pool>_optuna_best_params_<snapshot>.json`` and loaded with ``load_best_params("drp_broad_2026-12")``
+(see :func:`drp_params_name`); they are written with :func:`save_best_params`.
+
+Tuning speed-ups (:func:`run_optuna`; defaults reproduce the original sequential search): ``trial_n_jobs`` runs
+trials in parallel threads (``study.optimize(n_jobs=...)``; the TPE sequence then depends on thread timing and
+is no longer bit-reproducible), and ``prune=True`` reports the running mean AUC-PR after every CV fold and stops
+unpromising trials with ``MedianPruner(n_startup_trials=5, n_warmup_steps=1)`` (:func:`default_pruner`).
 """
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Callable
 
@@ -35,6 +44,8 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.base import clone
+from sklearn.metrics import get_scorer
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.svm import LinearSVC
@@ -174,19 +185,63 @@ def catboost_available() -> bool:
 
 
 # ----------------------------------------------------------------------------- stored params
+_SNAPSHOT_SUFFIX = re.compile(r"^(?P<base>.+)_(?P<snap>\d{4}-\d{2})$")
+
+
 def best_params_path(name: str) -> Path:
-    """``config/<name>_optuna_best_params.json`` for ``name`` in ``gw``, ``drp_broad``, ``drp_sa``."""
+    """Path of a stored parameter file.
+
+    ``"gw"`` / ``"drp_broad"`` / ``"drp_sa"`` -> ``config/<name>_optuna_best_params.json`` (paper parameters);
+    ``"<base>_<YYYY-MM>"`` (e.g. ``"drp_broad_2026-12"``) -> ``config/<base>_optuna_best_params_<YYYY-MM>.json``,
+    except the paper snapshot ``2026-02``, which maps to the unsuffixed file. A ``*.json`` path is used as is.
+    """
+    if str(name).endswith(".json"):
+        return Path(name)
+    m = _SNAPSHOT_SUFFIX.match(str(name))
+    if m:
+        from .paths import PAPER_SNAPSHOT
+        if m["snap"] == PAPER_SNAPSHOT:
+            return CONFIG / f"{m['base']}_optuna_best_params.json"
+        return CONFIG / f"{m['base']}_optuna_best_params_{m['snap']}.json"
     return CONFIG / f"{name}_optuna_best_params.json"
+
+
+def drp_params_name(pool: str, snapshot: str | None = None) -> str:
+    """Stored-parameter name of a DRP pool for a data snapshot: ``"drp_<pool>"`` for the paper snapshot
+    ``2026-02``, ``"drp_<pool>_<snapshot>"`` otherwise (``snapshot=None`` = active snapshot)."""
+    from .paths import PAPER_SNAPSHOT, resolve_snapshot
+    s = resolve_snapshot(snapshot)
+    return f"drp_{pool}" if s == PAPER_SNAPSHOT else f"drp_{pool}_{s}"
 
 
 def load_best_params(name: str) -> dict:
     """Load stored Optuna best parameters ``{family: {condition: params}}``.
 
-    ``name`` is ``"gw"``, ``"drp_broad"`` or ``"drp_sa"`` (or a path to a JSON file).
+    ``name`` is ``"gw"``, ``"drp_broad"``, ``"drp_sa"``, a snapshot-specific name such as
+    ``"drp_broad_2026-12"`` (see :func:`best_params_path`), or a path to a JSON file.
     """
-    p = Path(name) if str(name).endswith(".json") else best_params_path(name)
-    with open(p) as f:
+    with open(best_params_path(name)) as f:
         return json.load(f)
+
+
+def save_best_params(study_dict: dict, path) -> Path:
+    """Write ``{family: {condition: study | params}}`` as JSON in the layout of ``config/*_optuna_best_params.json``
+    (``{family: {condition: best_params}}``, ``indent=2``, no trailing newline) and return the path.
+
+    Values may be ``optuna.Study`` objects (their ``best_params`` are stored) or plain parameter dicts.
+    ``path`` is a file path or a name accepted by :func:`best_params_path` (e.g. ``"drp_sa_2026-12"``).
+    Insertion order of families / conditions is preserved.
+    """
+    out = {}
+    for fam, conds in study_dict.items():
+        out[fam] = {}
+        for cond, v in conds.items():
+            params = v.best_params if hasattr(v, "best_params") else v
+            out[fam][cond] = {k: (x.item() if isinstance(x, np.generic) else x) for k, x in params.items()}
+    p = Path(path) if str(path).endswith(".json") else best_params_path(str(path))
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(out, indent=2))
+    return p
 
 
 # ----------------------------------------------------------------------------- Optuna (CPU)
@@ -212,11 +267,16 @@ def cv_splitter(n_splits: int = 5, seed: int = SEED) -> StratifiedKFold:
 
 
 def make_objective(family: str, skf=None, class_ratio: float | None = None, n_jobs: int = 1,
-                   cv_n_jobs: int | None = None) -> Callable:
+                   cv_n_jobs: int | None = None, prune: bool = False) -> Callable:
     """Optuna objective ``objective(trial, X_tr, y_tr) -> mean CV AUC-PR`` for ``family`` (CPU).
 
     Mirrors 04_modeling cell 102 / 06_01 cell 52 / 06_02 cell 51 with GPU flags removed. ``cv_n_jobs``
     defaults to the notebooks' choice (``-1`` for LinearSVC / RandomForest / HistGradBoost, else ``1``).
+
+    ``prune=True``: the folds are fitted one after another; after fold ``k`` the running mean AUC-PR of folds
+    ``0..k`` is reported as step ``k`` (``trial.report``) and ``optuna.TrialPruned`` is raised when the study's
+    pruner says so. Per-fold scores are those of ``cross_val_score`` (same folds, same ``average_precision``
+    scorer), so an unpruned trial returns the same value as with ``prune=False``. ``cv_n_jobs`` is unused then.
     """
     skf = skf if skf is not None else cv_splitter()
     if cv_n_jobs is None:
@@ -224,22 +284,64 @@ def make_objective(family: str, skf=None, class_ratio: float | None = None, n_jo
 
     def objective(trial, X_tr, y_tr):
         model = make_model(family, suggest_params(trial, family), class_ratio=class_ratio, n_jobs=n_jobs)
-        return cross_val_score(model, X_tr, y_tr, cv=skf, scoring="average_precision", n_jobs=cv_n_jobs).mean()
+        if not prune:
+            return cross_val_score(model, X_tr, y_tr, cv=skf, scoring="average_precision", n_jobs=cv_n_jobs).mean()
+        import optuna
+        scorer = get_scorer("average_precision")
+        y_arr = np.asarray(y_tr)
+        scores = []
+        for k, (a, b) in enumerate(skf.split(X_tr, y_arr)):
+            m = clone(model).fit(_rows(X_tr, a), y_arr[a])
+            scores.append(scorer(m, _rows(X_tr, b), y_arr[b]))
+            trial.report(float(np.mean(scores)), step=k)
+            if trial.should_prune():
+                raise optuna.TrialPruned()
+        return float(np.mean(scores))
 
     return objective
 
 
+def _rows(X, idx):
+    """Row subset of an array, sparse matrix or DataFrame by positional index."""
+    return X.iloc[idx] if hasattr(X, "iloc") else X[idx]
+
+
+def default_pruner():
+    """``optuna.pruners.MedianPruner(n_startup_trials=5, n_warmup_steps=1)`` (plan "Tuning setup")."""
+    import optuna
+    return optuna.pruners.MedianPruner(n_startup_trials=5, n_warmup_steps=1)
+
+
 def run_optuna(family: str, X_tr, y_tr, n_trials: int, skf=None, class_ratio: float | None = None,
-               seed: int = SEED, n_jobs: int = 1, show_progress_bar: bool = False):
+               seed: int = SEED, n_jobs: int = 1, show_progress_bar: bool = False, trial_n_jobs: int = 1,
+               prune: bool = False, pruner=None, cv_n_jobs: int | None = None, timeout: float | None = None):
     """Run the TPE search (sampler seed 42, maximise CV AUC-PR) and return the ``optuna.Study``.
 
     ``study.best_params`` has the same shape as the stored JSON entries. Requires ``optuna``.
+
+    Parameters (all extras default to the original behaviour: sequential, unpruned trials)
+    ----------
+    n_jobs : threads inside each model (XGBoost / LightGBM / CatBoost), as before.
+    trial_n_jobs : trials run concurrently (``study.optimize(n_jobs=trial_n_jobs)``, threads). With
+        ``trial_n_jobs > 1`` results depend on thread timing (not bit-reproducible) and ``cv_n_jobs`` defaults
+        to 1 to avoid oversubscription.
+    prune : report the running mean AUC-PR per fold and prune with ``pruner`` (default :func:`default_pruner`).
+    pruner : an Optuna pruner (implies ``prune=True``).
+    cv_n_jobs : CV parallelism inside a trial (default: see :func:`make_objective`; 1 when ``trial_n_jobs > 1``).
+    timeout : optional wall-clock limit in seconds for the whole search.
     """
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
-    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed))
-    obj = make_objective(family, skf=skf, class_ratio=class_ratio, n_jobs=n_jobs)
-    study.optimize(lambda t: obj(t, X_tr, y_tr), n_trials=n_trials, show_progress_bar=show_progress_bar)
+    prune = prune or pruner is not None
+    if prune and pruner is None:
+        pruner = default_pruner()
+    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed),
+                                pruner=pruner if prune else None)
+    if cv_n_jobs is None and trial_n_jobs != 1:
+        cv_n_jobs = 1
+    obj = make_objective(family, skf=skf, class_ratio=class_ratio, n_jobs=n_jobs, cv_n_jobs=cv_n_jobs, prune=prune)
+    study.optimize(lambda t: obj(t, X_tr, y_tr), n_trials=n_trials, show_progress_bar=show_progress_bar,
+                   n_jobs=trial_n_jobs, timeout=timeout)
     return study
 
 

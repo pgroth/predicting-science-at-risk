@@ -1,0 +1,253 @@
+"""Side-by-side key metrics of the two DRP data snapshots: 2026-02 (paper data) vs 2026-12 (Dec 2026 re-crawl).
+
+Inputs : results/data_rescue_project_2026-02/*.csv (paper snapshot) and results/data_rescue_project/*.csv
+         (snapshot 2026-12), written by the executed DRP notebooks 06_01, 06_02, 07, 08 and 09;
+         the modelling pools of both snapshots (via ``psar.drp.load_drp``, for the pool composition rows);
+         data_rescue_project/00_data/snapshots/2026-12/MANIFEST.json (crawl and funnel numbers).
+         Nothing is refit. The 2026-02 PU numbers are constants: the full 2026-02 PU run cannot be repeated offline
+         (its pool file is not committed), so they are the original saved run's values (docs/RESULTS.md, section 2.4).
+Output : results/data_rescue_project/snapshot_comparison.csv with columns
+         section, metric, pool, 2026-02, 2026-12, change (2026-12 minus 2026-02), source, note.
+
+Usage (from the repository root; also run by ``make tables`` and ``make snapshot-comparison``)::
+
+    .venv/bin/python scripts/make_snapshot_comparison.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import numpy as np
+import pandas as pd
+
+from psar import paths
+from psar.drp import load_drp
+from psar.io import save_table
+
+OLD, NEW = paths.PAPER_SNAPSHOT, "2026-12"
+DIRS = {OLD: paths.drp_results_dir(OLD, create=False), NEW: paths.drp_results_dir(NEW, create=False)}
+MANIFEST = paths.snapshot_dir(NEW) / "MANIFEST.json"
+
+# 2026-02 PU learning: the original saved run (cuML GPU, 115 bags, 268,100-record pool); not recomputable offline.
+PU_2026_02 = {
+    "positives": 1313, "unlabeled pool": 268100, "bags": 115, "holdout n": 263,
+    "holdout mean score": 0.931, "holdout median score": 0.991, "holdout share > 0.60": 0.935,
+    "High tier (> 0.60)": 8594, "Medium tier (0.35-0.60)": 7702, "Low tier (< 0.35)": 251804,
+    "High tier share of pool": 8594 / 268100, "PU score >= 0.70": 6419, "PU score >= 0.80": 4410,
+}
+PU_NEW_KEYS = {
+    "positives": "n_positives", "unlabeled pool": "pool_n", "bags": "n_bags", "holdout n": "holdout_n",
+    "holdout mean score": "holdout_mean", "holdout median score": "holdout_median",
+    "holdout share > 0.60": "holdout_share_gt_0.60", "High tier (> 0.60)": "tier_High",
+    "Medium tier (0.35-0.60)": "tier_Medium", "Low tier (< 0.35)": "tier_Low",
+    "High tier share of pool": "high_tier_share", "PU score >= 0.70": "n_pu_ge_0.70",
+    "PU score >= 0.80": "n_pu_ge_0.80",
+}
+
+rows: list[dict] = []
+
+
+def add(section, metric, pool, old, new, source, note=""):
+    old = np.nan if old is None else float(old)
+    new = np.nan if new is None else float(new)
+    rows.append({"section": section, "metric": metric, "pool": pool, OLD: old, NEW: new,
+                 "change": new - old if np.isfinite(old) and np.isfinite(new) else np.nan,
+                 "source": source, "note": note})
+
+
+def read(snap, name):
+    path = DIRS[snap] / f"{name}.csv"
+    return pd.read_csv(path) if path.exists() else None
+
+
+def pick(snap, name, col, /, **where):
+    """Value of ``col`` in the single row of results CSV ``name`` that matches ``where`` (NaN if absent)."""
+    df = read(snap, name)
+    if df is None or col not in df.columns:
+        return np.nan
+    m = np.ones(len(df), bool)
+    for k, v in where.items():
+        m &= (df[k] == v).to_numpy()
+    if m.sum() != 1:
+        return np.nan
+    return df.loc[m, col].iloc[0]
+
+
+def both(section, metric, pool_, name, col, note="", **where):
+    add(section, metric, pool_, pick(OLD, name, col, **where), pick(NEW, name, col, **where),
+        f"{name}.csv", note)
+
+
+def ds(pool):
+    return f"DRP {pool}"
+
+
+def pools():
+    for pool in ("broad", "sa"):
+        stats = {}
+        for snap in (OLD, NEW):
+            df, tr, te = load_drp(pool, snapshot=snap)
+            y = df["label"].to_numpy()
+            neg = df[y == 0]
+            stats[snap] = {
+                "records": len(df), "positives": int(y.sum()), "negatives": int((y == 0).sum()),
+                "train records": len(tr), "test records": len(te), "test prevalence": y[te].mean(),
+                "negatives not public (share)": float((neg["dcat_access_level"] != "public").mean()),
+                "positives not public (share)": float((df.loc[y == 1, "dcat_access_level"] != "public").mean()),
+                "negatives non-federal (share)": float((neg["org_type"] != "Federal Government").mean()),
+                "publishers": df["publisher"].nunique(),
+            }
+        for k in stats[OLD]:
+            note = ""
+            if k == "publishers":
+                note = "raw publisher strings; the 2026-12 re-harvest splits CDC over many strings (see 09 agency key)"
+            add("pool", k, pool, stats[OLD][k], stats[NEW][k], "psar.drp.load_drp", note)
+
+
+def crawl():
+    man = json.loads(MANIFEST.read_text())
+    funnel = {r["step"]: r["records"] for r in man["funnel"]}
+    add("data", "data.gov catalogue records", "-", man["crawl"]["feb_2026_records"], man["crawl"]["catalogue_records"],
+        "MANIFEST.json", "2026-02: catalog-beta.data.gov crawl, 22-23 Feb 2026; 2026-12: two passes, 19 Dec 2026")
+    add("data", "frozen DRP positives relocated in the catalogue", "-", man["positives"]["frozen_positives"],
+        man["positives"]["relocated"], "MANIFEST.json", "by identifier (same organisation), slug, normalised title")
+    add("data", "modelling positives", "-", man["positives"]["frozen_positives"],
+        man["positives"]["modelling_positives"], "MANIFEST.json", "2026-12: relocated, public (C1), type dataset (C2)")
+    add("data", "de-duplicated candidate pool (PU unlabeled pool)", "-", 268100,
+        funnel["C3 negatives: not same series / collection as a positive"], "MANIFEST.json",
+        "2026-02: all access levels; 2026-12: public datasets only, positives' series / collections removed")
+
+
+def modelling():
+    S = "Table 4 baselines (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        for inp in ("Majority", "Keywords (flagged ratio)", "TF-IDF", "Embeddings"):
+            both(S, inp, pool, f"{pool}_text_baselines", "test_aucpr", input=inp)
+
+    S = "LR refit, C=1 (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        for fs in ("text only", "text + all metadata", "metadata only"):
+            both(S, f"TF-IDF: {fs}", pool, f"{pool}_refit", "tfidf_test_aucpr", feature_set=fs)
+        for fs in ("text only", "text + all metadata"):
+            both(S, f"Embeddings: {fs}", pool, f"{pool}_refit", "emb_test_aucpr", feature_set=fs)
+
+    S = "popularity ablation (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        both(S, "LR TF-IDF text + all metadata without popularity", pool, f"{pool}_popularity_ablation",
+             "test_aucpr_without", "2026-02 broad: not computed",
+             model="LR (C=1)", representation="TF-IDF", condition="text + all metadata")
+
+    S = "identity baselines (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        both(S, "Publisher (agency) only", pool, "identity_baselines", "test_aucpr",
+             "2026-12: CDC sub-accounts merged into one agency key (09); equals the raw string on 2026-02",
+             dataset=ds(pool), baseline="Publisher (agency) only")
+        add(S, "Publisher string (raw) only", pool,
+            pick(OLD, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher (agency) only"),
+            pick(NEW, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher string (raw) only"),
+            "identity_baselines.csv", "raw data.gov publisher string (= 06_02 and 07 'publisher prior')")
+        both(S, "Parent organisation only", pool, "identity_baselines", "test_aucpr",
+             dataset=ds(pool), baseline="Parent organisation only")
+
+    S = "best tuned model family (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        mc = {s: read(s, f"{pool}_model_comparison") for s in (OLD, NEW)}
+        for cond in ("Text TF-IDF", "Metadata", "Text+Meta TF-IDF", "Text Emb", "Text+Meta Emb"):
+            best = {}
+            for s, df in mc.items():
+                d = df[df["condition"] == cond]
+                best[s] = d.loc[d["test_aucpr"].idxmax()]
+            add(S, cond, pool, best[OLD]["test_aucpr"], best[NEW]["test_aucpr"], f"{pool}_model_comparison.csv",
+                f"best family 2026-02: {best[OLD]['model']}; 2026-12: {best[NEW]['model']} "
+                "(2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)")
+
+    S = "SHAP group share (%)"
+    for pool in ("broad", "sa"):
+        for grp in ("Text", "Flagged terms", "Access level"):
+            label = "text / embeddings" if grp == "Text" else grp.lower()
+            both(S, f"TF-IDF + metadata: {label}", pool, f"{pool}_shap_group_shares", "tfidf_meta_pct", group=grp)
+            both(S, f"Embeddings + metadata: {label}", pool, f"{pool}_shap_group_shares", "emb_meta_pct", group=grp)
+
+
+def robustness():
+    S = "bootstrap 95% CI (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        for col, lab in (("aucpr", "estimate"), ("ci_low", "CI low"), ("ci_high", "CI high")):
+            both(S, f"TF-IDF LR text only: {lab}", pool, "bootstrap_ci", col,
+                 dataset=ds(pool), model="TF-IDF LR text only")
+        for col, lab in (("diff_vs_TF-IDF LR text only", "estimate"), ("diff_ci_low", "CI low"),
+                         ("diff_ci_high", "CI high")):
+            both(S, f"text + all metadata minus text only: {lab}", pool, "bootstrap_ci", col,
+                 dataset=ds(pool), model="TF-IDF LR text + all metadata")
+
+    S = "series-grouped CV (CV AUC-PR)"
+    for pool in ("broad", "sa"):
+        for model in ("TF-IDF LR (text)", "TF-IDF LR (text+meta)"):
+            both(S, f"{model}: random 5-fold", pool, "grouped_split", "random_aucpr_mean", dataset=ds(pool), model=model)
+            both(S, f"{model}: series-grouped 5-fold", pool, "grouped_split", "grouped_aucpr_mean",
+                 dataset=ds(pool), model=model)
+
+    S = "publisher-grouped CV (AUC-PR)"
+    for pool in ("broad", "sa"):
+        for col in ("aucpr_unseen", "aucpr_seen", "within_publisher_aucpr_unseen", "within_publisher_chance"):
+            both(S, f"TF-IDF LR text only: {col}", pool, "publisher_grouped_cv", col,
+                 dataset=ds(pool), model="TF-IDF LR text only")
+
+    S = "CDC (test AUC-PR)"
+    for pool, analyses in (("broad", ("CDC removed",)), ("sa", ("CDC removed", "train without CDC, test on CDC"))):
+        for an in analyses:
+            both(S, f"{an}: TF-IDF LR text only", pool, "cdc_removed", "aucpr",
+                 "2026-12: CDC = merged agency key (09)", analysis=an, pool=pool, model="TF-IDF LR text only")
+            both(S, f"{an}: chance", pool, "cdc_removed", "test_prevalence",
+                 analysis=an, pool=pool, model="TF-IDF LR text only")
+
+    S = "masked text (test AUC-PR)"
+    for pool in ("broad", "sa"):
+        both(S, "publisher & place names removed", pool, "masked_text", "aucpr",
+             dataset=ds(pool), variant="publisher & place names removed")
+
+    S = "temporal split (test AUC-PR)"
+    temporal = "temporal (rescued < Jun 2025 -> Jun-Dec 2025)"
+    for pool in ("broad", "sa"):
+        both(S, "temporal: TF-IDF LR text only", pool, "temporal_split", "aucpr",
+             analysis=temporal, pool=pool, model="TF-IDF LR text only")
+        both(S, "temporal: chance", pool, "temporal_split", "test_prevalence",
+             analysis=temporal, pool=pool, model="TF-IDF LR text only")
+        both(S, "random split of the same records: TF-IDF LR text only", pool, "temporal_split", "aucpr",
+             analysis="random split of the same records", pool=pool, model="TF-IDF LR text only")
+
+    S = "SA error analysis (07, TF-IDF + metadata LR, threshold 0.5)"
+    for col in ("FN", "FP"):
+        both(S, col, "sa", "sa_error_baselines", col, model="TF-IDF + Meta")
+
+
+def pu():
+    df = read(NEW, "pu_summary")
+    new = dict(zip(df["metric"], df["value"])) if df is not None else {}
+    for metric, old in PU_2026_02.items():
+        v = new.get(PU_NEW_KEYS[metric])
+        add("PU learning (08)", metric, "unlabeled", old, pd.to_numeric(v, errors="coerce") if v is not None else None,
+            "pu_summary.csv (2026-12); original saved run (2026-02)",
+            "2026-02: cuML GPU run, Nomic convergence diagnostic, not recomputable offline; "
+            "2026-12: CPU sklearn, TF-IDF convergence diagnostic")
+
+
+def main() -> int:
+    crawl()
+    pools()
+    modelling()
+    robustness()
+    pu()
+    out = pd.DataFrame(rows)
+    missing = out[out[[OLD, NEW]].isna().all(axis=1)]
+    if len(missing):
+        print("rows with no value in either snapshot:\n" + missing[["section", "metric", "pool"]].to_string(),
+              file=sys.stderr)
+    path = save_table(out, "drp", "snapshot_comparison", snapshot=NEW, float_format="%.6g")
+    print(f"wrote {len(out)} rows to {path.relative_to(paths.ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

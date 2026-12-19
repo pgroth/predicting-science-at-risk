@@ -2,7 +2,13 @@
 
 This document covers where every data file comes from, which notebook writes it, which notebook reads it, and
 whether it is still part of the pipeline. Notebook details are in [`PIPELINE.md`](PIPELINE.md); the decisions about
-frozen data are in [`DECISIONS.md`](DECISIONS.md) (D4-D6, D23).
+frozen data are in [`DECISIONS.md`](DECISIONS.md) (D4-D6, D23, D40-D54).
+
+**DRP data snapshots.** The DRP study has two data snapshots. `2026-02` is the paper data: the files in
+`data_rescue_project/00_data/` described below, unchanged. `2026-12` is a re-crawl of data.gov on 19 December 2026,
+stored in a DuckDB database and turned into new pools in `data_rescue_project/00_data/snapshots/2026-12/` (the
+default for the analysis notebooks). How both were created is in [`DATA_CREATION.md`](DATA_CREATION.md); the files
+of the new snapshot are listed [below](#data_rescue_project00_datasnapshots2026-12-98-mb).
 
 **Status labels**
 
@@ -31,13 +37,24 @@ Data Rescue Project
   -> 04_embeddings (GPU) -> 04_dgf_dedup_nomic.parquet (not committed), 04_drp_in_dgf_nomic.parquet
   -> 05_negativeclass -> 05_broad_nb.parquet, 05_sa.parquet, 05_c0_nonfed_nb.parquet, 05_nondrp*.parquet (not committed)
   -> psar.drp.load_drp -> 06_01, 06_02, 07, 09;  08 (PU) needs 05_nondrp*.parquet
+
+Data Rescue Project, snapshot 2026-12 (default)
+  catalog.data.gov API -> scripts/fetch_datagov_catalog.py (make crawl) -> 00_data/datagov_catalog.duckdb (not committed)
+  datagov_catalog.duckdb + 02_03_drp_in_dgf_formodeling.parquet (frozen positives) -> 05a_catalog_snapshot
+      -> snapshots/2026-12/positives_relocated.parquet, positives_relocation.csv, 05a_summary.json
+  -> 05b_snapshot_pools -> snapshots/2026-12/05_broad.parquet, 05_sa.parquet, 05_unlabeled_text.parquet,
+                            funnel.csv, MANIFEST.json
+  -> psar.drp.load_drp(snapshot="2026-12") -> 06_01, 06_02, 07, 09;  08 (PU, FULL) reads 05_unlabeled_text + positives_relocated
 ```
 
 The analysis notebooks need only these committed files:
 
 - GW: `grant_witness/00_data/02_{nih,nsf,epa,samhsa}_nomic.parquet` (and the raw `*_terminations.csv` for Table 1).
-- DRP: `05_broad_nb.parquet`, `05_sa.parquet`, `05_c0_nonfed_nb.parquet`, `04_drp_in_dgf_nomic.parquet` and
-  `datarescuetracker.csv`.
+- DRP, paper snapshot 2026-02: `05_broad_nb.parquet`, `05_sa.parquet`, `05_c0_nonfed_nb.parquet`,
+  `04_drp_in_dgf_nomic.parquet` and `datarescuetracker.csv`.
+- DRP, snapshot 2026-12: `snapshots/2026-12/05_broad.parquet`, `05_sa.parquet`, `05_unlabeled_text.parquet`,
+  `positives_relocated.parquet`, and `datarescuetracker.csv`. All are committed, so the 2026-12 analyses, including
+  the full PU run, need no network.
 - Both: the stored hyperparameters in `config/*.json`.
 
 ## `grant_witness/00_data/` (291 MB)
@@ -117,9 +134,57 @@ Notes:
   No model uses it.
 - **Embeddings.** `04_drp_in_dgf_nomic.parquet` and `05_*` contain `title_embeddings_nomic` and
   `desc_embeddings_nomic`, computed on a Colab GPU in fp16 and stored as float64.
+- **Snapshot.** Everything in this table belongs to the paper snapshot `2026-02` (used with
+  `PSAR_DRP_SNAPSHOT=2026-02`). The positives (`02_03_drp_in_dgf_formodeling.parquet`) and the tracker are shared with
+  the 2026-12 snapshot.
 - **Files a re-run writes.** A re-run of DRP 01 also writes `01_datacite_raw.jsonl` (cached DataCite responses) and,
   when re-scraping, `01_portal_commit.txt`. DRP 05 writes its rebuilt pools to `00_data/rebuild/` by default. None
   of these files is committed; `rebuild/` is gitignored.
+
+## `data_rescue_project/00_data/datagov_catalog.duckdb` (crawl database, not committed)
+
+Written by `scripts/fetch_datagov_catalog.py` (`make crawl`); read (read-only) by DRP 05a and 05b through
+`psar.catalog`. 859 MB for the December 2026 crawl; gitignored (with its `.wal` file). Its sha256 is in
+`snapshots/2026-12/MANIFEST.json` (`40bb82fb…4da2`).
+
+| Object | Kind | Content |
+|---|---|---|
+| `crawl_runs` | table | one row per crawl pass: run id, pass number, start/end UTC, parameters, `/api/v1/stats` before and after, pages, records, complete flag, client |
+| `crawl_pages` | table | one row per page: run id, page number, cursor in/out, number of results, fetch time, HTTP status |
+| `raw_records` | table | one row per record per pass: run id, page, rank, slug, fetch time, the record's JSON document verbatim |
+| `latest_records` | view | one row per slug, from the latest complete pass |
+| `datasets` | view | one row per slug, flattened with the column names of the old `02_dgf.parquet`, plus `access_level`, `is_part_of`, `type`, `has_download`, `n_distributions` |
+| `crawl_summary` | view | per-slug pass coverage (drift report) |
+
+The December 2026 database holds 2 complete passes of 524,887 records each (zero drift). A re-crawl gives a different
+catalogue; see [`DATA_CREATION.md`](DATA_CREATION.md#7-how-to-re-crawl-and-rebuild).
+
+## `data_rescue_project/00_data/snapshots/2026-12/` (98 MB)
+
+All committed. Written by DRP 05a / 05b; the pools are read by `psar.drp.load_drp` when the snapshot is `2026-12`.
+
+| File | Size | Rows × cols | Written by | Read by | Status |
+|---|---|---|---|---|---|
+| `05_broad.parquet` | 18 MB | 2,200 × 82 | DRP 05b | `load_drp("broad")` → 06_01, 09 | **canonical** (2026-12) |
+| `05_sa.parquet` | 18 MB | 2,188 × 82 | DRP 05b | `load_drp("sa")` → 06_02, 07, 09 | **canonical** (2026-12) |
+| `05_unlabeled_text.parquet` | 60 MB | 168,071 × 11 | DRP 05b | DRP 08 | **canonical** (PU pool: text columns, `is_child`, `same_series_as_positive`, `same_collection_as_positive`) |
+| `positives_relocated.parquet` | 0.7 MB | 1,100 rows | DRP 05a | DRP 05b, DRP 08 | **canonical** (modelling positives with December metadata) |
+| `positives_relocation.csv` | 0.5 MB | 1,313 rows | DRP 05a | DRP 05b | provenance (per frozen positive: key used, old and new keys, kept or drop reason) |
+| `05a_summary.json` | 6 KB | – | DRP 05a | DRP 05b | provenance |
+| `funnel.csv` | 1 KB | 13 steps | DRP 05b | docs | provenance |
+| `MANIFEST.json` | 10 KB | – | DRP 05b | docs, tests | provenance (crawl runs, checksums, funnel, relocation, sampling, pool sizes, feature audit, embedding model revision, package versions, git commit) |
+
+Notes:
+- **Schema.** The pools contain every column of the old `05_broad_nb.parquet` (asserted), plus catalogue fields
+  (`access_level`, `dcat_access_level_raw`, `is_part_of`, `type`, ...). `dcat_access_level` is the
+  normalised access level and is constant "public" (C1).
+- **Bookkeeping columns.** `old_identifier`, `old_slug`, `old_title`, `old_publisher` and `match_key`
+  link a positive to its February record. They are empty for negatives, so they identify the label perfectly: never use
+  them as features (they are not in `DRP_NUM`, `DRP_CAT` or the text).
+- **Embeddings.** `title_embeddings_nomic` and `desc_embeddings_nomic`: nomic-embed-text-v1.5 at a pinned revision,
+  MPS fp32, normalised (settings in `MANIFEST.json`). Rows shared by the two pools have identical vectors.
+- **Keyword features** are computed with the current case-insensitive `psar.keywords` (unlike the frozen 2026-02
+  columns, see below).
 
 ## `data_rescue_project/00_figures/`
 
@@ -146,6 +211,9 @@ Notes:
   - The GW file copies `general/revision/gw_optuna_best_params.json`, which was parsed from the original 04 output.
   - The DRP files were parsed from the original 06_01 / 06_02 outputs and checked against paper Tables 19 and 21.
   - DRP CatBoost has no stored parameters, because both original searches were interrupted.
+- `config/drp_broad_optuna_best_params_2026-12.json` and `config/drp_sa_optuna_best_params_2026-12.json` hold the
+  parameters re-tuned on the 2026-12 pools by 06_01 / 06_02 (CPU, 30 Optuna trials per family and condition;
+  DECISIONS D51). The search summaries are `results/data_rescue_project/{broad,sa}_optuna_summary.csv`.
 - `general/revision/results/*.csv` are the reference outputs of the older revision scripts. GW 07 uses them as a
   fallback. The notebooks reproduce them; the only exceptions are the documented XGBoost-version and grouped-CV
   differences.
@@ -156,7 +224,7 @@ None of these files is needed for the offline analysis (`make all`).
 
 | File (in `data_rescue_project/00_data/` unless noted) | Needed by | How to obtain |
 |---|---|---|
-| `datagov_full.jsonl` | DRP 02 | Manual download of the full data.gov catalogue through its Catalog API: one JSON record per line, with `title`, `description`, `publisher`, `identifier`, `slug`, `organization`, `dcat`. Several GB. The original download date and checksum were not recorded, and the live catalogue has changed since, so a new download will not reproduce the 514,352 records. |
+| `datagov_full.jsonl` | DRP 02 | The February 2026 dump was a cursor crawl of the catalogue search API (catalog-beta.data.gov, 22-23 Feb 2026; provenance reconstructed in [`DATA_CREATION.md`](DATA_CREATION.md#1-snapshot-2026-02-the-paper-data-reconstructed-provenance)). It was not kept, and the live catalogue has changed since, so the 514,352 records cannot be downloaded again. `scripts/fetch_datagov_catalog.py --export-jsonl data_rescue_project/00_data/datagov_full.jsonl` writes today's catalogue in the same one-record-per-line format from a crawl database, but that is a different snapshot (use the 2026-12 snapshot instead). |
 | `metadata.jsonl` | DRP 02 | Harvard Library Innovation Lab data.gov mirror metadata, <https://source.coop/harvard-lil/gov-data> (records with `signed_metadata.data_gov_metadata`). Date and checksum not recorded. |
 | `02_dgf.parquet`, `02_dgm.parquet` | DRP 03 | Run DRP 02 on the two dumps. |
 | `03_dgf_dedup.parquet` | DRP 04 | Run DRP 03 (about 18 minutes on a CPU). |
@@ -166,7 +234,8 @@ None of these files is needed for the offline analysis (`make all`).
 
 **Not reproducible by any route.** These can only be approximated:
 
-- the exact data.gov and mirror snapshots
+- the exact February 2026 data.gov dump and the mirror snapshot (the December 2026 crawl is a new, fully recorded
+  snapshot, not a substitute for the paper data)
 - the unpinned portal commit and the live DataCite metadata used in the original run
 - the original GPU embeddings and Optuna searches
 - the LLM match coding. Its result is frozen in `02_01_all_matches_checked.xlsx`, and no log of the run exists.

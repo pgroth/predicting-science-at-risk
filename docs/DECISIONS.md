@@ -33,6 +33,12 @@ These change what the paper should say, or they encode a choice that the authors
 9. **CatBoost is not part of any model comparison** (D9). The paper does not report it, but App. F could be read as
    implying it.
 10. **Table 15 CV columns are off by default** (`RUN_MODEL_CV = False`, D10).
+11. **The DRP default is now the December 2026 snapshot** (D40), with corrections C1-C11 (D41-D50). The paper data
+    (2026-02) is unchanged and still reproduced exactly; every DRP headline is given for both.
+12. **Publisher identity on 2026-12 has two keys** (D53): the CDC-merged agency key (09) and the raw publisher string
+    (06_02, 07). Pick one before quoting a 2026-12 publisher baseline.
+13. **Popularity explains the SA "metadata hurts" result** (D47). Consider log-transforming it or reporting the
+    ablation.
 
 ---
 
@@ -471,3 +477,174 @@ These change what the paper should say, or they encode a choice that the authors
   - the sklearn 1.9 `SVC(probability=True)` FutureWarning, including in the joblib workers
 
   Errors are never hidden. shap's "subsampling to 100" message is left visible.
+
+## H. The December 2026 data snapshot (DRP)
+
+These decisions were made when the data.gov catalogue was re-crawled and the DRP analyses were re-run on it. The
+procedure, the funnel and the evidence for each correction are in [DATA_CREATION.md](DATA_CREATION.md); the results
+are in [RESULTS.md §7](RESULTS.md#7-results-on-the-2026-12-snapshot). C1-C11 are the corrections named there.
+
+### D40. Two named data snapshots; the new one is the default
+
+- **Decision.** DRP data and results are organised by snapshot: `2026-02` (the paper data, the committed files in
+  `data_rescue_project/00_data/`, unchanged) and `2026-12` (the 19 Dec 2026 crawl,
+  `data_rescue_project/00_data/snapshots/2026-12/`). `PSAR_DRP_SNAPSHOT` (default `2026-12`) or
+  `make ... SNAPSHOT=<id>` selects one. Results: `results/data_rescue_project/` = 2026-12,
+  `results/data_rescue_project_2026-02/` = paper (moved with `git mv`); figures: `results/figures/drp_*.png` =
+  2026-12, `results/figures/2026-02/` = paper. `scripts/make_tables.py` always builds the paper tables from 2026-02.
+- **Why.** The user asked for correct analysis on fresh data rather than a strict re-run, but the paper's numbers
+  must stay reproducible and checkable (`tests/test_results_consistency.py` now reads the 2026-02 folder).
+- **Alternative considered.** Overwrite the paper data, or keep the new data in a separate branch. Rejected: either
+  loses the side-by-side comparison.
+- **Effect.** None on 2026-02 (re-runs of 07 and 09 with `PSAR_DRP_SNAPSHOT=2026-02` give a zero git diff; 06_01 and
+  06_02 reproduce their CSVs except for the xgboost-version issue in KNOWN_ISSUES d13). Every DRP number in README is
+  now given for both snapshots.
+
+### D41. Keep the frozen positive list and relocate it (C7)
+
+- **Decision.** The 1,313 checked positives of February are looked up in the December crawl by identifier (within
+  the same organisation), then slug, then unique normalised title; their metadata and text come from the December
+  record. Positives that cannot be found (178) or are ambiguous (1) are dropped and reported.
+- **Why.** No new LLM coding (user decision). Positives and negatives must come from the same catalogue copy,
+  otherwise every field the re-harvest changed separates the classes. The organisation constraint is needed because
+  identifiers are reused ("500"/"700": CPSC in February, DOJ in December).
+- **Alternative considered.** Keep February metadata for positives (mixes two catalogue copies); include not-found
+  positives with February text (they have no December record to be a counterpart of the negatives).
+- **Effect.** 1,134 relocated (86.4%), 1,100 after C1/C2. All 141 HIFLD positives are gone (KNOWN_ISSUES d3).
+
+### D42. Public records only (C1)
+
+- **Decision.** Positives, negatives and the PU pool keep only records with normalised `access_level == "public"`.
+- **Why.** In 2026-02 the broad negatives were 59% non-public against 2% of positives; access level alone separated
+  the classes (provisional December pool: AUC 0.74; 2026-02 SHAP share 14.5% / 10.3% in the broad pool). Non-public
+  records are mostly metadata stubs, so the feature measured "is a real public dataset", not rescue risk. The raw
+  DCAT field is empty for 104,716 public records (mostly Census TIGER), so the normalised field is used.
+- **Alternative considered.** Keep all records and drop the access-level feature (the stub records would still
+  differ in description length, landing page, licence).
+- **Effect.** 30 relocated positives dropped; the access-level group is constant; broad metadata-only LR 0.967 →
+  0.951.
+
+### D43. Datasets only (C2)
+
+- **Decision.** Keep `type == "dataset"`; drop `data_series` (505) and `data_service` (79).
+- **Why.** Series and services are aggregations or APIs, not datasets a rescuer would archive as such.
+- **Effect.** 4 positives dropped.
+
+### D44. Series, collections and children (C3)
+
+- **Decision.** The DRP 03 near-dedup is re-applied unchanged. Negatives additionally exclude every record that
+  shares an identifier, slug or normalised title with a positive, or is in a positive's dataset series or collection;
+  the PU pool keeps those records but flags them, and 08 scores them separately. Collection children are **kept**.
+- **Why.** A record of the same series as a rescued dataset is a near-copy; labelling it "not rescued" is label
+  noise. Children were to be excluded only if positives were rarely children; they are not (4.8% of positives vs
+  8.2% of public datasets, mostly CMS OEDA dated versions).
+- **Alternative considered.** Exclude children wholesale (would drop 53 positives and many legitimate negatives).
+- **Effect.** 93 records removed from the negative candidates. Positives are still not de-duplicated among
+  themselves (frozen list), so series-grouped CV matters (D48).
+
+### D45. Keyword features recomputed for 2026-12 (C4)
+
+- **Decision.** For 2026-12 every keyword feature is computed with the current case-insensitive `psar.keywords`.
+  For 2026-02 the committed columns stay as they are (D5).
+- **Why.** The committed columns came from an older case-sensitive counter (`total_*` vs `unique_*` disagree on 102
+  broad and 179 SA rows). A new snapshot has no reason to inherit that bug.
+- **Effect.** `has_flagged_terms_total == has_flagged_word_total` on every 2026-12 row. Keyword baselines: broad
+  0.677 → 0.725, SA 0.563 → 0.545.
+
+### D46. Pool composition (C5)
+
+- **Decision.** Broad negatives match the positives' federal / non-federal mix (1,086 + 14). SA negatives use the
+  unchanged 05 procedure on the December publisher strings.
+- **Why.** The 2026-02 broad pool was 100% federal because of the cell-24 bug (D23); matching the positives' mix is
+  what the original code intended. Keeping the SA procedure unchanged keeps the pools comparable.
+- **Effect.** Both broad classes are 98.73% federal. The SA match on raw publisher strings has a side effect for CDC
+  (D53, KNOWN_ISSUES d6).
+
+### D47. Feature audit; harvest artefacts; popularity ablation (C6)
+
+- **Decision.** Harvest/source artefacts (`has_spatial`, `last_harvested_date`) are listed in
+  `psar.drp.HARVEST_ARTEFACT_COLS` and asserted not to be model inputs. Every column's univariate AUC is audited in
+  both pools (flag > 0.9). `popularity` (page views) stays an engagement input, with an ablation without it.
+- **Why.** A feature that encodes how a record was harvested rather than what the dataset is would be a shortcut.
+- **Effect.** No input exceeds 0.72 (broad, keyword features, by design) or 0.65 (SA). The feature set of `psar.drp`
+  is unchanged. Popularity ablation: broad −0.004 to +0.001 everywhere; SA LR +0.024 to +0.038 when it is removed
+  (it is extremely skewed and hurts the linear models after standardisation; it is not a shortcut). This explains the
+  SA finding "all metadata lowers LR performance" in both snapshots (2026-02: 0.885 → 0.901 without popularity).
+
+### D48. Evaluation: same split, series-grouped CV first (C9)
+
+- **Decision.** Keep the 80/20 stratified seed-42 split as the primary result; report series-grouped CV as the first
+  robustness check in 09, plus `series_unseen_test` (test records whose series is or is not in training; training
+  purged of every test series). Bootstrap with a fresh `default_rng(42)` on 2026-12; the GW RNG replay is kept only
+  for 2026-02.
+- **Why.** Comparability with the paper, while measuring the near-duplicate risk of the frozen, non-deduplicated
+  positive list (35.6% of rescued records sit in multi-record series).
+- **Effect.** Series-grouped CV costs at most 0.0025 (broad) and 0.019 (SA text + metadata).
+
+### D49. PU learning on the public-only pool (C10)
+
+- **Decision.** FULL mode on `05_unlabeled_text.parquet` (167,978 records after removing the 93 flagged records,
+  which are scored separately), TF-IDF SVM bags as before, the bag count from a convergence diagnostic run in the
+  same TF-IDF space (155 bags), centroid similarity in TF-IDF space, `RANK_BY = "pu"`, fixed seeds, CPU sklearn.
+- **Why.** The user decided not to embed the whole catalogue; the original diagnostic used Nomic embeddings, a
+  different space from the TF-IDF run it set the bag count for.
+- **Effect.** Holdout mean / median 0.915 / 0.985, 90.0% > 0.60; High tier 6,246 (3.7% of the pool).
+
+### D50. Embeddings of pool records only, pinned model revision (C11)
+
+- **Decision.** Embed only the 3,283 distinct pool records with `nomic-ai/nomic-embed-text-v1.5` at revision
+  `e9b6763…` (remote code `nomic-bert-2048` at `7710840…`), MPS fp32, `max_seq_length` 1024, `"classification: "`
+  prefix, as DRP 04. A small shim restores `get_extended_attention_mask`, which transformers 5 removed.
+- **Why.** The analyses need embeddings only for the modelling pools; pinning the revision fixes the 2026-02 gap
+  (revision never recorded).
+- **Effect.** Re-embedded February positives agree with the committed vectors to cosine ≥ 0.9996.
+
+### D51. Re-tuning on the new pools (C8)
+
+- **Decision.** 06_01 and 06_02 re-run the Optuna search on 2026-12: TPE seed 42, 30 trials per family × condition
+  (6 × 5 studies per pool), stratified 5-fold CV on the training split, the paper's search spaces,
+  `run_optuna(prune=True)` with `MedianPruner(n_startup_trials=5, n_warmup_steps=1)` on the running fold mean. The 30
+  studies run in 5 loky worker processes (longest first), with trials sequential inside a study, so a study does not
+  depend on thread timing (`run_optuna(trial_n_jobs>1)` exists but is not bit-reproducible and was not used).
+  CatBoost is not installed and was skipped. `RUN_OPTUNA` turns itself on only while the snapshot's parameter file
+  is missing (`PSAR_RUN_OPTUNA=0|1` overrides); the stored parameters are then refit.
+- **Why.** The stored February parameters were tuned on other data (and on GPUs).
+- **Alternative considered.** Reuse the February parameters (not tuned for these pools), or reduce trials to fit the
+  planned ~3 h per pool.
+- **Effect.** The searches took 4.1 h (broad) and 5.6 h (SA) wall on a heavily shared 10-core machine (about 20 and
+  24 worker-hours; XGBoost on dense TF-IDF dominated). Pruning cut only 66 of 900 broad trials, because CV scores are
+  tightly bunched. The stored parameters reproduce each study's best CV value on refit. Future searches should cut
+  XGBoost/HGB TF-IDF trials.
+
+### D52. No GPU for tuning
+
+- **Decision.** Tuning runs on CPU.
+- **Why.** The machine's GPU is Apple MPS. XGBoost and CatBoost GPU paths need CUDA, LightGBM's GPU path (OpenCL) is
+  deprecated on macOS, and scikit-learn models do not use GPUs. The data are small (about 1,750 training rows).
+- **Effect.** Parallel studies and pruning (D51) instead.
+
+### D53. Publisher identity on 2026-12: two keys
+
+- **Decision.** In 09 every publisher-based analysis on 2026-12 uses an **agency key** that merges all CDC records
+  (identifier, landing page or publisher matching `cdc\.gov|centers for disease control|\bcdc\b|\bnchs\b|national
+  center for health statistics`) into "Centers for Disease Control and Prevention"; the raw string is reported as an
+  extra row. 06_02 (`sa_identity_baselines`) and 07 ("Publisher prior") use the **raw publisher string**. On 2026-02
+  both are the same.
+- **Why.** The re-harvest spread CDC over many publisher strings (centres, Socrata account e-mails, people's names):
+  in the SA pool the CDC records carry 2 strings in 2026-02 and 52 in 2026-12. The merged key is the like-for-like
+  comparison with 2026-02; the raw string is what the model actually sees.
+- **Alternative considered.** One key everywhere (recommended for a future pass: merged key primary, raw string
+  secondary, moved into `psar.drp`).
+- **Effect.** SA publisher-only baseline 0.642 (agency key) vs 0.711 (raw string); broad 0.949 vs 0.954. 07 also
+  uses its own CDC regex plus bureau code 009:20 (1,037 SA records) instead of 09's pattern (1,060). README and
+  RESULTS use the agency key as primary and give the raw value alongside.
+
+### D54. Cross-snapshot comparison table
+
+- **Decision.** `scripts/make_snapshot_comparison.py` (run by `make tables` and `make snapshot-comparison`) writes
+  `results/data_rescue_project/snapshot_comparison.csv`: data, pool, baseline, refit, tuned-family, SHAP,
+  robustness, error-analysis and PU metrics for 2026-02 and 2026-12 side by side, read from the two results folders,
+  the pools and the manifest. The 2026-02 PU values are constants from the original saved run (not recomputable
+  offline).
+- **Why.** One reproducible place for "what changed", instead of numbers copied into the docs. The per-notebook
+  comparisons (`broad_snapshot_comparison`, `sa_snapshot_comparison`, `robustness_snapshot_comparison`) remain.

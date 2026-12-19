@@ -1,16 +1,13 @@
 analysis,pool,model,n_train,n_test,test_positives,test_prevalence,aucpr,auc,setting,seen_aucpr_text,seen_n_test
-held out: Centers for Disease Control and Prevention,sa,Publisher only,1713,801,675,0.8426966292134831,0.8426966292134831,0.5,unseen,,
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,1713,801,675,0.8426966292134831,0.8753592399999276,0.6185773074661962,unseen,0.9526931093785207,178.0
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,1713,801,675,0.8426966292134831,0.8592199462997241,0.562363315696649,unseen,,
-held out: Centers for Medicare & Medicaid Services,sa,Publisher only,2365,149,48,0.3221476510067114,0.3221476510067114,0.5,unseen,,
-held out: Centers for Medicare & Medicaid Services,sa,TF-IDF LR text only,2365,149,48,0.3221476510067114,0.22010452223182234,0.20936468646864687,unseen,0.9086435786435786,32.0
-held out: Centers for Medicare & Medicaid Services,sa,TF-IDF LR text + metadata,2365,149,48,0.3221476510067114,0.20402098052160733,0.1559405940594059,unseen,,
-held out: Department of Veterans Affairs,sa,Publisher only,2195,319,103,0.322884012539185,0.322884012539185,0.5,unseen,,
-held out: Department of Veterans Affairs,sa,TF-IDF LR text only,2195,319,103,0.322884012539185,0.7430703917649653,0.8099604458827759,unseen,0.9416807392813584,53.0
-held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,2195,319,103,0.322884012539185,0.5450710396842093,0.7377292340884574,unseen,,
-held out: HIFLD,sa,Publisher only,2157,357,145,0.4061624649859944,0.4061624649859944,0.5,unseen,,
-held out: HIFLD,sa,TF-IDF LR text only,2157,357,145,0.4061624649859944,0.31366033567298407,0.33713402732595965,unseen,0.7806718288830382,76.0
-held out: HIFLD,sa,TF-IDF LR text + metadata,2157,357,145,0.4061624649859944,0.313258790232304,0.3342225113858165,unseen,,
-held out: U.S. Geological Survey,sa,Publisher only,2214,300,97,0.3233333333333333,0.3233333333333333,0.5,unseen,,
-held out: U.S. Geological Survey,sa,TF-IDF LR text only,2214,300,97,0.3233333333333333,0.41355455297131505,0.622873393936316,unseen,0.89828125,61.0
-held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,2214,300,97,0.3233333333333333,0.2471818377055261,0.34721446346046425,unseen,,
+held out: Centers for Disease Control and Prevention,sa,Publisher only,1128,1060,668,0.630188679245283,0.630188679245283,0.5,unseen,,
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,1128,1060,668,0.630188679245283,0.7074242783133522,0.6152140871318588,unseen,0.9547950495405555,218.0
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,1128,1060,668,0.630188679245283,0.645501814021618,0.5043382622510082,unseen,,
+held out: Department of Veterans Affairs,sa,Publisher only,1909,279,95,0.34050179211469533,0.34050179211469533,0.5,unseen,,
+held out: Department of Veterans Affairs,sa,TF-IDF LR text only,1909,279,95,0.34050179211469533,0.5337500404193668,0.45683638443935926,unseen,0.91,58.0
+held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,1909,279,95,0.34050179211469533,0.4142175879142945,0.45866704805491987,unseen,,
+held out: Office of Enterprise Data and Analytics (OEDA),sa,Publisher only,2059,129,44,0.34108527131782945,0.34108527131782945,0.5,unseen,,
+held out: Office of Enterprise Data and Analytics (OEDA),sa,TF-IDF LR text only,2059,129,44,0.34108527131782945,0.43551823061733763,0.5558823529411765,unseen,0.7107675657675656,23.0
+held out: Office of Enterprise Data and Analytics (OEDA),sa,TF-IDF LR text + metadata,2059,129,44,0.34108527131782945,0.39608813530347303,0.5772727272727273,unseen,,
+held out: U.S. Geological Survey,sa,Publisher only,1903,285,97,0.34035087719298246,0.34035087719298246,0.5,unseen,,
+held out: U.S. Geological Survey,sa,TF-IDF LR text only,1903,285,97,0.34035087719298246,0.4554622711254322,0.6083022592673832,unseen,0.9323051948051948,55.0
+held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,1903,285,97,0.34035087719298246,0.32909715204047935,0.4139613950427725,unseen,,

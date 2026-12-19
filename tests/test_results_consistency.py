@@ -1,8 +1,9 @@
 """Consistency of the committed result tables.
 
 1. Every paper item has its results CSV (and figure) with the expected columns (``MANIFEST``).
-2. The DRP robustness tables written by ``data_rescue_project/09_robustness`` equal the frozen revision
-   reference rows in ``general/revision/results`` exactly.
+2. The DRP robustness tables written by ``data_rescue_project/09_robustness`` on the paper snapshot (2026-02,
+   ``results/data_rescue_project_2026-02/``) equal the frozen revision reference rows in
+   ``general/revision/results`` exactly.
 3. The GW tables written by ``grant_witness/04-06`` match the revision reference within a small tolerance.
    XGBoost cells are compared with ``XGB_TOL`` = 1e-6: they reproduce the revision CSV only with the pinned
    xgboost 3.2.0 (3.4.1 shifts them by up to 0.007). LinearSVC cells use ``SVC_TOL``, other cells ``GW_TOL``.
@@ -18,7 +19,11 @@ from psar import paths
 from psar.evaluation import aucpr
 
 GW = paths.RESULTS / "grant_witness"
-DRP = paths.RESULTS / "data_rescue_project"
+PAPER = paths.PAPER_SNAPSHOT
+DRP = paths.drp_results_dir(PAPER, create=False)
+"""DRP results of the paper snapshot (``results/data_rescue_project_2026-02/``)."""
+DRP_FIGURES = paths.FIGURES / PAPER
+"""DRP figures of the paper snapshot (``results/figures/2026-02/``)."""
 REV = paths.ROOT / "general" / "revision" / "results"
 
 GW_TOL = 1e-5
@@ -90,11 +95,11 @@ MANIFEST: dict[str, list[str]] = {
     "data_rescue_project/corrected_pool_refit.csv": ["feature_set", "tfidf_test_aucpr", "emb_test_aucpr", "pool"],
     "data_rescue_project/corrected_pool_summary.csv": ["pool", "text_only_test_aucpr", "text_meta_test_aucpr"],
 }
-"""Results CSV (relative to ``results/``) -> columns it must contain."""
+"""Results CSV (relative to ``results/``; ``data_rescue_project/`` = the paper snapshot folder ``DRP``) -> columns."""
 
 FIGURES = ["gw_shap_groups", "gw_bootstrap_ci", "drp_broad_shap_groups", "drp_sa_shap_groups", "drp_bootstrap_ci",
            "drp_sa_error_by_publisher"]
-"""Figures (``results/figures/<name>.png``) used by the paper or the revision."""
+"""Figures used by the paper or the revision (GW: ``results/figures/<name>.png``; DRP: ``results/figures/2026-02/``)."""
 
 
 def _read(path) -> pd.DataFrame:
@@ -103,9 +108,14 @@ def _read(path) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def _manifest_path(rel: str):
+    study, name = rel.split("/", 1)
+    return DRP / name if study == "data_rescue_project" else paths.RESULTS / rel
+
+
 @pytest.mark.parametrize("rel,cols", list(MANIFEST.items()), ids=list(MANIFEST))
 def test_manifest_file_and_columns(rel, cols):
-    df = _read(paths.RESULTS / rel)
+    df = _read(_manifest_path(rel))
     assert len(df) > 0, rel
     missing = [c for c in cols if c not in df.columns]
     assert not missing, f"{rel} lacks columns {missing}"
@@ -113,7 +123,7 @@ def test_manifest_file_and_columns(rel, cols):
 
 @pytest.mark.parametrize("name", FIGURES)
 def test_figure_exists(name):
-    p = paths.FIGURES / f"{name}.png"
+    p = (DRP_FIGURES if name.startswith("drp_") else paths.FIGURES) / f"{name}.png"
     assert p.is_file() and p.stat().st_size > 1000, p
 
 

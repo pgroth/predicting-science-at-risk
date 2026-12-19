@@ -1,0 +1,24 @@
+feature,coefficient
+dcat_access_level_public,1.815084363123596
+has_flagged_word_total,1.2079864610327855
+has_license,0.7492946957180313
+popularity,0.6818090355780813
+unique_flagged_words_total,0.6098964196676717
+avg_repetition,0.585549356195386
+desc_length,0.3538750586900894
+total_pen_terms_abstract,0.3032338230961424
+total_flagged_terms_total,0.28507643551898504
+total_nyt_terms_abstract,0.15125109011171278
+has_landing_page,0.10326203813150084
+flagged_ratio,0.09673161512429233
+org_type_State Government,0.01118071644309364
+org_type_City Government,0.007371076078921299
+dcat_access_level_restricted public,0.0009403585234128609
+org_type_County Government,0.00020527122276172547
+desc_word_count,-0.012946269957139739
+org_type_Federal Government,-0.020740879522299423
+org_type_federal,-0.28726498141794105
+has_periodicity,-0.3285326582727433
+title_length,-0.3626916440266528
+n_keywords,-1.6009931635222634
+dcat_access_level_non-public,-1.8180085374245314

@@ -2,7 +2,8 @@
 
 This document lists every notebook of both studies in order, with its purpose, exact inputs and outputs, flags,
 laptop runtime and dependencies. It also lists where the regenerated results differ from the submitted paper.
-Data files are described in [`DATA.md`](DATA.md). The paper-item-to-CSV map is [`RESULTS.md`](RESULTS.md), the
+Data files are described in [`DATA.md`](DATA.md), and how the two DRP data snapshots were made in
+[`DATA_CREATION.md`](DATA_CREATION.md). The paper-item-to-CSV map is [`RESULTS.md`](RESULTS.md), the
 judgement calls are in [`DECISIONS.md`](DECISIONS.md), and the paper statements that changed are in
 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
 
@@ -16,8 +17,15 @@ judgement calls are in [`DECISIONS.md`](DECISIONS.md), and the paper statements 
 - **Shared code.** Every notebook imports the `psar` package (`src/psar`). Paths come from `psar.paths`: `ROOT`,
   `GW_DATA` = `grant_witness/00_data`, `DRP_DATA` = `data_rescue_project/00_data`, `GENERAL_DATA` = `general/data`,
   `CONFIG` = `config`, `RESULTS` = `results`, `FIGURES` = `results/figures`.
-- **Outputs.** `psar.io.save_table(df, study, name)` writes `results/<study>/<name>.csv`. `psar.plotting.savefig(fig,
-  name)` writes `results/figures/<name>.png`. The tables below give the `name` values exactly as the notebooks pass
+- **DRP data snapshots.** The DRP notebooks run on one of two data snapshots
+  ([DATA_CREATION.md](DATA_CREATION.md)): `2026-12` (the December 2026 crawl, default) or `2026-02` (the paper data).
+  Set `PSAR_DRP_SNAPSHOT=2026-02` (or `make drp SNAPSHOT=2026-02`) to run on the paper data. The snapshot selects the
+  inputs (`psar.paths.snapshot_dir`: `00_data/` for 2026-02, `00_data/snapshots/2026-12/` for 2026-12), the stored
+  parameters (`config/drp_*_optuna_best_params.json` vs `..._2026-12.json`) and the output folders below.
+- **Outputs.** `psar.io.save_table(df, study, name)` writes `results/<study>/<name>.csv`; DRP tables go to
+  `results/data_rescue_project/` (2026-12) or `results/data_rescue_project_2026-02/` (paper).
+  `psar.plotting.savefig(fig, name)` writes `results/figures/<name>.png`; DRP figures of the paper snapshot go to
+  `results/figures/2026-02/`. The tables below give the `name` values exactly as the notebooks pass
   them. CSVs and PNGs are committed, except `*_SMOKE.*` files.
 - **Seeds.** `random_state=42` throughout, unless an original seed is reproduced (for example the PU pool shuffle,
   which uses seed 0).
@@ -33,6 +41,9 @@ judgement calls are in [`DECISIONS.md`](DECISIONS.md), and the paper statements 
   - `PSAR_GW01_OUTPUT_DIR`: output folder of GW 01 (default `grant_witness/00_data`).
   - `PSAR_GW02_OUTPUT_DIR`: output folder of GW 02 (default `grant_witness/00_data`).
   - `DATACITE_MAILTO`: contact address in the DataCite User-Agent (DRP 01). It is optional and empty by default.
+  - `PSAR_DRP_SNAPSHOT`: DRP data snapshot, `2026-12` (default) or `2026-02`.
+  - `PSAR_RUN_OPTUNA`: `1` / `0` forces the DRP 06_01 / 06_02 hyper-parameter search on or off (default: search only
+    when the snapshot's parameter file is missing).
 
 ## Make targets
 
@@ -40,9 +51,12 @@ judgement calls are in [`DECISIONS.md`](DECISIONS.md), and the paper statements 
 |---|---|
 | `make env` | Creates `.venv` with uv, installs the pinned dependencies and `psar` (editable), and registers the kernel `psar` |
 | `make gw` | Executes the GW analysis notebooks (03-07) in dependency order |
-| `make drp` | Executes the DRP analysis notebooks (06_01, 06_02, 07, 08, 09) |
+| `make drp` | Executes the DRP analysis notebooks (06_01, 06_02, 07, 08, 09) on `SNAPSHOT` (default 2026-12) |
 | `make robustness` | Executes only GW `06_robustness` and DRP `09_robustness` (GW 06 needs 04's outputs) |
-| `make tables` | Builds formatted paper tables from `results/*.csv` into `results/tables/`, which is not committed |
+| `make crawl` | Crawls the data.gov catalogue into `data_rescue_project/00_data/datagov_catalog.duckdb` (network, ~35 min; `CRAWL_ARGS=...` passes options to `scripts/fetch_datagov_catalog.py`) |
+| `make drp-snapshot` | Executes DRP `05a` and `05b`: builds the 2026-12 snapshot files from the crawl database (~10 min; needs torch / sentence-transformers) |
+| `make snapshot-comparison` | Writes `results/data_rescue_project/snapshot_comparison.csv` (2026-02 vs 2026-12) |
+| `make tables` | Runs `snapshot-comparison`, then builds the formatted paper tables into `results/tables/` (not committed). The paper tables always read the 2026-02 DRP results |
 | `make test` | Runs the pytest suite |
 | `make upstream-check` | Static check of the upstream notebooks (`scripts/check_upstream.py`): valid nbformat, every code cell compiles, no Colab/Drive paths. Nothing is executed |
 | `make clean-results` | Deletes `results/tables/` and any `*_SMOKE.*` files; the committed CSVs and PNGs are kept |
@@ -50,8 +64,8 @@ judgement calls are in [`DECISIONS.md`](DECISIONS.md), and the paper statements 
 
 There is also one target per analysis notebook, using the names in the notebook headers: `gw-eda` (03),
 `gw-modeling` (04), `gw-evaluation` (05), `gw-robustness` (06), `gw-original-sample` (07), `drp-broad` (06_01),
-`drp-sa` (06_02), `drp-evaluation` (07), `drp-pu` (08) and `drp-robustness` (09). These run a single notebook and do
-not check dependencies, so run `gw-modeling` before `gw-evaluation` or `gw-robustness`. The `Makefile` is the
+`drp-sa` (06_02), `drp-evaluation` (07), `drp-pu` (08) and `drp-robustness` (09); the DRP ones take `SNAPSHOT=...`.
+These run a single notebook and do not check dependencies, so run `gw-modeling` before `gw-evaluation` or `gw-robustness`. The `Makefile` is the
 authority on exactly which notebooks each target runs.
 
 ---
@@ -310,9 +324,40 @@ flowchart TD
 any order. The upstream chain is 01 → 02 → 03 → 04 → 05. Only the committed endpoints of that chain are needed
 offline.
 
-**Pools.** `psar.drp.load_drp(pool)` loads a pool and makes an 80/20 stratified split with seed 42. The broad pool
-(`05_broad_nb.parquet`) has 2,626 records (1,313 / 1,313), split 2,100 / 526. The same-agency (SA) pool
-(`05_sa.parquet`) has 2,514 records (1,313 / 1,201), split 2,011 / 503. Both files are frozen as committed.
+The flowchart shows the paper snapshot (2026-02). The December 2026 snapshot replaces the chain 02-05 with a crawl and
+two notebooks that read the frozen positives and write committed snapshot files:
+
+```mermaid
+flowchart TD
+  api["catalog.data.gov /api/v1/search (network)"]
+  crawl["scripts/fetch_datagov_catalog.py<br/>(make crawl)"]
+  db["00_data/datagov_catalog.duckdb<br/>(not committed)"]
+  pos["00_data/02_03_drp_in_dgf_formodeling.parquet<br/>(frozen positives)"]
+  n5a["05a_catalog_snapshot"]
+  rel["snapshots/2026-12/positives_relocated.parquet<br/>positives_relocation.csv, 05a_summary.json"]
+  n5b["05b_snapshot_pools<br/>(embeddings: torch, MPS/GPU)"]
+  pools["snapshots/2026-12/05_broad.parquet, 05_sa.parquet"]
+  unl["snapshots/2026-12/05_unlabeled_text.parquet"]
+  man["snapshots/2026-12/MANIFEST.json, funnel.csv"]
+  cfg["config/drp_*_optuna_best_params_2026-12.json"]
+  ana["06_01, 06_02, 07, 09"]
+  pu["08_pulearning (FULL)"]
+  api --> crawl --> db --> n5a
+  pos --> n5a --> rel --> n5b
+  db --> n5b
+  n5b --> pools --> ana
+  n5b --> unl --> pu
+  rel --> pu
+  n5b --> man
+  cfg --> ana
+```
+
+**Pools.** `psar.drp.load_drp(pool, snapshot=None)` loads a pool of the active snapshot and makes an 80/20 stratified
+split with seed 42.
+- 2026-02: broad (`00_data/05_broad_nb.parquet`) 2,626 records (1,313 / 1,313), split 2,100 / 526; same-agency (SA,
+  `00_data/05_sa.parquet`) 2,514 records (1,313 / 1,201), split 2,011 / 503. Both files are frozen as committed.
+- 2026-12: broad (`snapshots/2026-12/05_broad.parquet`) 2,200 (1,100 / 1,100), split 1,760 / 440; SA
+  (`snapshots/2026-12/05_sa.parquet`) 2,188 (1,100 / 1,088), split 1,750 / 438.
 
 ### 01_data_prep_drp (upstream)
 
@@ -396,12 +441,43 @@ offline.
   corrected pool is analysed in 09.
 - **Note.** The exclusion of DRP records matches on title, identifier or slug. The paper says "normalised title".
 
+### 05a_catalog_snapshot (snapshot 2026-12; upstream-like)
+
+- **Purpose.** Describe the December 2026 crawl (passes, times, the catalogue's own count, drift), profile the
+  catalogue, compare it with February 2026, relocate the 1,313 frozen positives in the new crawl (identifier within the
+  same organisation, then slug, then normalised title; correction C7), and measure the evidence for corrections C1
+  (access level), C2 (record type), C3 (collection children, series) and C6 (single-feature shortcuts).
+- **Inputs.** `00_data/datagov_catalog.duckdb` (read-only; `make crawl`), `00_data/02_03_drp_in_dgf_formodeling.parquet`;
+  the February pools `05_broad_nb`, `05_sa`, `05_c0_nonfed_nb` for the comparison only.
+- **Outputs.** `snapshots/2026-12/positives_relocated.parquet`, `positives_relocation.csv`, `05a_summary.json`;
+  tables `snapshot_crawl_runs`, `snapshot_catalogue_profile`, `snapshot_feb_overlap`, `snapshot_relocation_summary`,
+  `snapshot_relocation_not_found_publishers`, `snapshot_corrections_evidence`, `snapshot_univariate_auc_provisional`.
+- **Runtime.** About 2-3 minutes. Run with `make drp-snapshot` (05a then 05b).
+
+### 05b_snapshot_pools (snapshot 2026-12; upstream-like)
+
+- **Purpose.** Build the 2026-12 pools with the code and parameters of DRP 03-05 (`psar.catalog`) plus corrections
+  C1-C6 and C11: public datasets only, near-dedup (title topic + TF-IDF 0.7), negatives that exclude the positives'
+  keys, series and collections, case-insensitive keyword features, broad negatives matched to the positives'
+  federal mix, SA negatives from the positives' publishers, a feature audit, and Nomic embeddings of every pool record
+  at a pinned model revision.
+- **Inputs.** The crawl database, 05a's outputs, `04_drp_in_dgf_nomic.parquet` (embedding check). The embedding model
+  is downloaded from Hugging Face on the first run; needs `torch`, `sentence-transformers`, `einops` (pyproject extra
+  `upstream`) and `duckdb`.
+- **Outputs** (`snapshots/2026-12/`, committed): `05_broad.parquet`, `05_sa.parquet`, `05_unlabeled_text.parquet`,
+  `funnel.csv`, `MANIFEST.json`; tables `snapshot_funnel`, `snapshot_pool_composition`,
+  `snapshot_univariate_auc_pools`, `snapshot_embedding_check`.
+- **Runtime.** About 6-15 minutes on a 10-core laptop with Apple MPS.
+- **Details.** [DATA_CREATION.md](DATA_CREATION.md) (funnel, every correction with numbers, how to rebuild).
+
 ### 06_01_modeling_broad (analysis)
 
 - **Purpose.** All supervised models on the broad pool: feature screening, LR baselines, metadata coefficients and
   ablation, the LR refit, the six-family comparison (stored parameters refit on a CPU), SHAP group shares (with the
   bug fixed) and top terms.
-- **Inputs.** `00_data/05_broad_nb.parquet` and `config/drp_broad_optuna_best_params.json`.
+- **Inputs.** The broad pool of the snapshot and its parameters: `00_data/05_broad_nb.parquet` +
+  `config/drp_broad_optuna_best_params.json` (2026-02), or `snapshots/2026-12/05_broad.parquet` +
+  `config/drp_broad_optuna_best_params_2026-12.json` (2026-12).
 - **Outputs: tables** (`results/data_rescue_project/`):
 
   | Name | Paper item |
@@ -415,15 +491,21 @@ offline.
   | `broad_shap_group_shares` | Figure 4, broad panel (corrected) |
   | `broad_top20_tfidf_terms` | Table 6 (regenerated) |
 
+  New on 2026-12 (not paper items): `broad_optuna_summary` (the search), `broad_popularity_ablation` (§5.1, every
+  model with and without `popularity`), `broad_snapshot_comparison` (§8, against the 2026-02 folder).
 - **Outputs: figures.** `drp_broad_shap_groups`.
-- **Flags.** `RUN_OPTUNA = False`. When True, the search re-runs on a CPU: XGBoost 80 trials, the other families 20
-  each, several hours in total.
-- **Runtime.** About 55 minutes, measured under heavy machine load.
+- **Flags.** `RUN_OPTUNA` is False on 2026-02 (refit the stored paper parameters). On other snapshots it is True only
+  while `config/drp_broad_optuna_best_params_<snapshot>.json` is missing; `PSAR_RUN_OPTUNA=1|0` forces it. The
+  2026-12 search: TPE seed 42, 30 trials per family × condition, pruning (MedianPruner), 30 studies in 5 worker
+  processes (DECISIONS D51). A forced 2026-02 search uses the original settings (XGBoost 80 trials, others 20).
+- **Runtime.** 2026-02: about 55 minutes under heavy load. 2026-12: about 1 hour with the stored parameters; the first
+  run with the search took 5 h on a shared machine.
 
 ### 06_02_modeling_sa (analysis)
 
 - **Purpose.** The same analyses on the SA pool, plus identity baselines and a check of the published Table 6 terms.
-- **Inputs.** `00_data/05_sa.parquet` and `config/drp_sa_optuna_best_params.json`.
+- **Inputs.** The SA pool of the snapshot (`00_data/05_sa.parquet` or `snapshots/2026-12/05_sa.parquet`) and its
+  parameters (`config/drp_sa_optuna_best_params.json` or `..._2026-12.json`).
 - **Outputs: tables** (`results/data_rescue_project/`):
 
   | Name | Paper item |
@@ -438,10 +520,13 @@ offline.
   | `sa_shap_group_shares` | Figure 4, SA panel |
   | `sa_top20_tfidf_terms`, `sa_table6_terms_check` | Table 6 (regenerated, and checked against the published list) |
 
+  New (not paper items): `sa_optuna_summary` (2026-12 search), `sa_popularity_ablation`, `sa_snapshot_comparison`
+  (2026-12 only). The `paper_*` comparison columns and the identity-baseline assert apply only on 2026-02.
 - **Outputs: figures.** `drp_sa_shap_groups`.
-- **Flags.** `RUN_OPTUNA = False`. When True, the search runs 80 trials per family and condition, which takes many
-  hours.
-- **Runtime.** About 15-20 minutes on an idle laptop (about 70 minutes measured under heavy load).
+- **Flags.** `RUN_OPTUNA` as in 06_01 (automatic per snapshot; `FORCE_RETUNE` / `PSAR_RUN_OPTUNA`). A forced 2026-02
+  search runs 80 trials per family and condition.
+- **Runtime.** 2026-02: about 15-20 minutes on an idle laptop (about 70 minutes under heavy load). 2026-12: about 1 h
+  with the stored parameters (estimate); the first run with the search took 6.9 h on a shared machine.
 - **Note.** The "L1" variants here are true L1. That matches the original SA run. In 06_01 the "L1" variants are
   explicitly L2 (liblinear), which matches the original broad run.
 
@@ -452,21 +537,27 @@ offline.
   - a TP/FN/FP/TN outcome profile (risk vocabulary, the HIFLD template, CDC surveillance vocabulary)
   - per-publisher error rates
   - errors shared by all three text models, and the vocabulary behind them
-- **Inputs.** `00_data/05_sa.parquet` (the same split as 06_02).
+- **Inputs.** The SA pool of the snapshot (the same split as 06_02). On 2026-02 the paper's values are asserted; on
+  2026-12 they are shown next to the 2026-02 results. The CDC and HIFLD definitions depend on the snapshot (2026-12:
+  a CDC publisher regex plus bureau code 009:20, because the re-harvest split CDC publisher strings).
 - **Outputs: tables** (`results/data_rescue_project/`):
   - `sa_error_baselines`, `sa_error_keyword_cv`
   - `sa_error_outcome_profile`, `sa_error_records`, `sa_error_by_publisher`, `sa_error_consistent`
   - `sa_error_top_terms`, `sa_error_class_terms`
 - **Outputs: figures.** `drp_sa_error_profile`, `drp_sa_error_by_publisher`.
 - **Flags.** `THRESHOLD = 0.5`, `MIN_PUB_TEST = 10`, `TOP_N = 25`.
-- **Runtime.** About 30 seconds.
+- **Runtime.** Under 30 seconds.
 
-### 08_pulearning (analysis; SMOKE unless the pool file is present)
+### 08_pulearning (analysis; FULL on 2026-12, SMOKE on 2026-02 unless the pool file is present)
 
 - **Purpose.** Bagged PU learning: a linear SVM per bag on TF-IDF features, positives against an equal-sized draw
   from the unlabeled pool, out-of-bag averaging, a 20% held-out set of positives, and review tiers (High > 0.60,
   Medium 0.35-0.60, Low < 0.35). Paper sections 3.3.3 and 4.3, Figure 5.
-- **Inputs.**
+- **Inputs, 2026-12 (default).** `snapshots/2026-12/positives_relocated.parquet` (1,100 positives: 880 train / 220
+  holdout) and the committed `snapshots/2026-12/05_unlabeled_text.parquet` (168,071 records). The 93 records flagged
+  as in a positive's series or collection are removed from the unlabeled pool (167,978) and scored separately. FULL
+  mode, convergence diagnostic in the TF-IDF space (155 bags), TF-IDF centroid similarity.
+- **Inputs, 2026-02.**
   - `00_data/04_drp_in_dgf_nomic.parquet` (the positives).
   - The pool: the first of `00_data/05_nondrp.parquet` or `00_data/05_nondrp_text.parquet` that exists. Neither is
     committed.
@@ -474,14 +565,15 @@ offline.
     (14,016 records) with 5 bags.
 - **Outputs** (`results/data_rescue_project/`, with the suffix `_SMOKE` in SMOKE mode):
   - Tables: `pu_convergence`, `pu_holdout_scores`, `pu_tier_counts`, `pu_high_tier_agencies`,
-    `pu_top_candidates`, `pu_summary`. Every CSV has a `mode` column.
+    `pu_top_candidates`, `pu_summary`, and on 2026-12 `pu_related_scores` (the 93 related records). Every CSV has a
+    `mode` column.
   - Figures: `drp_pu_convergence`, `drp_pu_holdout_hist` (Figure 5), `drp_pu_tiers`.
   - SMOKE files are gitignored and are not paper results.
 - **Flags.**
 
   | Flag | Default | Meaning |
   |---|---|---|
-  | `N_PU_BAGS_FULL` / `N_PU_BAGS_SMOKE` | 115 / 5 | bags per run |
+  | `N_PU_BAGS_FULL` / `N_PU_BAGS_SMOKE` | 115 / 5 | bags per run on 2026-02; on 2026-12 the diagnostic's first stable checkpoint (155) |
   | `RUN_CONVERGENCE` | True | bag-count diagnostic: 200 bags in FULL mode, 20 in SMOKE mode |
   | `RUN_EMBEDDING_PU` | False | secondary embedding PU run (not in the paper); needs `05_nondrp.parquet` |
   | `POOL_SCOPE` | `"broad"` | `"same_agency"` restricts the pool to DRP publishers. The paper claims this run, but the original code never had it |
@@ -489,8 +581,8 @@ offline.
   | `N_JOBS` | -1 | joblib workers |
   | `USE_CUML` | automatic | uses the GPU path only if RAPIDS cuML is installed |
 
-- **Runtime.** About 3 minutes in SMOKE mode. A FULL CPU run is estimated, not measured, at 0.5-1 hour for 115 bags,
-  plus 30 minutes or more for the 200-bag diagnostic.
+- **Runtime.** 2026-12 FULL: 45 minutes measured on a loaded 10-core machine (diagnostic 7 min, 155 bags 37 min).
+  2026-02: about 3 minutes in SMOKE mode; a FULL run needs the missing pool file.
 - **Bug fix.** The original attached the scores of a shuffled pool to the unshuffled records by position. The tier
   counts and score distribution were unaffected, but every per-record result (top candidates, agency breakdown,
   nearest-positive check) was wrong. Records now carry `identifier` and `pool_row`.
@@ -506,8 +598,13 @@ offline.
   - an approximate temporal split by rescue date
   - a sensitivity analysis on a **corrected broad pool** (1% non-federal negatives drawn from
     `05_c0_nonfed_nb.parquet`)
-- **Inputs.** `00_data/05_broad_nb.parquet`, `00_data/05_sa.parquet`, `00_data/05_c0_nonfed_nb.parquet` and
-  `00_data/datarescuetracker.csv`.
+- **Inputs.** The broad and SA pools of the snapshot, `00_data/datarescuetracker.csv` and, on 2026-02 only,
+  `00_data/05_c0_nonfed_nb.parquet` (the corrected-pool section runs only there; on 2026-12 the broad pool already
+  has the positives' federal mix, and only the canonical refit is written to `corrected_pool_refit/summary`).
+- **Snapshot-specific steps (2026-12).** An agency key merges all CDC records (the re-harvest split CDC over many
+  publisher strings) and is used by every publisher analysis, with the raw string as an extra identity row
+  (DECISIONS D53); the bootstrap uses a fresh `default_rng(42)` (the GW RNG replay only on 2026-02); unmatched tracker
+  titles fall back to the February title for the temporal split.
 - **Outputs: tables** (`results/data_rescue_project/`):
 
   | Name | Paper item |
@@ -519,10 +616,12 @@ offline.
   | `leave_one_publisher_out`, `cdc_removed`, `temporal_split` | Table A9 |
   | `masked_text` | Table A7 (DRP rows) |
   | `corrected_pool_composition`, `corrected_pool_refit`, `corrected_pool_summary` | new sensitivity analysis |
+  | `series_unseen_test` | new: test records with seen / unseen dataset series (C9) |
+  | `robustness_snapshot_comparison` | new, 2026-12 only: headline cells against the 2026-02 folder |
 
 - **Outputs: figures.** `drp_bootstrap_ci`.
-- **Runtime.** About 4-6 minutes.
-- **Findings.**
+- **Runtime.** About 4-6 minutes on 2026-02, about 2 minutes on 2026-12.
+- **Findings (2026-02).**
   - It reproduces every DRP row of the `general/revision/results` CSVs exactly. To do so, the bootstrap replays the
     revision's shared random-number stream.
   - The corrected pool moves the refit cells by at most 0.0056.
@@ -532,7 +631,10 @@ offline.
 ## Regenerated results versus the submitted paper
 
 The notebooks' markdown cells give the detail, [`RESULTS.md`](RESULTS.md) gives the status of every paper item and
-[`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) lists every paper statement that changed. In summary:
+[`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) lists every paper statement that changed. The comparison below is for the paper
+data (DRP snapshot 2026-02, `PSAR_DRP_SNAPSHOT=2026-02`). The committed DRP notebooks now show their outputs on the
+December 2026 snapshot; how those differ from the paper is in [`RESULTS.md` §7](RESULTS.md#7-results-on-the-2026-12-snapshot)
+and `results/data_rescue_project/snapshot_comparison.csv`. In summary:
 
 - **GW sample.** The paper's GW tables used the complete-case sample, which lost all EPA grants to a date-parsing
   bug. The canonical results (04-06) use the corrected 10,700-grant sample, so the GW numbers in the revision

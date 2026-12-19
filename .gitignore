@@ -227,3 +227,13 @@ data_rescue_project/00_data/rebuild/
 data_rescue_project/00_data/05_nondrp*.parquet
 data_rescue_project/00_data/datagov_full.jsonl
 data_rescue_project/00_data/metadata.jsonl
+# data.gov crawl database (scripts/fetch_datagov_catalog.py, `make crawl`; ~860 MB, see docs/DATA_CREATION.md),
+# its write-ahead log and spill folder, and any other local crawl database (e.g. --db test runs)
+data_rescue_project/00_data/datagov_catalog.duckdb
+data_rescue_project/00_data/datagov_catalog.duckdb.wal
+data_rescue_project/00_data/*.duckdb
+data_rescue_project/00_data/*.duckdb.wal
+data_rescue_project/00_data/*.duckdb.tmp/
+# Snapshot data (data_rescue_project/00_data/snapshots/<id>/) IS committed: the 2026-12 pools 05_broad / 05_sa
+# (18 MB each), the PU pool 05_unlabeled_text (60 MB, under GitHub's 100 MB limit), the relocated positives,
+# funnel.csv, 05a_summary.json and MANIFEST.json. Nothing there is ignored on purpose.
