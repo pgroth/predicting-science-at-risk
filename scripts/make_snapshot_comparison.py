@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from psar import paths
-from psar.drp import agency_key, load_drp
+from psar.drp import agency_key, is_cdc, load_drp
 from psar.evaluation import best_family
 from psar.io import save_table
 
@@ -147,7 +147,7 @@ def modelling():
     S = "popularity ablation (test AUC-PR)"
     for pool in ("broad", "sa"):
         both(S, "LR TF-IDF text + all metadata without popularity", pool, f"{pool}_popularity_ablation",
-             "test_aucpr_without", "2026-02 broad: not computed",
+             "test_aucpr_without", "2026-02: not computed for broad" if pool == "broad" else "",
              model="LR (C=1)", representation="TF-IDF", condition="text + all metadata")
 
     S = "identity baselines (test AUC-PR)"
@@ -251,12 +251,37 @@ def pu():
             "2026-12: scored by a second set of bags trained on the random-split positives, see 08 section 5")
 
 
+def pu_by_cdc():
+    """2026-12 PU holdout split into CDC / non-CDC positives (psar.drp.is_cdc on positives_relocated.parquet).
+
+    CDC is about two thirds of the series-grouped holdout, and its positives all score above 0.60, so the headline
+    share depends on the CDC mix; the non-CDC rows show coverage outside CDC. No 2026-02 counterpart."""
+    hold = read(NEW, "pu_holdout_scores")
+    pos_path = paths.snapshot_dir(NEW) / "positives_relocated.parquet"
+    if hold is None or not pos_path.exists():
+        return
+    pos = pd.read_parquet(pos_path, columns=None)
+    cdc = pos.assign(cdc=is_cdc(pos))[["identifier", "cdc"]].drop_duplicates("identifier")
+    m = hold.merge(cdc, on="identifier", how="left", validate="many_to_one")
+    if m["cdc"].isna().any():
+        print(f"pu_by_cdc: {int(m['cdc'].isna().sum())} holdout positives not found", file=sys.stderr)
+    src = "pu_holdout_scores.csv + positives_relocated.parquet (2026-12)"
+    note = "series-grouped holdout; CDC = psar.drp.is_cdc; 2026-02: not computed"
+    for flag, lab in ((True, "CDC"), (False, "non-CDC")):
+        s = m.loc[m["cdc"] == flag, "holdout_pu_score"]
+        add("PU learning (08)", f"holdout n, {lab} positives", "unlabeled", None, len(s), src, note)
+        add("PU learning (08)", f"holdout mean score, {lab} positives", "unlabeled", None, s.mean(), src, note)
+        add("PU learning (08)", f"holdout share > 0.60, {lab} positives", "unlabeled", None, (s > 0.60).mean(),
+            src, note)
+
+
 def main() -> int:
     crawl()
     pools()
     modelling()
     robustness()
     pu()
+    pu_by_cdc()
     out = pd.DataFrame(rows)
     missing = out[out[[OLD, NEW]].isna().all(axis=1)]
     if len(missing):

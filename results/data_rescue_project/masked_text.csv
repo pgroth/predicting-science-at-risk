@@ -1,5 +1,5 @@
 dataset,variant,model,n_masked_tokens,aucpr,auc
-DRP broad,original text,TF-IDF LR text only,0,0.9929338881104925,0.9928099173553719
-DRP broad,publisher & place names removed,TF-IDF LR text only,451,0.9921499205151968,0.9921280991735537
-DRP sa,original text,TF-IDF LR text only,0,0.9262718910229734,0.9306922435362803
-DRP sa,publisher & place names removed,TF-IDF LR text only,260,0.9237729442751818,0.9301605504587156
+DRP broad,original text,TF-IDF LR text only,0,0.987792559791568,0.9876919883769198
+DRP broad,publisher & place names removed,TF-IDF LR text only,452,0.9851722257753032,0.9853258613532586
+DRP sa,original text,TF-IDF LR text only,0,0.9520063806144479,0.955977584059776
+DRP sa,publisher & place names removed,TF-IDF LR text only,352,0.9523789844113216,0.9556766293067662

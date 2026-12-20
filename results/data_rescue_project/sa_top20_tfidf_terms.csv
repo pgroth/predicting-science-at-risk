@@ -1,41 +1,41 @@
 class,rank,term,coef
-at risk (DRP),1,state,1.565166122664813
-at risk (DRP),2,climate,1.4605310417147421
-at risk (DRP),3,avian,1.3791719270194474
-at risk (DRP),4,influenza,1.313678319391288
-at risk (DRP),5,climate change,1.3070538142619688
-at risk (DRP),6,2020,1.295608702548606
-at risk (DRP),7,fy2023,1.2934718188772876
-at risk (DRP),8,cdc gov,1.2896086092231778
-at risk (DRP),9,tobacco,1.277326040994813
-at risk (DRP),10,ncvas state,1.25294575920699
-at risk (DRP),11,gov,1.233542107936629
-at risk (DRP),12,www cdc,1.222332358622168
-at risk (DRP),13,ncvas,1.2074654380604657
-at risk (DRP),14,avian influenza,1.1522192217193243
-at risk (DRP),15,state summary,1.1467620036025552
-at risk (DRP),16,19,1.131105920277512
-at risk (DRP),17,provisional,1.128600702102701
-at risk (DRP),18,deaths,1.1253471545641773
-at risk (DRP),19,www,1.010700129679044
-at risk (DRP),20,rates,1.0023795680711858
-not at risk,1,center health,-2.0411359821961383
-not at risk,2,health statistics,-1.9407480613593966
-not at risk,3,national center,-1.606839167892132
-not at risk,4,statistics,-1.4406481286410613
-not at risk,5,statistics nchs,-1.3650322010668559
-not at risk,6,produced national,-1.2967646711098748
-not at risk,7,center,-1.2806556379931744
-not at risk,8,records,-1.215046629409689
-not at risk,9,benefits,-1.1811219938022615
-not at risk,10,veteran,-0.9431880259164194
-not at risk,11,geological,-0.8453102048142538
-not at risk,12,type,-0.8325009502857739
-not at risk,13,glossary,-0.8273366864083893
-not at risk,14,geological survey,-0.806376343578442
-not at risk,15,healthcare,-0.8046838388957716
-not at risk,16,glossary methodology,-0.7724056442851996
-not at risk,17,health,-0.7501632160307142
-not at risk,18,summary new,-0.7482988593458924
-not at risk,19,statistics cdc,-0.7354724898018652
-not at risk,20,usgs,-0.7289256426195097
+at risk (DRP),1,state,1.8331248649473828
+at risk (DRP),2,tobacco,1.556199674214162
+at risk (DRP),3,climate,1.4488680559847174
+at risk (DRP),4,gov,1.4486121960278873
+at risk (DRP),5,provisional,1.414981347988729
+at risk (DRP),6,avian,1.33579947735119
+at risk (DRP),7,census,1.191186041805234
+at risk (DRP),8,fy2023,1.188760490741247
+at risk (DRP),9,avian influenza,1.1742895144859489
+at risk (DRP),10,state summary,1.1728313041323795
+at risk (DRP),11,influenza,1.1605177741530117
+at risk (DRP),12,ncvas,1.1558030495416773
+at risk (DRP),13,ncvas state,1.1558030495416773
+at risk (DRP),14,deaths,1.1452007480518211
+at risk (DRP),15,climate change,1.1380606801482465
+at risk (DRP),16,cdc gov,1.1338483511484285
+at risk (DRP),17,age,1.1215347262355073
+at risk (DRP),18,summary,1.0649215792904183
+at risk (DRP),19,rates,1.0394878330929072
+at risk (DRP),20,www,1.038063643428702
+not at risk,1,center health,-2.25669963164786
+not at risk,2,health statistics,-1.9609028669630983
+not at risk,3,national center,-1.9268590429749513
+not at risk,4,center,-1.505284933549426
+not at risk,5,statistics,-1.3876937026066285
+not at risk,6,statistics nchs,-1.3786142473980703
+not at risk,7,produced national,-1.282379170040803
+not at risk,8,providing,-1.1865370818384173
+not at risk,9,statistics cdc,-1.0626788463772106
+not at risk,10,records,-1.0504849682470037
+not at risk,11,nchs,-0.9268883559160903
+not at risk,12,providing data,-0.9220084565239114
+not at risk,13,evaluation,-0.8704150736191593
+not at risk,14,related information,-0.84471820360763
+not at risk,15,healthcare,-0.8160896129431864
+not at risk,16,public cdc,-0.8148487754280177
+not at risk,17,2024,-0.8055703348292506
+not at risk,18,dqs,-0.7934170051657468
+not at risk,19,data related,-0.7776635604836123
+not at risk,20,health,-0.7646849630793708

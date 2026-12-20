@@ -368,8 +368,8 @@ flowchart TD
 split with seed 42.
 - 2026-02: broad (`00_data/05_broad_nb.parquet`) 2,626 records (1,313 / 1,313), split 2,100 / 526; same-agency (SA,
   `00_data/05_sa.parquet`) 2,514 records (1,313 / 1,201), split 2,011 / 503. Both files are frozen as committed.
-- 2026-12: broad (`snapshots/2026-12/05_broad.parquet`) 2,200 (1,100 / 1,100), split 1,760 / 440; SA
-  (`snapshots/2026-12/05_sa.parquet`) 2,188 (1,100 / 1,088), split 1,750 / 438.
+- 2026-12 (pool schema 2): broad (`snapshots/2026-12/05_broad.parquet`) 2,192 (1,096 / 1,096), split 1,753 / 439;
+  SA (`snapshots/2026-12/05_sa.parquet`) 2,191 (1,096 / 1,095), split 1,752 / 439.
 
 ### 01_data_prep_drp (upstream)
 
@@ -457,29 +457,36 @@ split with seed 42.
 
 - **Purpose.** Describe the December 2026 crawl (passes, times, the catalogue's own count, drift), profile the
   catalogue, compare it with February 2026, relocate the 1,313 frozen positives in the new crawl (identifier within the
-  same organisation, then slug, then normalised title; correction C7), and measure the evidence for corrections C1
+  same organisation, then slug, then normalised title within the same organisation, each key applied to all
+  positives before the next; correction C7; 1,130 relocated, 1,096 modelling positives), and measure the evidence
+  for corrections C1
   (access level), C2 (record type), C3 (collection children, series) and C6 (single-feature shortcuts).
 - **Inputs.** `00_data/datagov_catalog.duckdb` (read-only; `make crawl`), `00_data/02_03_drp_in_dgf_formodeling.parquet`;
   the February pools `05_broad_nb`, `05_sa`, `05_c0_nonfed_nb` for the comparison only.
 - **Outputs.** `snapshots/2026-12/positives_relocated.parquet`, `positives_relocation.csv`, `05a_summary.json`;
   tables `snapshot_crawl_runs`, `snapshot_catalogue_profile`, `snapshot_feb_overlap`, `snapshot_relocation_summary`,
   `snapshot_relocation_not_found_publishers`, `snapshot_corrections_evidence`, `snapshot_univariate_auc_provisional`.
-- **Runtime.** About 2-3 minutes. Run with `make drp-snapshot` (05a then 05b).
+- **Runtime.** About 2 minutes (1.7 min measured). Run with `make drp-snapshot` (05a then 05b).
 
 ### 05b_snapshot_pools (snapshot 2026-12; upstream-like)
 
 - **Purpose.** Build the 2026-12 pools with the code and parameters of DRP 03-05 (`psar.catalog`) plus corrections
   C1-C6 and C11: public datasets only, near-dedup (title topic + TF-IDF 0.7), negatives that exclude the positives'
   keys, series and collections, case-insensitive keyword features, broad negatives matched to the positives'
-  federal mix, SA negatives from the positives' publishers, a feature audit, and Nomic embeddings of every pool record
-  at a pinned model revision.
+  federal mix, SA negatives matched per agency (`psar.drp.agency_key`), a feature audit, and Nomic embeddings of
+  every pool record at a pinned model revision. Pool schema 2: the EO 14168 notice is stripped from all text before
+  the funnel, the near-dedup sort is stable, bookkeeping columns are dropped (and no column may be filled for one
+  class only), and `MANIFEST.json` records the Python, platform, package versions and code state.
+- **Guard.** 05b refuses to build if `src/` or the cell sources of 05a / 05b differ from the git HEAD commit
+  (`psar.catalog.require_clean_code`); `PSAR_ALLOW_DIRTY_BUILD=1` overrides with a warning. Commit code changes
+  first; refreshed 05a outputs do not count.
 - **Inputs.** The crawl database, 05a's outputs, `04_drp_in_dgf_nomic.parquet` (embedding check). The embedding model
   is downloaded from Hugging Face on the first run; needs `torch`, `sentence-transformers`, `einops` (pyproject extra
   `upstream`) and `duckdb`.
 - **Outputs** (`snapshots/2026-12/`, committed): `05_broad.parquet`, `05_sa.parquet`, `05_unlabeled_text.parquet`,
   `funnel.csv`, `MANIFEST.json`; tables `snapshot_funnel`, `snapshot_pool_composition`,
   `snapshot_univariate_auc_pools`, `snapshot_embedding_check`.
-- **Runtime.** About 6-15 minutes on a 10-core laptop with Apple MPS.
+- **Runtime.** About 6 minutes (6.1 min measured) on a 10-core laptop with Apple MPS.
 - **Details.** [DATA_CREATION.md](DATA_CREATION.md) (funnel, every correction with numbers, how to rebuild).
 
 ### 06_01_modeling_broad (analysis)
@@ -510,8 +517,11 @@ split with seed 42.
   while `config/drp_broad_optuna_best_params_<snapshot>.json` is missing; `PSAR_RUN_OPTUNA=1|0` forces it. The
   2026-12 search: TPE seed 42, 30 trials per family × condition, pruning (MedianPruner), 30 studies in 5 worker
   processes (DECISIONS D51). A forced 2026-02 search uses the original settings (XGBoost 80 trials, others 20).
-- **Runtime.** 2026-02: about 55 minutes under heavy load. 2026-12: about 1 hour with the stored parameters; the first
-  run with the search took 5 h on a shared machine.
+- **"Best family" rows** pick the family with the highest CV AUC-PR on the training split
+  (`psar.evaluation.best_family`), not the highest test score. The `paper_*` columns and the "max |test − paper|"
+  check are written only on 2026-02.
+- **Runtime.** 2026-02: about 55 minutes under heavy load. 2026-12: about 1 hour with the stored parameters; the run
+  with the search took 5.5 h on a shared machine (search 279.5 min).
 
 ### 06_02_modeling_sa (analysis)
 
@@ -537,8 +547,10 @@ split with seed 42.
 - **Outputs: figures.** `drp_sa_shap_groups`.
 - **Flags.** `RUN_OPTUNA` as in 06_01 (automatic per snapshot; `FORCE_RETUNE` / `PSAR_RUN_OPTUNA`). A forced 2026-02
   search runs 80 trials per family and condition.
+- **Identity baselines.** On 2026-12 the primary key is the agency (`psar.drp.agency_key`), with the raw publisher
+  string as a secondary row; on 2026-02 the raw string, as published. "Best family" rows are chosen by CV AUC-PR.
 - **Runtime.** 2026-02: about 15-20 minutes on an idle laptop (about 70 minutes under heavy load). 2026-12: about 1 h
-  with the stored parameters (estimate); the first run with the search took 6.9 h on a shared machine.
+  with the stored parameters (estimate); the run with the search took 6.2 h on a shared machine (search 296.5 min).
 - **Note.** The "L1" variants here are true L1. That matches the original SA run. In 06_01 the "L1" variants are
   explicitly L2 (liblinear), which matches the original broad run.
 
@@ -550,8 +562,9 @@ split with seed 42.
   - per-publisher error rates
   - errors shared by all three text models, and the vocabulary behind them
 - **Inputs.** The SA pool of the snapshot (the same split as 06_02). On 2026-02 the paper's values are asserted; on
-  2026-12 they are shown next to the 2026-02 results. The CDC and HIFLD definitions depend on the snapshot (2026-12:
-  a CDC publisher regex plus bureau code 009:20, because the re-harvest split CDC publisher strings).
+  2026-12 they are shown next to the 2026-02 results. On 2026-12 the publisher prior and the per-publisher table use
+  the agency key and CDC is `psar.drp.is_cdc` (the same definitions as 05b and 09); the raw publisher string is an
+  extra "Publisher prior (raw string)" row. 2026-02 keeps the raw string.
 - **Outputs: tables** (`results/data_rescue_project/`):
   - `sa_error_baselines`, `sa_error_keyword_cv`
   - `sa_error_outcome_profile`, `sa_error_records`, `sa_error_by_publisher`, `sa_error_consistent`
@@ -565,8 +578,8 @@ split with seed 42.
 - **Purpose.** Bagged PU learning: a linear SVM per bag on TF-IDF features, positives against an equal-sized draw
   from the unlabeled pool, out-of-bag averaging, a 20% held-out set of positives, and review tiers (High > 0.60,
   Medium 0.35-0.60, Low < 0.35). Paper sections 3.3.3 and 4.3, Figure 5.
-- **Inputs, 2026-12 (default).** `snapshots/2026-12/positives_relocated.parquet` (1,100 positives: 880 train / 220
-  holdout) and the committed `snapshots/2026-12/05_unlabeled_text.parquet` (168,071 records). The 93 records flagged
+- **Inputs, 2026-12 (default).** `snapshots/2026-12/positives_relocated.parquet` (1,096 positives, EO 14168 notice
+  stripped on reading; series-grouped split 887 train / 209 holdout) and the committed `snapshots/2026-12/05_unlabeled_text.parquet` (168,071 records). The 93 records flagged
   as in a positive's series or collection are removed from the unlabeled pool (167,978) and scored separately. FULL
   mode, convergence diagnostic in the TF-IDF space (155 bags), TF-IDF centroid similarity.
 - **Inputs, 2026-02.**
@@ -595,7 +608,8 @@ split with seed 42.
   | `N_JOBS` | -1 | joblib workers |
   | `USE_CUML` | automatic | uses the GPU path only if RAPIDS cuML is installed |
 
-- **Runtime.** 2026-12 FULL: 45 minutes measured on a loaded 10-core machine (diagnostic 7 min, 155 bags 37 min).
+- **Runtime.** 2026-12 FULL: 28 minutes measured on a loaded 10-core machine (diagnostic 5.7 min, 155 bags 20 min,
+  random-split comparison 1 min; `pu_summary.csv` `runtime_s_*`).
   2026-02: about 3 minutes in SMOKE mode; a FULL run needs the missing pool file.
 - **Bug fix.** The original attached the scores of a shuffled pool to the unshuffled records by position. The tier
   counts and score distribution were unaffected, but every per-record result (top candidates, agency breakdown,
@@ -615,9 +629,10 @@ split with seed 42.
 - **Inputs.** The broad and SA pools of the snapshot, `00_data/datarescuetracker.csv` and, on 2026-02 only,
   `00_data/05_c0_nonfed_nb.parquet` (the corrected-pool section runs only there; on 2026-12 the broad pool already
   has the positives' federal mix, and only the canonical refit is written to `corrected_pool_refit/summary`).
-- **Snapshot-specific steps (2026-12).** An agency key merges all CDC records (the re-harvest split CDC over many
-  publisher strings) and is used by every publisher analysis, with the raw string as an extra identity row
-  (DECISIONS D53); the bootstrap uses a fresh `default_rng(42)` (the GW RNG replay only on 2026-02); unmatched tracker
+- **Snapshot-specific steps (2026-12).** The agency key (`psar.drp.agency_key`; CDC, FEMA, AmeriCorps and NASA
+  fragments merged) is used by every publisher analysis, with the raw string as an extra identity row
+  (DECISIONS D55, D56); the February title / publisher for the temporal split are read from
+  `positives_relocated.parquet`; the bootstrap uses a fresh `default_rng(42)` (the GW RNG replay only on 2026-02); unmatched tracker
   titles fall back to the February title for the temporal split.
 - **Outputs: tables** (`results/data_rescue_project/`):
 

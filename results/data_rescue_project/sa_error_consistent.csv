@@ -1,38 +1,30 @@
 error,publisher,title,flagged_ratio,desc_word_count,score TF-IDF,score Embeddings,score TF-IDF + Meta
-FN,Bureau of Transportation Statistics,Locations of Docked Bikeshare Stations by System and Year,0.0,55,0.3682671424472485,0.2658418,0.30129821115047417
-FN,Bureau of Transportation Statistics (BTS),Intermodal Freight Facilities Marine Roll-on/Roll-off,0.012578616352201259,159,0.41405577256690085,0.19448763,0.36432409172661673
-FN,David Kurz,US Census Place Shape Boundary 2021,0.0,8,0.4775991436226909,0.4042329,0.4517481018006092
-FN,Department of Veterans Affairs,National Veteran Health Equity Report,0.14634146341463414,41,0.19219131484298665,0.48495802,0.3252092962731069
-FN,Federal Highway Administration,Weekly Gasoline Product Supplied,0.0,74,0.45437604783699265,0.23119308,0.3536786575823242
-FN,Federal Highway Administration,Highway Performance Monitoring System (HPMS),0.0,122,0.36777312753866065,0.34790716,0.43553208622956385
-FN,Lake County Illinois GIS,Elementary School Districts,0.0,78,0.49973555779840806,0.46177584,0.3216022910769001
-FN,National Park Service,"Hydrographic and Impairment Statistics for Parks, Regions, Networks and NPS Wild and Scenic Rivers",0.022556390977443608,266,0.31083187503013376,0.29643413,0.4849776200505257
-FN,Office of Enterprise Data and Analytics (OEDA),Medicare Part D Prescribers - by Provider : 2024-12-03,0.0,68,0.3442218620335666,0.24908885,0.35131477847231407
-FN,Office of Enterprise Data and Analytics (OEDA),Provider of Services File - Clinical Laboratories : 2026-04-01,0.0,38,0.40211311706906533,0.12702975,0.4702380461448448
-FN,Office of Enterprise Data and Analytics (OEDA),Payroll Based Journal Daily Non-Nurse Staffing : 2026-01-01,0.0,106,0.23900420423148022,0.21133564,0.23877113900794475
-FN,Office of Enterprise Data and Analytics (OEDA),CPC Initiative - Participating Primary Care Practices : 2017-09-25,0.0,36,0.38706704142915405,0.42253175,0.37586189746243276
-FN,Office of Enterprise Data and Analytics (OEDA),Medicare Part B Spending by Drug : 2024-01-01,0.0,97,0.391407591083629,0.2679454,0.39775984149011495
-FN,Office of Enterprise Data and Analytics (OEDA),Medicaid Spending by Drug : 2024-01-01,0.015267175572519083,131,0.4236679943453257,0.42320395,0.45264348794613746
-FN,Office of Enterprise Data and Analytics (OEDA),"Medicare Durable Medical Equipment, Devices & Supplies - by Referring Provider : 2024-01-01",0.0,31,0.4335811452384129,0.110701814,0.4571759132221867
-FN,"Office of Policy Development and Research, GIS Helpdesk and Open Data Division",Sandy Damage Estimates by Block Group,0.011235955056179775,356,0.39075878917720863,0.40452135,0.47546911211720083
-FN,Office of the Secretary,FOIA Electronic Reading Room,0.0,43,0.3457332881525063,0.14074582,0.19895709213167323
-FN,SEDAC,"Twentieth Century Crop Statistics, 1900-2017",0.0,147,0.4192255173939719,0.47236392,0.2700985494453024
-FN,State of Oregon,12-digit HU (Subwatershed),0.0,107,0.31901976857764563,0.065150544,0.3719516748915514
-FN,U.S. Geological Survey,"Dissolved-Selenium Concentrations and Loads in the Lower Gunnison River Basin, Colorado, as Part of the Selenium Management Program (ver. 6.0, November 2026)",0.0,305,0.303615095892394,0.35687265,0.2944742953503943
-FN,U.S. Geological Survey,"Plant biomass, carbon content, decomposition, and soil greenhouse gas fluxes to support carbon budget development for a created salt marsh in eastern North Carolina, USA",0.0,151,0.37685668028778013,0.48283365,0.3092118841804508
-FP,CDC,COVID-19 Case Surveillance Public Use Data with Geography,0.02968036529680365,438,0.6753477356816515,0.8845932,0.6165012617326818
-FP,Federal Highway Administration,Urban Summaries Data,0.0,9,0.5585757731695453,0.6663165,0.594093199114943
-FP,National Center for Education Statistics (NCES),State Nonfiscal Public Elementary/Secondary Education Survey Data: 1986 - 1987,0.0,30,0.5539344711567815,0.5889897,0.5043185984825633
-FP,National Center for Health Statistics (NCHS),"Initial injury-related visits to hospital emergency departments, by sex, age, and intent and mechanism of injury: United States",0.02403846153846154,208,0.8017557322609404,0.5323632,0.9232502500095208
-FP,"Office of Policy Development and Research, GIS Helpdesk and Open Data Division",Urbanization Perceptions Small Area Index,0.0054446460980036296,551,0.5133562025468048,0.77590954,0.7903357597711813
-FP,State Summaries Review Team,NCVAS State Summary South Carolina FY2021,0.0,6,0.7147979159941334,0.7632159,0.7281696330722361
-FP,State Summaries Review Team,NCVAS State Summary Puerto Rico FY2021,0.0,6,0.8121931664704594,0.7559838,0.8347660392827781
-FP,aso7@cdc.gov,NNDSS - TABLE 1FF. Severe acute respiratory syndrome-associated coronavirus disease to Shigellosis,0.0,422,0.8493072628484583,0.91234004,0.8550251037778042
-FP,aso7@cdc.gov,"NNDSS - Table 1F. Brucellosis to Candida auris, clinical",0.0,420,0.8903474023054095,0.8491521,0.8817709435521921
-FP,aso7@cdc.gov,"NNDSS - TABLE 1C. Arboviral diseases, St. Louis encephalitis virus to Western equine encephalitis virus",0.0,372,0.7870808524080422,0.85865647,0.8080203547131168
-FP,aso7@cdc.gov,"NNDSS - TABLE 1A. Anthrax to Arboviral diseases, Eastern equine encephalitis virus disease",0.0,382,0.8301437248303446,0.8747008,0.8291192484903843
-FP,cak8@cdc.gov,Daily County-Level Ozone Concentrations 2001-2022,0.017543859649122806,228,0.7253589772616017,0.7762386,0.525176706097796
-FP,cak8@cdc.gov,Daily County-Level PM2.5 Concentrations 2001-2022,0.017316017316017316,231,0.7404121430503542,0.79402834,0.5921884596202567
-FP,rjx2@cdc.gov,CDC Epidemic Trends and Rt,0.006211180124223602,161,0.8119899275654846,0.8408301,0.8707045004351874
-FP,wja0@cdc.gov,"NNDSS - Table 1B. Arboviral diseases, Jamestown Canyon to Powassan",0.0,369,0.790758848630376,0.8377879,0.7783481731686589
-FP,ynz9,"Palmer Drought Severity Index, 1895-2016",0.02304147465437788,217,0.6968938193484531,0.5765856,0.7567450280766348
+FN,Consumer Financial Protection Bureau,Costs of Electronic Payments in K-12 Schools,0.0,24,0.43844378623709795,0.30151942,0.49708038895917833
+FN,Department of Veterans Affairs,"Veterans Utilization Profile FY18 - Fig 8, Percentage distributions of genders across eras of initial service",0.125,32,0.31375077181102035,0.28963384,0.41038760847723743
+FN,Department of Veterans Affairs,Veterans Day 2023,0.0,17,0.4729079399529633,0.27797538,0.39301314495198575
+FN,Department of Veterans Affairs,VetPop2023 Branch of Service Distribution for Male Veterans: FY2024 and 2053,0.0,14,0.28226933176946517,0.113566935,0.23218304793413141
+FN,Department of Veterans Affairs,VA All Employee Survey (AES),0.0,6,0.3476686681355009,0.24006823,0.27618019367678026
+FN,Federal Highway Administration,Weekly Traffic Volume (Old),0.0,35,0.4157273166724645,0.38524237,0.35671855450392
+FN,Federal Highway Administration,Weekly Gasoline Product Supplied,0.0,74,0.4637580987374399,0.2872382,0.390944573515357
+FN,NCIRD,Vaccination Coverage among Health Care Personnel,0.0,41,0.38966497033156994,0.42924756,0.2224519588247713
+FN,Office of Enterprise Data and Analytics (OEDA),"Medicare Durable Medical Equipment, Devices & Supplies - by Referring Provider : 2024-01-01",0.0,31,0.44970073537763106,0.16044655,0.44801232610921843
+FN,Office of Enterprise Data and Analytics (OEDA),Skilled Nursing Facility Cost Report : 2023-12-03,0.0,59,0.43781419008261374,0.4555002,0.43411020225961333
+FN,Office of Enterprise Data and Analytics (OEDA),Performance Year Financial and Quality Results : 2024-01-04,0.0,44,0.47189159282059745,0.43224037,0.47274277440474777
+FN,Office of Enterprise Data and Analytics (OEDA),Medicare Part D Prescribers - by Provider : 2024-12-03,0.0,68,0.43624086934699646,0.29879275,0.450312288027199
+FN,Office of Enterprise Data and Analytics (OEDA),Agency for Healthcare Research and Quality (AHRQ) Patient Safety Indicator 11 (PSI-11) Measure Rates : 2016-07-29,0.0,67,0.42887514449818115,0.43128636,0.4022598749304715
+FN,U.S. Geological Survey,"Metabolic Rate, Body Composition, Foraging Success, Behavior, and GPS Locations of Female Polar Bears (Ursus maritimus), Beaufort Sea, Spring, 2014-2016 and Resting Energetics of an Adult Female Polar Bear",0.10191082802547771,157,0.40694341566756875,0.3329698,0.09164977597300768
+FN,U.S. Securities and Exchange Commission,FOIA Logs,0.0,9,0.3576902447346994,0.10415254,0.38010432256987536
+FN,Unspecified,National Fire Incident Reporting System (NFIRS),0.0,38,0.338641646140449,0.40399188,0.23093713568275903
+FN,rjx2@cdc.gov,Respiratory Conditions Treated in the Emergency Department,0.0,170,0.4664449500685275,0.38146704,0.3846363084470623
+FP,Centers for Disease Control and Prevention (CDC),"Monthly Cumulative Number and Percent of Persons Who Received 1+ COVID-19 Vaccination Doses, by Season, Age Group, and Jurisdiction, United States",0.02247191011235955,89,0.5199852374211047,0.75074273,0.5858457983897888
+FP,Centers for Disease Control and Prevention (CDC),United States COVID-19 County Level Data Sources - ARCHIVED,0.01015228426395939,197,0.6120544848151716,0.7024661,0.6785278593625019
+FP,National Center for Education Statistics (NCES),"National Postsecondary Student Aid Study, 2015-16",0.012269938650306749,163,0.6270120781845345,0.79967916,0.6259079069746126
+FP,National Center for Health Statistics (NCHS),AH Provisional COVID-19 Deaths by Week and Age (6mjs-pnrx),0.1111111111111111,18,0.9040708170416796,0.6921089,0.9070006593084369
+FP,"Office of Policy Development and Research, GIS Helpdesk and Open Data Division",Location Affordability Index v 1.0,0.018518518518518517,324,0.5105103982456899,0.54186225,0.6417862597955831
+FP,Office of Postsecondary Education (OPE),"Equity in Athletics Disclosure Act Survey, 2013",0.12413793103448276,145,0.5618591764299151,0.5678804,0.6756980521137426
+FP,SHANNON DEWITT,Nationally-normed Well Water Index (WWI),0.0,105,0.7220978001945194,0.5618885,0.653994012569264
+FP,SHANNON DEWITT,Census tracts with no Well Water Index (WWI) assigned,0.0,113,0.7155807439678885,0.5314097,0.6512163602667038
+FP,State Summaries Review Team,NCVAS State Summary South Dakota FY2021,0.0,6,0.7363055981161699,0.8151981,0.7251846497380464
+FP,State Summaries Review Team,NCVAS State Summary North Carolina FY2021,0.0,6,0.7491912860171683,0.77895707,0.7298002704815166
+FP,State Summaries Review Team,NCVAS State Summary New Jersey FY2021,0.0,6,0.6696042699507183,0.7488288,0.6490321012389568
+FP,rjx2@cdc.gov,CDC Epidemic Trends and Rt,0.006211180124223602,161,0.7354869705695058,0.7485615,0.8137468947679799

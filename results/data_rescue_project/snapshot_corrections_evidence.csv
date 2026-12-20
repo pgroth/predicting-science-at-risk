@@ -1,12 +1,12 @@
 correction,quantity,n,of,share
-C1,positives non-public or no access level (relocated),30,1134,0.026455026455026454
+C1,positives non-public or no access level (relocated),30,1130,0.02654867256637168
 C1,catalogue records not public,232218,524887,0.44241522461024946
 C1,Feb broad pool: negatives non-public,770,1313,0.5864432597105864
 C1,Feb broad pool: positives non-public,23,1313,0.017517136329017517
-C1,"access level AUC, provisional broad pool without filters (x1000)",736,1000,0.736
-C2,positives with type != dataset (relocated),4,1134,0.003527336860670194
+C1,"access level AUC, provisional broad pool without filters (x1000)",735,1000,0.735
+C2,positives with type != dataset (relocated),4,1130,0.0035398230088495575
 C2,catalogue records with type != dataset,584,524887,0.0011126204306831757
-C3,collection children among relocated positives,65,1134,0.05731922398589065
+C3,collection children among relocated positives,65,1130,0.05752212389380531
 C3,collection children among public catalogue datasets,24051,292461,0.08223660590642855
 C3,public non-positive datasets in a positive's series,238,291110,0.0008175603723678335
 C3,public non-positive datasets in a positive's collection,53,291110,0.00018206176359451755

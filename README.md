@@ -6,7 +6,7 @@ against US science in 2025-2026 could have been predicted from text and metadata
 | Study | Question | Unit | Label |
 |---|---|---|---|
 | **Grant Witness (GW)**, `grant_witness/` | Which grant terminations or freezes of 2025 **persisted**? | 10,700 NIH, NSF, EPA and SAMHSA grants | 1 = still terminated or frozen; 0 = termination or freeze later reversed |
-| **Data Rescue Project (DRP)**, `data_rescue_project/` | Which federal datasets on data.gov were **rescued** by volunteers? | 1,313 rescued data.gov records (1,100 still listed and public in December 2026) plus sampled non-rescued records | 1 = rescued by the DRP; 0 = not rescued |
+| **Data Rescue Project (DRP)**, `data_rescue_project/` | Which federal datasets on data.gov were **rescued** by volunteers? | 1,313 rescued data.gov records (1,096 still listed and public in December 2026) plus sampled non-rescued records | 1 = rescued by the DRP; 0 = not rescued |
 
 Both studies use TF-IDF and sentence-embedding (`nomic-embed-text-v1.5`) representations of the text, together with
 metadata (institution, agency or publisher, financial, keyword-risk, completeness, engagement), and compare logistic
@@ -44,33 +44,43 @@ given in brackets.
 
 **Data Rescue Project.** The DRP numbers are given for two data snapshots
 ([`docs/DATA_CREATION.md`](docs/DATA_CREATION.md)): the **December 2026 re-crawl of data.gov** (`2026-12`, the
-default, with corrections such as public records only and positives re-located in the new crawl; 1,100 positives) and,
-in brackets, the **paper data** (`2026-02`, 1,313 positives). CSVs are in `results/data_rescue_project/` (2026-12) and
-`results/data_rescue_project_2026-02/` (paper); `results/data_rescue_project/snapshot_comparison.csv` lists them side
-by side.
+default, with corrections such as public records only, positives re-located in the new crawl and same-agency
+negatives matched per agency; 1,096 positives) and, in brackets, the **paper data** (`2026-02`, 1,313 positives).
+CSVs are in `results/data_rescue_project/` (2026-12) and `results/data_rescue_project_2026-02/` (paper);
+`results/data_rescue_project/snapshot_comparison.csv` lists them side by side.
 - The broad pool (negatives drawn from all of data.gov) is close to trivially separable. Text-only TF-IDF gives
-  **0.993, 95% CI 0.987-0.997** (paper 0.975), and a publisher-only baseline 0.949 (0.963) (prevalence 0.5;
-  `broad_refit.csv`, `bootstrap_ci.csv`, `identity_baselines.csv`). Without non-public records (C1), metadata alone
-  falls from 0.967 to 0.951: part of the paper's broad metadata signal was an access-level shortcut.
-- The same-agency (SA) pool has negatives from the same publishers and is the harder setting. TF-IDF text gives
-  **0.926, CI 0.892-0.953** (0.915); a publisher-only baseline gives 0.642 with all CDC sub-accounts merged, 0.711 with
-  raw publisher strings (0.718); the keyword-risk ratio gives 0.545 (0.563) (prevalence 0.502 (0.523)). Adding all
-  metadata lowers the LR to 0.882 (0.885), mostly because of the skewed page-view feature: without it, 0.920 (0.901)
-  (`sa_popularity_ablation.csv`).
-- **Transfer to unseen publishers and to later rescues is weak.** With publisher-grouped CV on the SA pool, text-only
-  TF-IDF falls from 0.917 (seen publishers) to 0.656 (unseen) (0.914 / 0.630; `publisher_grouped_cv.csv`). Trained
-  without CDC and tested on CDC it gives 0.707 against a prevalence of 0.630 (0.875 / 0.843; `cdc_removed.csv`). For
-  the approximate temporal split on the SA pool, 0.601 against 0.835 for a random split (0.634 / 0.838;
-  `temporal_split.csv`). Series-grouped CV costs at most 0.019, so near-duplicate series do not explain the scores
-  (`grouped_split.csv`).
-- Corrected SHAP attribution (Figure 4): with embeddings, the text carries about **53%** (paper data: 49%) of the
+  **0.988, 95% CI 0.980-0.994** (paper 0.975), and a publisher-only baseline 0.921 with one key per agency, 0.936
+  with raw publisher strings (0.963) (prevalence 0.499 (0.5); `broad_refit.csv`, `bootstrap_ci.csv`,
+  `identity_baselines.csv`). Without non-public records (C1), metadata alone falls from 0.967 to 0.943: part of the
+  paper's broad metadata signal was an access-level shortcut.
+- The same-agency (SA) pool has negatives from the same agencies and is the harder setting. TF-IDF text gives
+  **0.952, CI 0.926-0.972** (0.915); the keyword-risk ratio gives 0.546 (0.563) (prevalence 0.501 (0.523)). Adding
+  all metadata no longer hurts: 0.951, difference -0.001, CI -0.010 to +0.009 (0.885; `bootstrap_ci.csv`).
+  - **Publisher identity.** The negatives are now drawn to match each agency's positive count, so an agency-only
+    baseline carries no signal by design (0.457, below chance; paper 0.718 with raw strings).
+  - **CDC sub-agency shortcut.** The raw publisher string, which names CDC centres and staff accounts, still gives
+    **0.814** (`identity_baselines.csv`). Part of the SA score is therefore vocabulary specific to each CDC centre
+    (KNOWN_ISSUES d18). CDC is 61.5% of the SA pool.
+- **Transfer to unseen publishers and to later rescues is weak.**
+  - *Unseen publishers.* With publisher-grouped CV on the SA pool, text-only TF-IDF falls from 0.936 (seen
+    publishers) to 0.603 (unseen) (0.914 / 0.630; `publisher_grouped_cv.csv`).
+  - *CDC.* Trained without CDC and tested on CDC it gives 0.581 against a prevalence of 0.496 (0.875 / 0.843;
+    `cdc_removed.csv`).
+  - *Later rescues.* For the approximate temporal split on the SA pool, 0.640 against 0.864 for a random split
+    (0.634 / 0.838; `temporal_split.csv`).
+  - *Series.* Series-grouped CV costs at most 0.025 (SA; broad at most 0.002), so near-duplicate series do not
+    explain the scores (`grouped_split.csv`).
+- Corrected SHAP attribution (Figure 4). With embeddings, the text carries about **51%** (paper data: 49%) of the
   attribution in the broad pool, not the 95.8% in the submitted paper, which came from a code bug. In the SA pool the
-  text carries **74%** (69%) when the metadata set matches the TF-IDF model, against 94.6% in the asymmetric original
-  (`broad_shap_group_shares.csv`, `sa_shap_group_shares.csv`).
-- PU learning over the public, de-duplicated catalogue (167,978 records, 2026-12 only; committed and run offline):
-  90.0% of held-out rescued records score above 0.60 (85.0% of those whose dataset series has no training positive),
-  and 6,246 records (3.7%) fall in the High tier
-  (`pu_summary.csv`). The paper's run (93.5%; 8,594 of 268,100) cannot be repeated offline.
+  text carries **78%** (69%) when the metadata set matches the TF-IDF model, against 96.9% (94.6%) in the asymmetric
+  original (`broad_shap_group_shares.csv`, `sa_shap_group_shares.csv`).
+- PU learning over the public, de-duplicated catalogue (167,978 records, 2026-12 only; committed and run offline).
+  Held-out rescued records are whole dataset series that no training positive belongs to.
+  - **91.9%** of them score above 0.60, but this rests on CDC: 100% of the 143 CDC positives and **74.2% of the 66
+    others** score above 0.60.
+  - A random 80/20 split gives 88.6%.
+  - 6,337 records (3.8%) fall in the High tier (`pu_summary.csv`, `snapshot_comparison.csv`).
+  - The paper's run (93.5%, random split; 8,594 of 268,100) cannot be repeated offline.
 
 In short, both outcomes are partly predictable from text. Institutional and publisher identity are strong baselines
 on their own, and predictive performance drops sharply across agencies, publishers and time.
@@ -188,11 +198,11 @@ It ends with a "Key results" cell.
 | DRP | `04_embeddings` | upstream | hours without a GPU | GPU, Hugging Face download |
 | DRP | `05_negativeclass` | upstream | tens of minutes, ~10 GB of RAM | `04_dgf_dedup_nomic.parquet` (not committed) |
 | DRP | `05a_catalog_snapshot` | snapshot build | ~2-3 min | crawl database (`make crawl`, network, ~35 min) |
-| DRP | `05b_snapshot_pools` | snapshot build | ~6-15 min | crawl database, 05a, torch + sentence-transformers, model download |
-| DRP | `06_01_modeling_broad` | analysis | ~1 h (2026-12, stored parameters); ~55 min (2026-02) | committed data, `config/drp_broad_optuna_best_params[_2026-12].json` |
-| DRP | `06_02_modeling_sa` | analysis | ~1 h (2026-12, estimate); 15-70 min (2026-02) | committed data, `config/drp_sa_optuna_best_params[_2026-12].json` |
+| DRP | `05b_snapshot_pools` | snapshot build | ~6 min | crawl database, 05a, torch + sentence-transformers, model download |
+| DRP | `06_01_modeling_broad` | analysis | ~1 h (2026-12, stored parameters; 5.5 h with the search); ~55 min (2026-02) | committed data, `config/drp_broad_optuna_best_params[_2026-12].json` |
+| DRP | `06_02_modeling_sa` | analysis | ~1 h (2026-12, stored parameters, estimate; 6.2 h with the search); 15-70 min (2026-02) | committed data, `config/drp_sa_optuna_best_params[_2026-12].json` |
 | DRP | `07_evaluation` | analysis | <1 min | committed data |
-| DRP | `08_pulearning` | analysis | ~45 min FULL (2026-12); ~3 min SMOKE (2026-02) | committed data; a FULL 2026-02 run needs `05_nondrp*.parquet` (not committed) |
+| DRP | `08_pulearning` | analysis | ~28 min FULL (2026-12); ~3 min SMOKE (2026-02) | committed data; a FULL 2026-02 run needs `05_nondrp*.parquet` (not committed) |
 | DRP | `09_robustness` | analysis | ~2 min (2026-12); ~4-6 min (2026-02) | committed data |
 
 The runtimes were measured on a shared, heavily loaded machine, so expect less on an idle laptop.
@@ -227,9 +237,10 @@ needed for any analysis notebook, because their outputs are committed. Details a
 - **Frozen keyword features.** The committed keyword-risk columns of GW and of the DRP paper data come from an older,
   case-sensitive counter (see the `psar.keywords` docstring and [`docs/DATA.md`](docs/DATA.md)). Re-running the
   upstream notebooks changes them. The DRP December 2026 snapshot recomputes them with the current counter.
-- **DRP snapshot caveats.** 179 rescued datasets (141 of them HIFLD) could not be re-located in the December crawl (about 175 are gone from
-  data.gov; KNOWN_ISSUES d11), the re-harvest split
-  CDC over many publisher strings, and 22 positives carry post-event text edits; see
+- **DRP snapshot caveats.** 183 rescued datasets (145 of them HIFLD) could not be re-located in the December crawl
+  (173 have no matching record left; KNOWN_ISSUES d11). The re-harvest split CDC over many publisher strings, and in
+  the SA pool the CDC centre behind a record is still a shortcut (raw-string baseline 0.814; d18). One VA publisher
+  ("State Summaries Review Team", 29 positives / 10 negatives) is not merged into VA (d19). See
   [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) (d).
 - **Regenerated tables.** Paper Table 4 (GW top terms) and Table 6 (DRP top terms) had no producing code. They are
   regenerated from one defined model and do not match the published coefficients.
@@ -250,7 +261,7 @@ needed for any analysis notebook, because their outputs are committed. Details a
   re-crawl and rebuild.
 - [`docs/RESULTS.md`](docs/RESULTS.md): every numbered paper item and every revision table, mapped to the notebook
   section, CSV and figure that produce it, with its reproduction status.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): the judgement calls made in the rebuild (D1-D54), why, the alternative,
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): the judgement calls made in the rebuild (D1-D62), why, the alternative,
   and the effect on the numbers. It starts with the decisions the authors may want to revisit.
 - [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md): paper statements that are not supported or have changed, the
   original-code bugs that were fixed, the remaining limitations, and the issues of the two DRP data snapshots.

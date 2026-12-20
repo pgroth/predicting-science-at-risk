@@ -208,98 +208,124 @@ the revision's draft tables. "Exact" means the notebook equals the frozen revisi
 
 ## 7. Results on the 2026-12 snapshot
 
-The DRP analyses were re-run on a fresh crawl of data.gov (19 Dec 2026) with corrections C1-C11: public datasets
-only, positives relocated in the new crawl (1,100 of the 1,313), negatives that exclude the positives' series and
-collections, recomputed keyword features, a broad pool matching the positives' federal mix, re-tuned
-hyper-parameters, and a full PU run on a committed public-only pool. How the data were made is in
-[DATA_CREATION.md](DATA_CREATION.md), the decisions in [DECISIONS.md](DECISIONS.md) D40-D54, and the caveats in
-[KNOWN_ISSUES.md (d)](KNOWN_ISSUES.md#d-the-drp-data-snapshots).
+The DRP analyses were re-run on a fresh crawl of data.gov (19 Dec 2026) with corrections C1-C11 and the pool-schema-2
+fixes (DECISIONS D55-D62):
+- public datasets only; positives relocated in the new crawl (1,096 of the 1,313), with the EO 14168 notice stripped
+  from all text;
+- negatives that exclude the positives' series and collections; recomputed keyword features;
+- a broad pool matching the positives' federal mix, and same-agency negatives matched per agency;
+- hyper-parameters re-tuned on these pools, the "best family" chosen by CV, and a full PU run on a committed
+  public-only pool with a series-grouped holdout.
 
-`drp12/` = `results/data_rescue_project/`. Every number below is in **`drp12/snapshot_comparison.csv`**
+How the data were made is in [DATA_CREATION.md](DATA_CREATION.md), the decisions in [DECISIONS.md](DECISIONS.md)
+D40-D62, and the caveats in [KNOWN_ISSUES.md (d)](KNOWN_ISSUES.md#d-the-drp-data-snapshots).
+
+`drp12/` = `results/data_rescue_project/`. Every number in 7.2 is in **`drp12/snapshot_comparison.csv`**
 (`scripts/make_snapshot_comparison.py`, run by `make tables`), which puts 2026-02 and 2026-12 side by side with the
-source CSV of each row. The per-notebook comparisons are `drp12/broad_snapshot_comparison.csv` (06_01),
-`drp12/sa_snapshot_comparison.csv` (06_02) and `drp12/robustness_snapshot_comparison.csv` (09).
+source CSV of each row (its "Publisher string (raw) only" row repeats the agency value in the 2026-02 column, where
+both keys are the raw string). The per-notebook comparisons are
+`drp12/broad_snapshot_comparison.csv` (06_01), `drp12/sa_snapshot_comparison.csv` (06_02) and
+`drp12/robustness_snapshot_comparison.csv` (09).
 
 ### 7.1 Data
 
 | | 2026-02 (paper) | 2026-12 |
 |---|---|---|
 | data.gov records | 514,352 | 524,887 |
-| modelling positives | 1,313 | 1,100 (179 not re-located, about 175 of them no longer listed; 34 not public or not a dataset) |
-| broad pool (pos / neg), split | 2,626 (1,313 / 1,313), 2,100 / 526 | 2,200 (1,100 / 1,100), 1,760 / 440 |
-| SA pool (pos / neg), split | 2,514 (1,313 / 1,201), 2,011 / 503 | 2,188 (1,100 / 1,088), 1,750 / 438 |
+| modelling positives | 1,313 | 1,096 (183 not relocated, 173 of them with no matching record left; 34 not public or not a dataset) |
+| broad pool (pos / neg), split | 2,626 (1,313 / 1,313), 2,100 / 526 | 2,192 (1,096 / 1,096), 1,753 / 439 |
+| SA pool (pos / neg), split | 2,514 (1,313 / 1,201), 2,011 / 503 | 2,191 (1,096 / 1,095), 1,752 / 439 |
+| SA publisher groups: agency key / raw strings | 51 / 73 | 41 / 161 |
 | broad negatives not public | 59% | 0% |
 | broad negatives non-federal | 0% (bug) | 1.3% (= positives) |
 | PU unlabeled pool | 268,100 (all access levels) | 167,978 (public; + 93 related records scored separately) |
 
 Sources: `drp12/snapshot_funnel.csv`, `snapshot_relocation_summary.csv`, `snapshot_pool_composition.csv`,
-`snapshot_corrections_evidence.csv`.
+`snapshot_corrections_evidence.csv`, `snapshot_comparison.csv` (pool rows).
 
 ### 7.2 Key numbers (test AUC-PR unless stated)
 
 | Result | Pool | 2026-02 | 2026-12 | Source (both folders) |
 |---|---|---|---|---|
-| Keyword baseline (flagged ratio) | broad / SA | 0.677 / 0.563 | 0.725 / 0.545 | `*_text_baselines.csv` |
-| TF-IDF LR-CV (Table 4) | broad / SA | 0.982 / 0.933 | 0.995 / 0.940 | `*_text_baselines.csv` |
-| Embeddings LR-CV (Table 4) | broad / SA | 0.989 / 0.898 | 0.988 / 0.934 | `*_text_baselines.csv` |
-| LR text only, TF-IDF [95% bootstrap CI] | broad | 0.975 [0.940, 0.997] | 0.993 [0.987, 0.997] | `bootstrap_ci.csv` |
-| LR text only, TF-IDF [95% bootstrap CI] | SA | 0.915 [0.884, 0.942] | 0.926 [0.892, 0.953] | `bootstrap_ci.csv` |
-| LR text + all metadata, TF-IDF | broad / SA | 0.990 / 0.885 | 0.990 / 0.882 | `*_refit.csv` |
-| LR text + all metadata without popularity, TF-IDF | broad / SA | – / 0.901 | 0.988 / 0.920 | `*_popularity_ablation.csv` |
-| LR metadata only | broad / SA | 0.967 / 0.718 | 0.951 / 0.727 | `*_refit.csv` |
-| Publisher only (agency key; raw string) | broad | 0.963 | 0.949 (0.954) | `identity_baselines.csv` |
-| Publisher only (agency key; raw string) | SA | 0.718 | 0.642 (0.711) | `identity_baselines.csv` |
-| Best tuned family, Text+Meta TF-IDF | broad / SA | 0.995 (LinearSVC) / 0.946 (XGBoost) | 0.998 (LinearSVC) / 0.947 (MLP) | `*_model_comparison.csv` |
-| Best tuned family, Text+Meta Emb | broad / SA | 0.996 (LinearSVC) / 0.945 (LightGBM) | 0.994 (MLP) / 0.956 (XGBoost) | `*_model_comparison.csv` |
-| SHAP share of embeddings (Emb + meta) | broad / SA | 49.4% / 69.2% | 52.9% / 73.6% | `*_shap_group_shares.csv` |
+| Keyword baseline (flagged ratio) | broad / SA | 0.677 / 0.563 | 0.741 / 0.546 | `*_text_baselines.csv` |
+| TF-IDF LR-CV (Table 4) | broad / SA | 0.982 / 0.933 | 0.990 / 0.949 | `*_text_baselines.csv` |
+| Embeddings LR-CV (Table 4) | broad / SA | 0.989 / 0.898 | 0.984 / 0.954 | `*_text_baselines.csv` |
+| LR text only, TF-IDF [95% bootstrap CI] | broad | 0.975 [0.940, 0.997] | 0.988 [0.980, 0.994] | `bootstrap_ci.csv` |
+| LR text only, TF-IDF [95% bootstrap CI] | SA | 0.915 [0.884, 0.942] | 0.952 [0.926, 0.972] | `bootstrap_ci.csv` |
+| LR text + all metadata, TF-IDF | broad / SA | 0.990 / 0.885 | 0.983 / 0.951 | `*_refit.csv` |
+| LR text + all metadata minus text only [CI] | SA | −0.030 [−0.066, +0.007] | −0.001 [−0.010, +0.009] | `bootstrap_ci.csv` |
+| LR text + all metadata without popularity, TF-IDF | broad / SA | – / 0.901 | 0.982 / 0.950 | `*_popularity_ablation.csv` |
+| LR metadata only | broad / SA | 0.967 / 0.718 | 0.943 / 0.791 | `*_refit.csv` |
+| Publisher only: agency key (raw string) | broad | 0.963 | 0.921 (0.936) | `identity_baselines.csv` |
+| Publisher only: agency key (raw string) | SA | 0.718 | 0.457 (0.814) | `identity_baselines.csv` |
+| Best tuned family by CV, Text+Meta TF-IDF | broad / SA | 0.992 (MLP) / 0.922 (MLP) | 0.993 (MLP) / 0.966 (LightGBM) | `*_model_comparison.csv` |
+| Best tuned family by CV, Text+Meta Emb | broad / SA | 0.988 (LightGBM) / 0.941 (HistGradBoost) | 0.991 (MLP) / 0.967 (HistGradBoost) | `*_model_comparison.csv` |
+| SHAP share of embeddings (Emb + meta) | broad / SA | 49.4% / 69.2% | 51.3% / 78.4% | `*_shap_group_shares.csv` |
 | SHAP share of access level (TF-IDF + meta) | broad | 14.5% | 0% (constant, C1) | `broad_shap_group_shares.csv` |
-| Series-grouped CV drop, TF-IDF text / text + meta | SA | 0.009 / 0.009 | 0.013 / 0.019 | `grouped_split.csv` |
-| Publisher-grouped CV, text: unseen / seen publishers | SA | 0.630 / 0.914 | 0.656 / 0.917 | `publisher_grouped_cv.csv` |
-| CDC removed, text (chance) | SA | 0.805 (0.354) | 0.831 (0.332) | `cdc_removed.csv` |
-| Train without CDC, test on CDC, text (chance) | SA | 0.875 (0.843) | 0.707 (0.630) | `cdc_removed.csv` |
-| Publisher and place names masked, text | broad / SA | 0.974 / 0.914 | 0.992 / 0.924 | `masked_text.csv` |
-| Temporal split, text (random split of same records) | broad | 0.911 (0.963) | 0.808 (0.949) | `temporal_split.csv` |
-| Temporal split, text (random split of same records) | SA | 0.634 (0.838) | 0.601 (0.835) | `temporal_split.csv` |
-| SA errors, TF-IDF + meta: FN / FP | SA | 50 / 35 | 42 / 36 | `sa_error_baselines.csv` |
-| PU holdout mean / median; share > 0.60 | – | 0.931 / 0.991; 93.5% | 0.915 / 0.985; 90.0% | `drp12/pu_summary.csv`; 2026-02: original run |
-| PU High tier (share of pool) | – | 8,594 (3.2%) | 6,246 (3.7%) | same |
+| Series-grouped CV drop, TF-IDF text / text + meta | SA | 0.009 / 0.009 | 0.021 / 0.022 | `grouped_split.csv` |
+| Publisher-grouped CV, text: unseen / seen publishers | SA | 0.630 / 0.914 | 0.603 / 0.936 | `publisher_grouped_cv.csv` |
+| CDC removed, text (chance) | SA | 0.805 (0.354) | 0.893 (0.551) | `cdc_removed.csv` |
+| Train without CDC, test on CDC, text (chance) | SA | 0.875 (0.843) | 0.581 (0.496) | `cdc_removed.csv` |
+| Publisher and place names masked, text | broad / SA | 0.974 / 0.914 | 0.985 / 0.952 | `masked_text.csv` |
+| Temporal split, text (random split of same records) | broad | 0.911 (0.963) | 0.832 (0.955) | `temporal_split.csv` |
+| Temporal split, text (random split of same records) | SA | 0.634 (0.838) | 0.640 (0.864) | `temporal_split.csv` |
+| SA errors, TF-IDF + meta: FN / FP | SA | 50 / 35 | 31 / 21 | `sa_error_baselines.csv` |
+| PU holdout mean / median; share > 0.60 | – | 0.931 / 0.991; 93.5% (random split) | 0.906 / 0.992; 91.9% (series-grouped) | `drp12/pu_summary.csv`; 2026-02: original run |
+| PU holdout share > 0.60: CDC / non-CDC positives | – | – | 100% (143) / 74.2% (66) | `snapshot_comparison.csv` (from `pu_holdout_scores.csv`) |
+| PU holdout share > 0.60, random split (comparison) | – | 93.5% | 88.6% | `drp12/pu_summary.csv` |
+| PU High tier (share of pool) | – | 8,594 (3.2%) | 6,337 (3.8%) | same |
 
-2026-02 tuned-family values use the stored (GPU-searched) parameters refit on CPU; 2026-12 values use parameters
-re-tuned on the new pools (30 Optuna trials per family and condition, D51). The 2026-02 PU values are the original
-saved cuML run, which cannot be repeated offline.
+The 2026-02 tuned-family values use the stored (GPU-searched) parameters refit on CPU. The 2026-12 values use
+parameters re-tuned on the schema-2 pools (30 Optuna trials per family and condition; D51, D62). In both columns the
+family is the one with the highest CV AUC-PR (D60). The 2026-02 PU values are the original saved cuML run, which
+cannot be repeated offline.
 
 ### 7.3 What holds and what changed
 
 **Holds.**
-- Text carries the signal in both pools: TF-IDF text-only LR 0.993 (broad) and 0.926 (SA), tighter CIs than before.
-- Agency identity is a strong baseline in the broad pool (0.95) and a weak one in the SA pool (0.64-0.71).
-- Adding all metadata does not help LR: broad 0.993 → 0.990 (CI of the difference −0.010 to +0.003), SA 0.926 → 0.882
-  (CI −0.090 to −0.004, now excluding 0). The SA drop comes mostly from `popularity` (heavily skewed page views;
-  without it 0.920), in both snapshots.
-- Near-duplicates and names are not what the text models exploit: series-grouped CV costs ≤ 0.019, purging every
-  test series from training costs text-only LR ≤ 0.005 (`series_unseen_test.csv`), masking publisher and place
-  names ≤ 0.003.
-- The SA error analysis (07): the CDC surveillance-vocabulary false-positive cluster persists (15 of 19 such false
-  positives are CDC).
+- Text carries the signal in both pools: TF-IDF text-only LR 0.988 (broad) and 0.952 (SA).
+- Agency identity is a strong baseline in the broad pool (0.921).
+- Adding all metadata does not help LR: broad 0.988 → 0.983 (CI of the difference −0.012 to +0.003), SA 0.952 →
+  0.951 (−0.010 to +0.009).
+- Near-duplicates and names are not what the text models exploit:
+  - series-grouped CV costs at most 0.025 (SA; broad at most 0.002);
+  - purging every test series from training lowers text-only LR by at most 0.008 (`series_unseen_test.csv`);
+  - masking publisher and place names changes it by at most 0.003.
+- **The false-negative profile of §4.2 holds partly** (07, TF-IDF + metadata; `sa_error_outcome_profile.csv`).
+  81% of false negatives have no risk vocabulary (54% of true positives), and their descriptions are short (median
+  52 words against 127). The HIFLD cluster is gone (no HIFLD record is left on data.gov).
 
 **Changed.**
-- **Broad metadata signal is smaller** once non-public stubs are gone: metadata-only LR 0.967 → 0.951, the
-  access-level SHAP share 14.5% → 0, engagement-only LR 0.764 → 0.632. Part of the paper's broad metadata signal was
-  the access-level shortcut (KNOWN_ISSUES d2).
-- **Transfer is weaker for CDC:** a model trained without CDC scores 0.707 on CDC (chance 0.630), against 0.875
-  (0.843) before, and the temporal split falls further below the random split (broad 0.808 vs 0.949).
-- **The false-negative story of §4.2 holds only partly:** the HIFLD cluster is gone (no HIFLD record is left on
-  data.gov), 64% of false negatives have no risk vocabulary against 53% of true positives (78% vs 60% before), and
-  their descriptions are not short (median 96 words, against 30 before). The largest FN block is CMS OEDA dated
-  version records (7 of 42).
-- **Publisher identity is harder to measure:** the re-harvest split CDC into 52 publisher strings, so the SA
-  publisher-only baseline is 0.642 with a CDC-merged key and 0.711 with raw strings (D53).
-- **PU:** a smaller, public-only pool with fewer positives; the holdout recall above 0.60 is 90.0% (93.5%), the High
-  tier is 3.7% of the pool (3.2%). The holdout recall is optimistic: 73 of the 220 holdout positives share a series
-  with a training positive and all score above 0.60; for the other 147 it is 85.0% (KNOWN_ISSUES d12). The 93
-  records in a positive's series or collection score 0.76 on average (76% above 0.60), far above the pool, which is a
-  useful validity check. The top 100 candidates are 85% HHS, mostly CDC respiratory, COVID and influenza surveillance
-  series.
+- **Broad metadata signal is smaller** once non-public stubs are gone:
+  - metadata-only LR 0.967 → 0.943;
+  - the access-level SHAP share 14.5% → 0;
+  - engagement-only LR 0.764 → 0.660 (`broad_metadata_ablation.csv`).
+  Part of the paper's broad metadata signal was the access-level shortcut (KNOWN_ISSUES d2).
+- **SA publisher identity.** The SA negatives are matched per agency (D56), so the agency-only baseline is 0.457, below
+  chance by design. The raw publisher string still gives 0.814: inside CDC, the centre or staff account behind a
+  record is very unbalanced between the classes (NCHS mostly negatives, two staff accounts almost only positives).
+  Part of the higher SA scores (0.952 vs 0.915 on 2026-02) is therefore vocabulary specific to each CDC centre
+  (KNOWN_ISSUES d18). CDC is 61.5% of the SA pool. Outside CDC the text model gives 0.893 (chance 0.551).
+- **SA metadata no longer hurts.** Adding all metadata lowered the LR in 2026-02 (−0.030) and in the schema-1 build.
+  With agency-matched negatives it changes it by −0.001, and removing `popularity` changes every SA model by at most
+  0.013 (`sa_popularity_ablation.csv`).
+- **Transfer is weaker for CDC.** A model trained without CDC scores 0.581 on CDC (chance 0.496), against 0.875
+  (0.843) before. The broad temporal split falls further below the random split (0.832 vs 0.955).
+- **False positives are no longer mainly CDC surveillance records.** 33% of the false positives are CDC (72% of the
+  true negatives are), and 52% carry surveillance vocabulary (49% of true negatives). The paper's §4.2 statement does
+  not hold on 2026-12. Three false positives are VA "State Summaries Review Team" records, an agency that is
+  unbalanced in the SA pool (KNOWN_ISSUES d19).
+- **PU.** The pool is smaller and public-only, with fewer positives. On 2026-12 the holdout is whole dataset series
+  (D59).
+  - 91.9% of held-out positives score above 0.60 (paper 93.5% with a random split); the random split on 2026-12
+    gives 88.6%.
+  - The grouped holdout is 68% CDC, and those positives all score above 0.60; the 66 non-CDC held-out positives
+    reach 74.2% (KNOWN_ISSUES d12).
+  - The High tier is 3.8% of the pool (3.2%).
+  - The 93 records in a positive's series or collection score 0.786 on average (79.6% above 0.60), far above the
+    pool: a useful validity check.
+  - The top 100 candidates are 85% HHS, mostly CDC respiratory, COVID and influenza surveillance series
+    (`pu_top_candidates.csv`).
 
 ### 7.4 New outputs on 2026-12
 

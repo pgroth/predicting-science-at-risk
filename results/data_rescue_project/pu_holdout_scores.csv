@@ -1,221 +1,210 @@
 identifier,title,org_name,org_type,holdout_pu_score,tier,mode
-https://data.cms.gov/data-api/v1/dataset/261b83b6-b89f-43ad-ae7b-0d419a3bc24b/data-viewer,Pending Initial Logging and Tracking Non Physicians : 2026-09-25,U.S. Department of Health & Human Services,Federal Government,0.127713,Low,FULL
-https://www.data.va.gov/api/views/gavm-n6bm,2014 Minority Veteran Report,Department of Veterans Affairs,Federal Government,0.138026,Low,FULL
-625bbfa1-9913-40da-b615-cb7c768cd999,College Scorecard,Department of Education,Federal Government,0.161203,Low,FULL
-http://datainventory.doi.gov/id/dataset/USGS_5fa32162d34e198cb7960c42,"Dissolved-Selenium Concentrations and Loads in the Lower Gunnison River Basin, Colorado, as Part of the Selenium Management Program (ver. 6.0, November 2026)",Department of the Interior,Federal Government,0.169084,Low,FULL
-https://data.transportation.gov/api/views/gwk8-akhc,Weekly Traffic Volume (Old),Department of Transportation,Federal Government,0.215130,Low,FULL
-https://www.data.va.gov/api/views/y38q-zpnj,Trauma-Focused Psychotherapy for PTSD,Department of Veterans Affairs,Federal Government,0.233560,Low,FULL
-http://datainventory.doi.gov/id/dataset/USGS_606f60afd34ef99870188ee5,"Distribution, frequency, and global extent of hypoxia in rivers",Department of the Interior,Federal Government,0.256721,Low,FULL
-https://data.transportation.gov/api/views/anet-6eas,Historical CFS Data 1997-2017,Department of Transportation,Federal Government,0.288475,Low,FULL
-https://www.data.va.gov/api/views/r32e-j4vj,VA All Employee Survey (AES),Department of Veterans Affairs,Federal Government,0.328623,Low,FULL
-91CAEB15-8E6B-48D4-A223-3E2D9B4D4847,Chemical Data Reporting rule (CDR),U.S. Environmental Protection Agency,Federal Government,0.379189,Medium,FULL
-https://data.cms.gov/data-api/v1/dataset/f1a8c197-b53d-4c24-9770-aea5d5a97dfb/data-viewer,Opioid Treatment Program Providers : 2026-09-21,U.S. Department of Health & Human Services,Federal Government,0.410361,Medium,FULL
-http://datainventory.doi.gov/id/dataset/USGS_59fa6e5ae4b0531197aff9d3,Land Use and Conservation Scenarios for California's 4th Climate Change Assessment,Department of the Interior,Federal Government,0.465212,Medium,FULL
-https://data.openei.org/submissions/6219,Low-Income Energy Affordability Data - LEAD Tool - 2022 Update,Department of Energy,Federal Government,0.481212,Medium,FULL
-https://data.transportation.gov/api/views/jc5k-rzm8,Highway Performance Monitoring System (HPMS),Department of Transportation,Federal Government,0.496534,Medium,FULL
-http://datainventory.doi.gov/id/dataset/USGS_5d697cc3e4b0c4f70cf294de,Influenza A virus detected from bivalves in waterfowl habitat of the Delmarva Peninsula,Department of the Interior,Federal Government,0.497777,Medium,FULL
-C2601447797-SEDAC,"Natural Resource Protection and Child Health Indicators, 2022 Release",National Aeronautics and Space Administration,Federal Government,0.521576,Medium,FULL
-http://datainventory.doi.gov/id/dataset/USGS_59a86e39e4b0421949a84627,Soil properties and greenhouse gas fluxes of Prairie Pothole Region wetlands: a comprehensive data release,Department of the Interior,Federal Government,0.548111,Medium,FULL
-http://datainventory.doi.gov/id/dataset/USGS_62c5c5b8d34eeb1417bafe03,"Evaluating Seawater Intrusion Forecast Uncertainty under Climate Change in Pajaro Valley, California: Model Archive",Department of the Interior,Federal Government,0.549777,Medium,FULL
-https://data.transportation.gov/api/views/keg4-3bc2,Border Crossing Entry Data,Department of Transportation,Federal Government,0.585004,Medium,FULL
-DOE-019-1056347890,"Residential Energy Consumption Survey (RECS) Files, All Data, 2015",Department of Energy,Federal Government,0.593699,Medium,FULL
-https://www.data.va.gov/api/views/nvpe-e7iq,Apps for Ag Hackathon,Department of Veterans Affairs,Federal Government,0.594476,Medium,FULL
-https://data.cms.gov/data-api/v1/dataset/b497431a-5b57-42c0-9016-90105b51841e/data-viewer,Payroll Based Journal Daily Non-Nurse Staffing : 2026-01-01,U.S. Department of Health & Human Services,Federal Government,0.599160,Medium,FULL
-http://datainventory.doi.gov/id/dataset/USGS_5522bdf7e4b027f0aee3d039,Potential Effects of Climate Change on Streamflow in Eastern and Central Montana - PRMS Model Input and Output (2013–2014 Analyses),Department of the Interior,Federal Government,0.603615,High,FULL
-https://www.data.va.gov/api/views/x6jv-ykjw,Memorial Day 2024 - World War II,Department of Veterans Affairs,Federal Government,0.660904,High,FULL
-https://data.transportation.gov/api/views/e5cn-ri8q,Tax Rates by Motor Fuel and State,Department of Transportation,Federal Government,0.787663,High,FULL
-https://data.cdc.gov/api/views/8hus-y5nc,National Community Based Survey of Supports for Healthy Eating and Active Living  (CBS HEAL),U.S. Department of Health & Human Services,Federal Government,0.796980,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_ASC199,"Serological Data on Influenza A from Birds and Mammals on the Arctic Coastal Plain of Northern Alaska, 2011-2017",Department of the Interior,Federal Government,0.813140,High,FULL
-d7b62903-bd96-40af-a5ed-0cee00f46013,"Private School Universe Survey, 1997-98",Department of Education,Federal Government,0.847039,High,FULL
-https://data.transportation.gov/api/views/xnub-2sc4,"Intercity Air, Bus, and Rail Transportation Facilities",Department of Transportation,Federal Government,0.855892,High,FULL
-https://data.cms.gov/data-api/v1/dataset/a3d35ba1-3ff4-48dd-91b4-8e1f9e7a19b7/data-viewer,Advance Investment Payment Spend Plan : 2026-01-01,U.S. Department of Health & Human Services,Federal Government,0.856340,High,FULL
-https://data.cms.gov/data-api/v1/dataset/7cf9662e-7c5c-4fe0-a8c6-828edf81a23c/data-viewer,Agency for Healthcare Research and Quality (AHRQ) Patient Safety Indicator 11 (PSI-11) Measure Rates : 2016-07-29,U.S. Department of Health & Human Services,Federal Government,0.863575,High,FULL
-https://data.cms.gov/data-api/v1/dataset/f8603e5b-9c47-4c52-9b47-a4ef92dfada4/data-viewer,"Medicare Durable Medical Equipment, Devices & Supplies - by Referring Provider : 2024-01-01",U.S. Department of Health & Human Services,Federal Government,0.864152,High,FULL
-C2338359154-SEDAC,"Groundswell Spatial Population and Migration Projections at One-Eighth Degree According to SSPs and RCPs, 2010-2050",National Aeronautics and Space Administration,Federal Government,0.869323,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_63dc12acd34e9fa19a98a183,"Data for Characterizing Changes in the 1-percent Annual Exceedance Probability Streamflows for Climate Change Scenarios in the Housatonic River Watershed, Massachusetts, Connecticut, and New York",Department of the Interior,Federal Government,0.880418,High,FULL
-https://www.data.va.gov/api/views/cmr2-gys7,"Veterans Utilization Profile FY18 - Fig 5, Age Distribution of Users by Gender FY2018",Department of Veterans Affairs,Federal Government,0.897054,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_6578792ad34e952b2274654c,Greenhouse gas fluxes and dissolved greenhouse gas concentrations from wetland soil microcosms treated with herbicides,Department of the Interior,Federal Government,0.899796,High,FULL
-1e5918d4-2cf0-4ffd-9d6f-cc4c52c569f6,School Neighborhood Poverty Estimates - Current,Department of Education,Federal Government,0.906265,High,FULL
-https://data.cdc.gov/api/views/hp6w-4ap6,YRBS State Tobacco Variables  2013 - v2,U.S. Department of Health & Human Services,Federal Government,0.906518,High,FULL
-c273c471-b670-4d5b-97f8-b95c13efe642,"National Reporting System for Adult Education, 2007-08",Department of Education,Federal Government,0.906587,High,FULL
-https://data.cdc.gov/api/views/x6ag-8y7r,Global Tobacco Surveillance System (GTSS) - Global Health Professions Student Survey (GHPSS),U.S. Department of Health & Human Services,Federal Government,0.911950,High,FULL
-https://data.cms.gov/data-api/v1/dataset/8889d81e-2ee7-448f-8713-f071038289b5/data-viewer,Medicare Physician & Other Practitioners - by Provider : 2024-12-01,U.S. Department of Health & Human Services,Federal Government,0.918856,High,FULL
-https://data.cdc.gov/api/views/ntaa-dtex,Medicaid Coverage Of Cessation Treatments And Barriers To Treatments,U.S. Department of Health & Human Services,Federal Government,0.924931,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_66675bbcd34e9bcc607b2335,Global dataset on the effects of climate change on ecosystem goods and services (EGS) compiled from English language papers published between 2014 and 2018,Department of the Interior,Federal Government,0.930371,High,FULL
-https://data.americorps.gov/api/views/a63n-jsfz,AmeriCorps Member Exit Survey 01/01/2018 - 12/31/2018,AmeriCorps,Federal Government,0.936001,High,FULL
-https://www.data.va.gov/api/views/wqpg-bgtc,NCVAS State Summary Alabama FY 2021,Department of Veterans Affairs,Federal Government,0.937976,High,FULL
-3f08b68e-1d1a-4ba4-a07d-1ec3392ed191,Quarterly Census of Employment and Wages (QCEW),State of California,State Government,0.947565,High,FULL
-https://data.transportation.gov/api/views/m2bh-93w3,"Access to Intercity Air, Bus, and Rail Transportation in Rural Areas",Department of Transportation,Federal Government,0.950203,High,FULL
-https://data.cdc.gov/api/views/w56u-89fn,"AH Deaths by Week, Sex, and Age for 2018-2020",U.S. Department of Health & Human Services,Federal Government,0.951860,High,FULL
-https://data.transportation.gov/api/views/frme-pssc,Local Area Transportation Characteristics by Household 2009,Department of Transportation,Federal Government,0.953907,High,FULL
-https://data.americorps.gov/api/views/hznm-uizi,AmeriCorps Research Grantee Dataset,AmeriCorps,Federal Government,0.953974,High,FULL
-https://data.cms.gov/data-api/v1/dataset/69ec2609-5ce5-4ce1-b14c-1f8809fda2c2/data-viewer,Accountable Care Organizations : 2026-01-02,U.S. Department of Health & Human Services,Federal Government,0.954995,High,FULL
-https://data.cms.gov/data-api/v1/dataset/5f2c306f-3b1c-42cd-b037-187b2ce22126/data-viewer,Skilled Nursing Facility Enrollments : 2026-08-01,U.S. Department of Health & Human Services,Federal Government,0.962264,High,FULL
-https://data.cdc.gov/api/views/binw-6h77,Military Health System (MHS) - Vision and Eye Health Surveillance System (VEHSS),U.S. Department of Health & Human Services,Federal Government,0.962972,High,FULL
-https://data.cdc.gov/api/views/28df-2bwy,"Prevalence of Selected Measures Among Adults Aged 20 and Over: United States, 1999-2000 through 2017-2018",U.S. Department of Health & Human Services,Federal Government,0.963589,High,FULL
-FEMA-0395,Individuals and Households Program - Valid Registrations,Department of Homeland Security,Federal Government,0.963831,High,FULL
-https://data.cdc.gov/api/views/jqwm-z2g9,NCHS - VSRR Quarterly provisional estimates for infant mortality,U.S. Department of Health & Human Services,Federal Government,0.966983,High,FULL
-https://www.data.va.gov/api/views/x65v-effz,NCVAS State Summary Iowa FY2021,Department of Veterans Affairs,Federal Government,0.967918,High,FULL
-https://www.data.va.gov/api/views/r6jt-rht5,NCVAS State Summary Iowa FY2023,Department of Veterans Affairs,Federal Government,0.967918,High,FULL
-https://data.cdc.gov/api/views/twtn-mxqy,DASH – School Health Profiles (Profiles) 2022,U.S. Department of Health & Human Services,Federal Government,0.969886,High,FULL
-https://data.cdc.gov/api/views/3sh4-uqpm,AH Sickle Cell Disease Provisional Death Counts 2019-2021,U.S. Department of Health & Human Services,Federal Government,0.970307,High,FULL
-https://data.cdc.gov/api/views/u3yt-gdfa,NNDSS - Table III. Tuberculosis,U.S. Department of Health & Human Services,Federal Government,0.970991,High,FULL
-https://data.cdc.gov/api/views/e6fc-ccez,NCHS - Births and General Fertility Rates: United States,U.S. Department of Health & Human Services,Federal Government,0.973539,High,FULL
-https://data.cdc.gov/api/views/ei7y-3g6s,NNDSS - Table IV. Tuberculosis,U.S. Department of Health & Human Services,Federal Government,0.973732,High,FULL
-https://data.cdc.gov/api/views/hksd-2xuw,U.S. Chronic Disease Indicators,U.S. Department of Health & Human Services,Federal Government,0.974256,High,FULL
-https://data.cdc.gov/api/views/9g7x-sfq4,NNDSS - Table III. Tuberculosis,U.S. Department of Health & Human Services,Federal Government,0.974474,High,FULL
-FEMA-0600,HMA Subapplications Project Site Inventories,Department of Homeland Security,Federal Government,0.975827,High,FULL
-https://www.samhsa.gov/data/data-we-collect/dawn-drug-abuse-warning-network/legacy/2007,"Drug Abuse Warning Network (DAWN), 2007",U.S. Department of Health & Human Services,Federal Government,0.976066,High,FULL
-https://data.americorps.gov/api/views/62w6-z7xa,AmeriCorps Civic Engagement and Volunteering (CEV) Dashboard,AmeriCorps,Federal Government,0.976518,High,FULL
-FEMA-0382,Hazard Mitigation Assistance Projects by NFIP CRS Communities,Department of Homeland Security,Federal Government,0.976852,High,FULL
-https://data.cdc.gov/api/views/qcai-zfj9,NOHSS Child Indicators,U.S. Department of Health & Human Services,Federal Government,0.977159,High,FULL
-https://data.cdc.gov/api/views/3qs9-qnbs,"U.S. State and Territorial Gathering Bans: March 11, 2020-May 31, 2021 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.977624,High,FULL
-57qw-ifet,Global Tobacco Surveillance System (GTSS) - Global Youth Tobacco Survey (GYTS),U.S. Department of Health & Human Services,Federal Government,0.977919,High,FULL
-https://data.cdc.gov/api/views/fj6s-ssz6,"Motor Vehicle Occupant Death Rate, by Age and Sex, 2012 & 2014, Region 2 - New York",U.S. Department of Health & Human Services,Federal Government,0.978852,High,FULL
-https://www.data.va.gov/api/views/dv22-m54f,NCVAS State Summary Florida FY2021,Department of Veterans Affairs,Federal Government,0.980611,High,FULL
-https://www.data.va.gov/api/views/pvqz-zcan,NCVAS State Summary Florida FY2023,Department of Veterans Affairs,Federal Government,0.980611,High,FULL
-https://data.americorps.gov/api/views/sypt-sh4u,2018 AmeriCorps MES: AmeriCorps Member Exit Survey,AmeriCorps,Federal Government,0.980685,High,FULL
-https://data.cdc.gov/api/views/hget-9fst,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 2 - New York",U.S. Department of Health & Human Services,Federal Government,0.980787,High,FULL
-https://www.data.va.gov/api/views/y6if-ynpq,NCVAS State Summary Indiana FY2021,Department of Veterans Affairs,Federal Government,0.980868,High,FULL
-https://data.cdc.gov/api/views/qz3x-mf9n,"U.S. State, Territorial, and County Stay-At-Home Orders: March 15-May 5 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.980900,High,FULL
-https://www.data.va.gov/api/views/t6pr-iduk,NCVAS State Summary Kentucky FY2023,Department of Veterans Affairs,Federal Government,0.980955,High,FULL
-https://www.data.va.gov/api/views/iqxt-d2f3,NCVAS State Summary Nebraska FY2023,Department of Veterans Affairs,Federal Government,0.980963,High,FULL
-https://data.cdc.gov/api/views/saz5-9hgg,COVID-19 Vaccine Distribution Allocations by Jurisdiction - Pfizer,U.S. Department of Health & Human Services,Federal Government,0.981246,High,FULL
-https://data.americorps.gov/api/views/frpm-n3u5,2023 AmeriCorps MES: AmeriCorps Member Exit Survey,AmeriCorps,Federal Government,0.981290,High,FULL
-https://www.data.va.gov/api/views/y9vr-w4nk,NCVAS State Summary Idaho FY2023,Department of Veterans Affairs,Federal Government,0.981434,High,FULL
-https://www.data.va.gov/api/views/m9as-fj6h,NCVAS State Summary Kansas FY2021,Department of Veterans Affairs,Federal Government,0.981664,High,FULL
-https://data.cdc.gov/api/views/uxwq-vny5,Active Bacterial Core surveillance (ABCs) Haemophilus influenzae,U.S. Department of Health & Human Services,Federal Government,0.981671,High,FULL
-https://www.data.va.gov/api/views/ktyp-qycd,NCVAS State Summary Montana FY2021,Department of Veterans Affairs,Federal Government,0.981773,High,FULL
-https://www.data.va.gov/api/views/ifcv-kkbm,NCVAS State Summary California FY2021,Department of Veterans Affairs,Federal Government,0.981861,High,FULL
-https://www.data.va.gov/api/views/dktx-ecys,NCVAS State Summary Nevada FY2023,Department of Veterans Affairs,Federal Government,0.981935,High,FULL
-https://www.data.va.gov/api/views/uzux-me3d,NCVAS State Summary Illinois FY2021,Department of Veterans Affairs,Federal Government,0.981985,High,FULL
-https://data.cdc.gov/api/views/d9u6-mdu6,An aggregated dataset of day 3 post-inoculation viral titer measurements from influenza A virus-infected ferret tissues,U.S. Department of Health & Human Services,Federal Government,0.982304,High,FULL
-https://data.cdc.gov/api/views/2sxq-n8zu,Nowcast Predictions for Chikungunya Virus-Infected Travelers,U.S. Department of Health & Human Services,Federal Government,0.982798,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_63eff8edd34efa0476b039b7,"FiCli: Fish and Climate Change Database (ver. 4.0, July 2026)",Department of the Interior,Federal Government,0.982993,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_ASC277,Temporal Viral Viability Data from Avian Influenza A Viruses Maintained in North American Wetlands Under Experimental and Environmental Conditions,Department of the Interior,Federal Government,0.983012,High,FULL
-https://data.cdc.gov/api/views/en3s-hzsr,Active Bacterial Core surveillance (ABCs) Streptococcus pneumoniae,U.S. Department of Health & Human Services,Federal Government,0.983213,High,FULL
-https://data.cdc.gov/api/views/jb9g-gnvr,Indicators of Health Insurance Coverage at the Time of Interview,U.S. Department of Health & Human Services,Federal Government,0.983279,High,FULL
-https://data.cdc.gov/api/views/8zea-kwnt,CDC STATE System E-Cigarette Legislation - Youth Access,U.S. Department of Health & Human Services,Federal Government,0.983534,High,FULL
-https://www.data.va.gov/api/views/kndj-bxzs,NCVAS State Summary Hawaii FY2021,Department of Veterans Affairs,Federal Government,0.983556,High,FULL
-https://www.data.va.gov/api/views/iucp-d3u4,NCVAS State Summary Mississippi FY2021,Department of Veterans Affairs,Federal Government,0.983727,High,FULL
-https://data.americorps.gov/api/views/xuki-piwn,Segal AmeriCorps Education Award: Detailed Payments by Institution 1994 - 2023,AmeriCorps,Federal Government,0.983990,High,FULL
-https://data.cdc.gov/api/views/xb3p-q62w,Indicators of Reduced Access to Care Due to the Coronavirus Pandemic During Last 4 Weeks,U.S. Department of Health & Human Services,Federal Government,0.984015,High,FULL
-https://data.cdc.gov/api/views/24w5-nppr,2021 Final Assisted Reproductive Technology (ART) Summary,U.S. Department of Health & Human Services,Federal Government,0.984138,High,FULL
-FEMA-0372,Hazard Mitigation Assistance Projects,Department of Homeland Security,Federal Government,0.984275,High,FULL
-https://data.cdc.gov/api/views/vm4m-idi8,CDC Best Practices for Comprehensive Tobacco Control Programs - 2014,U.S. Department of Health & Human Services,Federal Government,0.984520,High,FULL
-https://data.cms.gov/data-api/v1/dataset/4999da74-1d8d-4a6f-934e-2d7ea470cc63/data-viewer,Home Health Agency Cost Report : 2023-12-04,U.S. Department of Health & Human Services,Federal Government,0.984609,High,FULL
-https://data.cdc.gov/api/views/26a7-nc4u,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 5 - Chicago",U.S. Department of Health & Human Services,Federal Government,0.984612,High,FULL
-https://data.cdc.gov/api/views/rsk5-566a,"Cardiovascular Disease Death Rates, Trends, and Excess Death Rates Among US Adults (35+) by County and Age Group – 2010-2020",U.S. Department of Health & Human Services,Federal Government,0.984683,High,FULL
-https://data.cdc.gov/api/views/th8y-thx5,Heart Disease Mortality Data Among US Adults (35+) by State/Territory and County – 2021-2023,U.S. Department of Health & Human Services,Federal Government,0.984902,High,FULL
-https://data.americorps.gov/api/views/a6ak-yd7k,2019 CEV Data: Current Population Survey Civic Engagement and Volunteering Supplement,AmeriCorps,Federal Government,0.984995,High,FULL
-https://data.cdc.gov/api/views/5jp2-pgaw,Vaccines.gov: COVID-19 vaccinating provider locations,U.S. Department of Health & Human Services,Federal Government,0.985067,High,FULL
-https://data.cdc.gov/api/views/rb93-4tgj,"Motor Vehicle Occupant Death Rate, by Age and Sex, 2012 & 2014, Region 4 - Atlanta",U.S. Department of Health & Human Services,Federal Government,0.985423,High,FULL
-https://data.cdc.gov/api/views/hauf-e9a4,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 3 - Philadelphia",U.S. Department of Health & Human Services,Federal Government,0.986159,High,FULL
-https://data.cdc.gov/api/views/9b5z-wnve,COVID-19 Vaccines Up to Date Status,U.S. Department of Health & Human Services,Federal Government,0.986661,High,FULL
-https://data.cdc.gov/api/views/ss2j-8ajj,"U.S. State Life Expectancy by Sex, 2020",U.S. Department of Health & Human Services,Federal Government,0.986790,High,FULL
-https://www.data.va.gov/api/views/p8ez-fpia,NCVAS State Summary Minnesota FY2021,Department of Veterans Affairs,Federal Government,0.986858,High,FULL
-https://data.cdc.gov/api/views/efb8-zbb7,NNDSS - TABLE 1JJ. Tuberculosis to Tularemia,U.S. Department of Health & Human Services,Federal Government,0.987469,High,FULL
-https://data.cdc.gov/api/views/pvxp-wfpg,"Impaired Driving Death Rate, by Age and Sex, 2012 & 2014, Region 3 - Philadelphia",U.S. Department of Health & Human Services,Federal Government,0.987696,High,FULL
-https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data-viewer,Medicare Part D Spending by Drug : 2024-01-01,U.S. Department of Health & Human Services,Federal Government,0.988148,High,FULL
-https://data.cdc.gov/api/views/azmd-939x,"U.S. State and Territorial Orders Closing and Reopening Restaurants Issued from March 11, 2020 through August 15, 2021 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.988844,High,FULL
-https://data.cdc.gov/api/views/vqff-ff7g,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 4 - Atlanta",U.S. Department of Health & Human Services,Federal Government,0.988963,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_66ffdc54d34e80be174ae7d1,"Data describing the lack of Avian influenza infection and antibodies in Eastern Wild Turkeys (Meleagris gallopavo silvestris) sampled in Delmarva, USA",Department of the Interior,Federal Government,0.989187,High,FULL
-FEMA-0599,HMA Subapplications Financial Transactions,Department of Homeland Security,Federal Government,0.989270,High,FULL
-https://data.cdc.gov/api/views/hzd8-r9mj,NCHS - Percent Distribution of Births to Unmarried Women by Age Group: United States,U.S. Department of Health & Human Services,Federal Government,0.989397,High,FULL
-https://data.cdc.gov/api/views/efpc-rr7b,"NNDSS - Table II. Spotted fever rickettsiosis to Syphilis, primary and secondary",U.S. Department of Health & Human Services,Federal Government,0.989460,High,FULL
-https://data.cdc.gov/api/views/qvvb-s7gu,"NNDSS - Table II. Rabies, animal to Rubella, congenital syndrome",U.S. Department of Health & Human Services,Federal Government,0.989904,High,FULL
-https://data.cdc.gov/api/views/d2zt-4m8y,"NNDSS - TABLE 1N. Haemophilus influenzae, invasive disease, Age <5 years, Non-b serotype to Unknown serotype",U.S. Department of Health & Human Services,Federal Government,0.990083,High,FULL
-https://data.cdc.gov/api/views/vq7a-fvin,"NNDSS - TABLE 1LL. Vibriosis, Confirmed to Vibriosis, Probable",U.S. Department of Health & Human Services,Federal Government,0.990085,High,FULL
-https://data.cdc.gov/api/views/w4jm-mysj,"AH Monthly COVID-19 Deaths, by Census Region, Age, Place, and Race and Hispanic Origin, 2020 Provisional",U.S. Department of Health & Human Services,Federal Government,0.990191,High,FULL
-https://www.data.va.gov/api/views/y4gk-3i96,NCVAS State Summary Louisiana FY2023,Department of Veterans Affairs,Federal Government,0.990220,High,FULL
-https://data.cdc.gov/api/views/9k8a-cbgx,"NNDSS - TABLE 1V. Malaria to Measles, Indigenous",U.S. Department of Health & Human Services,Federal Government,0.990230,High,FULL
-https://data.cdc.gov/api/views/djk3-k3zs,"500 Cities: City-level Data (GIS Friendly Format), 2017 release",U.S. Department of Health & Human Services,Federal Government,0.990299,High,FULL
-https://data.cdc.gov/api/views/jz6n-v26y,NOHSS Adult Indicators,U.S. Department of Health & Human Services,Federal Government,0.990848,High,FULL
-https://data.cdc.gov/api/views/acdz-tk8j,NNDSS - Table II. Legionellosis to Malaria,U.S. Department of Health & Human Services,Federal Government,0.990976,High,FULL
-https://data.cdc.gov/api/views/i8t6-whzd,CDC STATE System E-Cigarette Legislation - Smokefree Indoor Air Summary,U.S. Department of Health & Human Services,Federal Government,0.991134,High,FULL
-https://data.cdc.gov/api/views/kikd-77zw,NNDSS - Table II. Cryptosporidiosis to Dengue,U.S. Department of Health & Human Services,Federal Government,0.991268,High,FULL
-https://data.cdc.gov/api/views/qjxm-7fny,"Daily Census Tract-Level PM2.5 Concentrations, 2011-2015",U.S. Department of Health & Human Services,Federal Government,0.991377,High,FULL
-https://data.cdc.gov/api/views/6tkz-y37d,"NCHS - Birth Rates for Unmarried Women by Age, Race, and Hispanic Origin: United States",U.S. Department of Health & Human Services,Federal Government,0.991419,High,FULL
-https://data.cdc.gov/api/views/bqmb-vyka,NNDSS - Table 1H.  Cholera to Coccidioidomycosis,U.S. Department of Health & Human Services,Federal Government,0.991566,High,FULL
-https://www.data.va.gov/api/views/fdvk-ae4b,State Summaries_Rhode Island,Department of Veterans Affairs,Federal Government,0.991684,High,FULL
-https://data.cdc.gov/api/views/tdmv-axfy,"AH Provisional COVID-19 Deaths and Contributing Conditions by Sex, Race and Hispanic Origin, and Age, 2020",U.S. Department of Health & Human Services,Federal Government,0.991822,High,FULL
-https://data.cdc.gov/api/views/xy7w-35q7,"AH Provisional COVID-19 Deaths by HHS Region, Race, and Age, 2015-2021",U.S. Department of Health & Human Services,Federal Government,0.991863,High,FULL
-https://data.cdc.gov/api/views/vxsn-2csw,"NNDSS - Table II. Hepatitis (viral, acute) A & B",U.S. Department of Health & Human Services,Federal Government,0.992199,High,FULL
-https://data.cdc.gov/api/views/9n3x-apcd,NNDSS - Table II. Cryptosporidiosis to Dengue,U.S. Department of Health & Human Services,Federal Government,0.992558,High,FULL
-https://data.cdc.gov/api/views/62d6-pm5i,"U.S. State and Territorial Public Mask Mandates From April 10, 2020 through August 15, 2021 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.992566,High,FULL
-https://data.cdc.gov/api/views/33kn-dpz2,NNDSS - Table II. Legionellosis to Malaria,U.S. Department of Health & Human Services,Federal Government,0.992677,High,FULL
-https://data.cdc.gov/api/views/nkri-ptxd,"Selected Trend Table from Health, United States, 2011. Vaccination coverage among children 19 - 35 months of age for selected diseases, by race, Hispanic origin, poverty level, and location of residence in metropolitan statistical area: United States, sel",U.S. Department of Health & Human Services,Federal Government,0.992784,High,FULL
-https://data.americorps.gov/api/views/8t8t-a6ry,Segal AmeriCorps Education Award: Payments and Alumni by Institution 2020,AmeriCorps,Federal Government,0.992845,High,FULL
-https://www.data.va.gov/api/views/i56w-ym2m,State Summaries_North Carolina,Department of Veterans Affairs,Federal Government,0.992891,High,FULL
-https://www.data.va.gov/api/views/f5wf-ycrb,State Summaries_South Carolina,Department of Veterans Affairs,Federal Government,0.992891,High,FULL
-https://data.cdc.gov/api/views/8cyw-fici,"NNDSS - TABLE 1L. Ehrlichiosis and Anaplasmosis, Ehrlichia ewingii infection to Giardiasis",U.S. Department of Health & Human Services,Federal Government,0.993099,High,FULL
-https://data.cdc.gov/api/views/qbrk-85z2,NNDSS - TABLE 1II. Tetanus to Trichinellosis,U.S. Department of Health & Human Services,Federal Government,0.993172,High,FULL
-https://data.cdc.gov/api/views/jr4g-zdpg,"NNDSS - TABLE 1X. Meningococcal disease, Other serogroups to Meningococcal disease, Unknown serogroup",U.S. Department of Health & Human Services,Federal Government,0.993178,High,FULL
-https://data.cdc.gov/api/views/mqmc-4b9n,AH Provisional COVID-19 Deaths by Hospital Referral Region,U.S. Department of Health & Human Services,Federal Government,0.993286,High,FULL
-https://data.cdc.gov/api/views/yakh-mjxn,NNDSS - Table II. Cryptosporidiosis to Dengue,U.S. Department of Health & Human Services,Federal Government,0.993314,High,FULL
-https://data.cdc.gov/api/views/khjf-tq2k,NNDSS - TABLE 1I. Cryptosporidiosis to Cyclosporiasis,U.S. Department of Health & Human Services,Federal Government,0.993329,High,FULL
-https://data.cdc.gov/api/views/nfuu-hu6j,"Infant, neonatal, postneonatal, fetal, and perinatal mortality rates, by detailed race and Hispanic origin of mother: United States",U.S. Department of Health & Human Services,Federal Government,0.993351,High,FULL
-https://data.cdc.gov/api/views/9qys-crt2,NNDSS - Table II. Meningococcal disease to Pertussis,U.S. Department of Health & Human Services,Federal Government,0.993429,High,FULL
-https://data.cdc.gov/api/views/i46a-9kgh,"PLACES: County Data (GIS Friendly Format), 2025 release",U.S. Department of Health & Human Services,Federal Government,0.993551,High,FULL
-https://www.data.va.gov/api/views/i4me-uk9x,State Summaries_New Mexico,Department of Veterans Affairs,Federal Government,0.993642,High,FULL
-https://data.cdc.gov/api/views/4ueh-89p9,"AH Deaths by Educational Attainment, 2019-2020",U.S. Department of Health & Human Services,Federal Government,0.993724,High,FULL
-https://data.cdc.gov/api/views/9dzk-mvmi,"Monthly Provisional Counts of Deaths by Select Causes, 2020-2023",U.S. Department of Health & Human Services,Federal Government,0.993903,High,FULL
-https://www.data.va.gov/api/views/jmm5-cgfz,State Summaries_Guam,Department of Veterans Affairs,Federal Government,0.993915,High,FULL
-https://www.data.va.gov/api/views/w5xx-66mz,State Summaries_Virginia,Department of Veterans Affairs,Federal Government,0.993915,High,FULL
-https://www.data.va.gov/api/views/ym5g-jit9,State Summaries_Maryland,Department of Veterans Affairs,Federal Government,0.993915,High,FULL
-https://www.data.va.gov/api/views/bswg-6jzm,State Summaries_Georgia,Department of Veterans Affairs,Federal Government,0.993915,High,FULL
-https://www.data.va.gov/api/views/u6fj-tfsk,State Summaries_Mississippi,Department of Veterans Affairs,Federal Government,0.993915,High,FULL
-https://data.cdc.gov/api/views/ndzg-9nmv,"PLACES: Place Data (GIS Friendly Format), 2020 release",U.S. Department of Health & Human Services,Federal Government,0.994044,High,FULL
-FEMA-0370,Housing Assistance Program Data - Owners,Department of Homeland Security,Federal Government,0.994202,High,FULL
-https://data.cdc.gov/api/views/c76y-7pzg,"PLACES: ZCTA Data (GIS Friendly Format), 2022 release",U.S. Department of Health & Human Services,Federal Government,0.994634,High,FULL
-https://data.cdc.gov/api/views/cj8b-94cj,"PLACES: Place Data (GIS Friendly Format), 2021 release",U.S. Department of Health & Human Services,Federal Government,0.994767,High,FULL
-https://data.cdc.gov/api/views/ib3w-k9rq,"PLACES: Census Tract Data (GIS Friendly Format), 2020 release",U.S. Department of Health & Human Services,Federal Government,0.995030,High,FULL
-https://data.cdc.gov/api/views/dnxe-zgxs,CDC PRAMStat Data for 2002,U.S. Department of Health & Human Services,Federal Government,0.995428,High,FULL
-https://data.cdc.gov/api/views/hn4x-zwk7,"Nutrition, Physical Activity, and Obesity - Behavioral Risk Factor Surveillance System",U.S. Department of Health & Human Services,Federal Government,0.995445,High,FULL
-https://data.cdc.gov/api/views/8rkx-vimh,"NNDSS - Table II. Mumps to Rabies, animal",U.S. Department of Health & Human Services,Federal Government,0.995513,High,FULL
-https://data.cdc.gov/api/views/s9qn-46pq,"AH Provisional COVID-19 Deaths By Race, Age, and Sex from 3/1/2020 to 7/31/2020",U.S. Department of Health & Human Services,Federal Government,0.995531,High,FULL
-https://data.cdc.gov/api/views/xyst-f73f,"PLACES: County Data (GIS Friendly Format), 2022 release",U.S. Department of Health & Human Services,Federal Government,0.995622,High,FULL
-https://data.cdc.gov/api/views/ydsy-yh5w,NNDSS - Table II. Invasive Pneumococcal to Legionellosis,U.S. Department of Health & Human Services,Federal Government,0.995636,High,FULL
-FEMA-0378,FEMA Web Disaster Summaries,Department of Homeland Security,Federal Government,0.995677,High,FULL
-https://data.cdc.gov/api/views/mb5y-ytti,"PLACES: Census Tract Data (GIS Friendly Format), 2021 release",U.S. Department of Health & Human Services,Federal Government,0.995803,High,FULL
-https://data.cdc.gov/api/views/52cr-rw4k,NNDSS - Table II. Salmonellosis to Shigellosis,U.S. Department of Health & Human Services,Federal Government,0.995848,High,FULL
-https://data.cdc.gov/api/views/yqwx-bvu7,NNDSS - Table II. Invasive Pneumococcal to Legionellosis,U.S. Department of Health & Human Services,Federal Government,0.995973,High,FULL
-https://data.cdc.gov/api/views/qz8t-eu2e,NNDSS - Table II. Babesiosis to Coccidioidomycosis,U.S. Department of Health & Human Services,Federal Government,0.996175,High,FULL
-https://data.cdc.gov/api/views/b36e-ru3r,NNDSS - Table II. Cryptosporidiosis to Dengue Hemorrhagic Fever,U.S. Department of Health & Human Services,Federal Government,0.996223,High,FULL
-https://data.cdc.gov/api/views/g4z9-a9d3,AH Cumulative Provisional COVID-19 Death Counts by Place of Death and Age Group from 2/1/2020 to 7/18/2020,U.S. Department of Health & Human Services,Federal Government,0.996372,High,FULL
-https://data.cdc.gov/api/views/ymmh-divb,CDC Wastewater Data for Influenza A,U.S. Department of Health & Human Services,Federal Government,0.996386,High,FULL
-https://data.cdc.gov/api/views/3hwj-hqmh,CDC PRAMStat Data for 2000,U.S. Department of Health & Human Services,Federal Government,0.996677,High,FULL
-https://data.cdc.gov/api/views/7jik-jwvu,"NNDSS - TABLE 1J. Dengue virus infections, Dengue to Severe dengue",U.S. Department of Health & Human Services,Federal Government,0.996685,High,FULL
-https://data.cdc.gov/api/views/29js-qshz,"NNDSS - TABLE 1J. Dengue virus infections, Dengue to Severe dengue",U.S. Department of Health & Human Services,Federal Government,0.997258,High,FULL
-https://data.cdc.gov/api/views/a9xa-yrhn,NNDSS - TABLE 1O. Hansen's disease to Hantavirus pulmonary syndrome,U.S. Department of Health & Human Services,Federal Government,0.997341,High,FULL
-https://data.cdc.gov/api/views/dnhi-s2bf,AH Provisional COVID-19 Death Counts by Quarter and County,U.S. Department of Health & Human Services,Federal Government,0.997405,High,FULL
-https://data.cdc.gov/api/views/th9n-ghnr,Reduced Access to Care During COVID-19,U.S. Department of Health & Human Services,Federal Government,0.997531,High,FULL
-https://data.cdc.gov/api/views/g3c9-wbme,"NNDSS - TABLE 1LL. Vibriosis, Confirmed to Vibriosis, Probable",U.S. Department of Health & Human Services,Federal Government,0.997644,High,FULL
-https://data.cdc.gov/api/views/rja3-32tc,"500 Cities: Local Data for Better Health, 2018 release",U.S. Department of Health & Human Services,Federal Government,0.997991,High,FULL
-https://data.cdc.gov/api/views/r8kw-7aab,Provisional COVID-19 Death Counts by Week Ending Date and State,U.S. Department of Health & Human Services,Federal Government,0.998183,High,FULL
-https://data.cdc.gov/api/views/fztq-uwup,NNDSS - Table 1H. Cholera to Coccidioidomycosis,U.S. Department of Health & Human Services,Federal Government,0.998198,High,FULL
-https://data.cdc.gov/api/views/pxpe-pgrg,DASH - Global School-based Student Health Survey (GSHS),U.S. Department of Health & Human Services,Federal Government,0.998337,High,FULL
-https://data.cdc.gov/api/views/ar8q-3jhn,2022–2023 Nationwide Blood Donor Seroprevalence Survey Combined Infection- and Vaccination-Induced Seroprevalence Estimates,U.S. Department of Health & Human Services,Federal Government,0.998678,High,FULL
-http://datainventory.doi.gov/id/dataset/USGS_662fb3e5d34ea70bd5f26088,"Dataset: Sero-surveillance for avian influenza exposure in wild birds in Iceland, 2012-2017",Department of the Interior,Federal Government,0.998718,High,FULL
-https://data.cdc.gov/api/views/wzwe-859x,"NNDSS - TABLE 1L. Ehrlichiosis and Anaplasmosis, Ehrlichia ewingii infection to Giardiasis",U.S. Department of Health & Human Services,Federal Government,0.998797,High,FULL
-https://www.data.va.gov/api/views/d7d8-fkip,State Summaries_Alabama,Department of Veterans Affairs,Federal Government,0.999123,High,FULL
-https://data.cdc.gov/api/views/6x7h-usvx,Heart Disease Mortality Data Among US Adults (35+) by State/Territory and County – 2016-2018,U.S. Department of Health & Human Services,Federal Government,0.999320,High,FULL
-https://data.cdc.gov/api/views/jiwm-ppbh,Heart Disease Mortality Data Among US Adults (35+) by State/Territory and County – 2018-2020,U.S. Department of Health & Human Services,Federal Government,0.999391,High,FULL
-https://data.cdc.gov/api/views/vutr-sfkh,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2019-2021,U.S. Department of Health & Human Services,Federal Government,0.999623,High,FULL
-https://data.cdc.gov/api/views/x9gk-5huc,NNDSS Weekly Data,U.S. Department of Health & Human Services,Federal Government,0.999659,High,FULL
-https://data.cdc.gov/api/views/3nij-2pw6,"NNDSS - TABLE 1PP. Viral hemorrhagic fevers, Sabia virus to Zika virus disease, non-congenital",U.S. Department of Health & Human Services,Federal Government,0.999701,High,FULL
-https://data.cdc.gov/api/views/5i5k-6cmh,"COVID-19 Vaccination Age and Sex Trends in the United States, National and Jurisdictional",U.S. Department of Health & Human Services,Federal Government,0.999714,High,FULL
-https://data.cdc.gov/api/views/gr26-95h2,National Immunization Survey Child COVID Module (NIS-CCM): Vaccination Status and Intent by Demographics | Data | Centers for Disease Control and Prevention (cdc.gov),U.S. Department of Health & Human Services,Federal Government,0.999726,High,FULL
-https://data.cdc.gov/api/views/mfvi-hkb9,Heart Disease Mortality Data Among US Adults (35+) by State/Territory and County – 2015-2017,U.S. Department of Health & Human Services,Federal Government,0.999812,High,FULL
-https://data.cdc.gov/api/views/mpx5-t7tu,"Provisional COVID-19 death counts, rates, and percent of total deaths, by jurisdiction of residence",U.S. Department of Health & Human Services,Federal Government,0.999843,High,FULL
-https://data.cdc.gov/api/views/hk9y-quqm,"Conditions Contributing to COVID-19 Deaths, by State and Age, Provisional 2020-2023",U.S. Department of Health & Human Services,Federal Government,0.999871,High,FULL
-https://data.cdc.gov/api/views/tdbk-8ubw,National Health and Nutrition Examination Survey (NHANES) – Vision and Eye Health Surveillance,U.S. Department of Health & Human Services,Federal Government,0.999875,High,FULL
-https://data.cdc.gov/api/views/bi63-dtpu,NCHS - Leading Causes of Death: United States,U.S. Department of Health & Human Services,Federal Government,0.999921,High,FULL
-https://data.cdc.gov/api/views/rnah-xd9n,"NNDSS - TABLE 1R. Hepatitis C, perinatal infection to Influenza-associated pediatric mortality",U.S. Department of Health & Human Services,Federal Government,0.999922,High,FULL
-https://data.cdc.gov/api/views/kn79-hsxy,Provisional COVID-19 Death Counts in the United States by County,U.S. Department of Health & Human Services,Federal Government,0.999975,High,FULL
-https://data.cdc.gov/api/views/q8xq-ygsk,"PLACES: Local Data for Better Health, Place Data 2020 release",U.S. Department of Health & Human Services,Federal Government,0.999980,High,FULL
-https://data.cdc.gov/api/views/9umn-c3jf,"PLACES: Local Data for Better Health, ZCTA Data 2023 release",U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
-https://data.cdc.gov/api/views/3apk-4u4f,"Provisional COVID-19 Death Counts by Age in Years, 2020-2023",U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
-https://data.cdc.gov/api/views/4va6-ph5s,Provisional COVID-19 Deaths by Place of Death and Age,U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
-https://data.cdc.gov/api/views/8hxn-cvik,"Nutrition, Physical Activity, and Obesity - National Immunization Survey (Breastfeeding)",U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
-https://data.cdc.gov/api/views/vh55-3he6,Influenza Vaccination Coverage for All Ages (6+ Months),U.S. Department of Health & Human Services,Federal Government,1.000000,High,FULL
+https://www.data.va.gov/api/views/3274-thx4,Which PTSD treatments have been studied?,Department of Veterans Affairs,Federal Government,0.044156,Low,FULL
+https://www.data.va.gov/api/views/gavm-n6bm,2014 Minority Veteran Report,Department of Veterans Affairs,Federal Government,0.100008,Low,FULL
+https://data.cms.gov/data-api/v1/dataset/6bd6b1dd-208c-4f9c-88b8-b15fec6db548/data-viewer,Pending Initial Logging and Tracking Physicians : 2026-09-25,U.S. Department of Health & Human Services,Federal Government,0.118195,Low,FULL
+https://www.data.va.gov/api/views/y38q-zpnj,Trauma-Focused Psychotherapy for PTSD,Department of Veterans Affairs,Federal Government,0.118556,Low,FULL
+https://www.usitc.gov/secretary/foia/foia_ereadingroom.htm,FOIA Electronic Reading Room,US International Trade Commission,Federal Government,0.140963,Low,FULL
+http://datainventory.doi.gov/id/dataset/FWS_ServCat_57628,Monthly Precipitation Totals 1939-2015,Department of the Interior,Federal Government,0.158083,Low,FULL
+C2022273992-SEDAC,Geocoded Disasters (GDIS) Dataset,National Aeronautics and Space Administration,Federal Government,0.162900,Low,FULL
+https://data.americorps.gov/api/views/nqwb-42re,US Census Place Shape Boundary 2021,AmeriCorps,Federal Government,0.173489,Low,FULL
+http://datainventory.doi.gov/id/dataset/USGS_606f60afd34ef99870188ee5,"Distribution, frequency, and global extent of hypoxia in rivers",Department of the Interior,Federal Government,0.179870,Low,FULL
+http://datainventory.doi.gov/id/dataset/USGS_6388f263d34ed907bf78e921,Simulated net primary productivity and greenhouse gas emissions under various soil salinity and water table depth combinations in low salinity tidal wetlands,Department of the Interior,Federal Government,0.266436,Low,FULL
+https://data.cms.gov/data-api/v1/dataset/cc3bd6db-2ae9-4d86-95be-20267f159f73/data-viewer,Innovation Center Webinars and Forums : 2024-06-21,U.S. Department of Health & Human Services,Federal Government,0.307602,Low,FULL
+C2601447797-SEDAC,"Natural Resource Protection and Child Health Indicators, 2022 Release",National Aeronautics and Space Administration,Federal Government,0.380829,Medium,FULL
+http://datainventory.doi.gov/id/dataset/USGS_59fa6e5ae4b0531197aff9d3,Land Use and Conservation Scenarios for California's 4th Climate Change Assessment,Department of the Interior,Federal Government,0.430292,Medium,FULL
+CEPK12S,Costs of Electronic Payments in K-12 Schools,Consumer Financial Protection Bureau,Federal Government,0.431227,Medium,FULL
+https://data.americorps.gov/api/views/2ca3-89j5,AmeriCorps Members Demographic,AmeriCorps,Federal Government,0.531667,Medium,FULL
+https://www.data.va.gov/api/views/3gui-mbv5,VetPop2023 Branch of Service Distribution for Male Veterans: FY2024 and 2053,Department of Veterans Affairs,Federal Government,0.559843,Medium,FULL
+https://www.data.va.gov/api/views/x6jv-ykjw,Memorial Day 2024 - World War II,Department of Veterans Affairs,Federal Government,0.575342,Medium,FULL
+https://data.cms.gov/data-api/v1/dataset/c0451a3a-a86c-4bd4-a0b7-c93e6b1f1257/data-viewer,Innovation Center Data and Reports : 2026-09-21,U.S. Department of Health & Human Services,Federal Government,0.635215,High,FULL
+C2418990437-SEDAC,"Twentieth Century Crop Statistics, 1900-2017",National Aeronautics and Space Administration,Federal Government,0.637501,High,FULL
+C3104974973-SEDAC,"Low Elevation Coastal Zone (LECZ) Global Delta Urban-Rural Population and Land Area Estimates, Version 1",National Aeronautics and Space Administration,Federal Government,0.669545,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_599d9826e4b012c075b964ad,"Thirty- and ninety-year data sets of streamflow, groundwater recharge, and snowfall simulating potential hydrologic response to climate change in the 21st century in New Hampshire",Department of the Interior,Federal Government,0.742454,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_61ae3f7dd34eb622f69a7138,SPARROW model input datasets and predictions for predicting near-term effects of climate change on nitrogen transport to Chesapeake Bay,Department of the Interior,Federal Government,0.744875,High,FULL
+https://doi.org/10.23719/1407608,Environmental Quality Index,U.S. Environmental Protection Agency,Federal Government,0.750816,High,FULL
+https://api.census.gov/data/id/RHFS2015,Rental Housing Finance Survey,Department of Commerce,Federal Government,0.758090,High,FULL
+https://www.arcgis.com/home/item.html?id=f04c869f326e42f4a04ddf95d943f9bc,Low Vacancy Areas - Set-Aside Tenant Protection Vouchers,Department of Housing and Urban Development,Federal Government,0.760951,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_660acc97d34e4df16bd589cc,A Synthesis of Climate Change Vulnerability Assessment Rankings for Species of Greatest Conservation Need in the Northeast US from 2010-2023,Department of the Interior,Federal Government,0.768737,High,FULL
+https://data.cdc.gov/api/views/4yyu-3s69,"Smoking-Attributable Mortality, Morbidity, and Economic Costs (SAMMEC) - Smoking-Attributable Mortality (SAM)",U.S. Department of Health & Human Services,Federal Government,0.783349,High,FULL
+https://data.cdc.gov/api/views/uarv-cqnu,2013-2014 PHAP Associates by State,U.S. Department of Health & Human Services,Federal Government,0.793258,High,FULL
+https://data.cms.gov/data-api/v1/dataset/ab03c9bc-0c22-4ca4-b032-21dd3408210d/data-viewer,Rural Health Clinic All Owners : 2026-07-01,U.S. Department of Health & Human Services,Federal Government,0.804516,High,FULL
+C2738394378-SEDAC,"Groundswell Africa Spatial Population and Migration Projections at One-Eighth Degree According to SSPs and RCPs, 2010-2050",National Aeronautics and Space Administration,Federal Government,0.843090,High,FULL
+https://data.cdc.gov/api/views/wgvr-7mvz,"COVID-19-associated school closures, United States, February 18–June 30, 2020",U.S. Department of Health & Human Services,Federal Government,0.843724,High,FULL
+https://data.openei.org/submissions/5839,Super-Resolution for Renewable Energy Resource Data with Climate Change Impacts (Sup3rCC),Department of Energy,Federal Government,0.843748,High,FULL
+8eb1a340-6201-4a13-818f-3609595f3e37,Education Longitudinal Study of 2002,Department of Education,Federal Government,0.844423,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_ASC199,"Serological Data on Influenza A from Birds and Mammals on the Arctic Coastal Plain of Northern Alaska, 2011-2017",Department of the Interior,Federal Government,0.850391,High,FULL
+https://www.data.va.gov/api/views/cprf-5mbx,NCVAS State Summary New Hampshire FY2023,Department of Veterans Affairs,Federal Government,0.852241,High,FULL
+https://www.data.va.gov/api/views/ygbk-evf6,NCVAS State Summary New Hampshire FY2021,Department of Veterans Affairs,Federal Government,0.852241,High,FULL
+https://data.americorps.gov/api/views/djuy-4sez,AmeriCorps Participant Demographics Dashboard,AmeriCorps,Federal Government,0.854355,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_63dc12acd34e9fa19a98a183,"Data for Characterizing Changes in the 1-percent Annual Exceedance Probability Streamflows for Climate Change Scenarios in the Housatonic River Watershed, Massachusetts, Connecticut, and New York",Department of the Interior,Federal Government,0.856663,High,FULL
+https://data.americorps.gov/api/views/be5g-4c5r,2023 CEV Data: Current Population Survey Civic Engagement and Volunteering Supplement,AmeriCorps,Federal Government,0.865103,High,FULL
+https://www.arcgis.com/home/item.html?id=ee639dd78b50480c988788f66cd82b9f&sublayer=8,"Area - Small Scale (HI, PR, VI, Pacific Territories)",State of Oregon,State Government,0.865351,High,FULL
+https://data.cdc.gov/api/views/ntaa-dtex,Medicaid Coverage Of Cessation Treatments And Barriers To Treatments,U.S. Department of Health & Human Services,Federal Government,0.877813,High,FULL
+NCSES-GSS2023,Survey of Graduate Students and Postdoctorates in Science and Engineering 2023,National Science Foundation,Federal Government,0.885614,High,FULL
+https://data.americorps.gov/api/views/i9xs-fvag,AmeriCorps Participant Demographics Data,AmeriCorps,Federal Government,0.891467,High,FULL
+https://data.americorps.gov/api/views/jhm3-r2de,Analyzing Early Exits: What the AmeriCorps Member Exit Survey Reveals,AmeriCorps,Federal Government,0.901465,High,FULL
+https://data.americorps.gov/api/views/a6ak-yd7k,2019 CEV Data: Current Population Survey Civic Engagement and Volunteering Supplement,AmeriCorps,Federal Government,0.905462,High,FULL
+https://data.cdc.gov/api/views/f3a8-hmpp,Healthy People 2020 Foundation Health Measures,U.S. Department of Health & Human Services,Federal Government,0.905954,High,FULL
+https://data.americorps.gov/api/views/twy4-5nxu,2017 CEV Data: Current Population Survey Civic Engagement and Volunteering Supplement,AmeriCorps,Federal Government,0.907079,High,FULL
+https://data.cms.gov/data-api/v1/dataset/76a714ad-3a2c-43ac-b76d-9dadf8f7d890/data-viewer,Medicare Part B Spending by Drug : 2024-01-01,U.S. Department of Health & Human Services,Federal Government,0.911556,High,FULL
+https://data.americorps.gov/api/views/n3gv-uwex,2021 CEV Data: Current Population Survey Civic Engagement and Volunteering Supplement,AmeriCorps,Federal Government,0.913715,High,FULL
+DOL-BLS-66,Employment Cost Index,U.S. Department of Labor Bureau of Labor Statistics,Federal Government,0.916619,High,FULL
+https://data.cdc.gov/api/views/x749-vh2i,Healthy People 2020 Final Progress Table,U.S. Department of Health & Human Services,Federal Government,0.924976,High,FULL
+https://data.americorps.gov/api/views/yie5-ur4v,AmeriCorps NCCC Deployments New,AmeriCorps,Federal Government,0.941618,High,FULL
+https://data.cdc.gov/api/views/x6ag-8y7r,Global Tobacco Surveillance System (GTSS) - Global Health Professions Student Survey (GHPSS),U.S. Department of Health & Human Services,Federal Government,0.943321,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_60428c25d34eb1203119d734,Percent Change in Exposure Indicators at HUC-8 scale from US FWS Region 3 Climate Change Vulnerability Assessment Map,Department of the Interior,Federal Government,0.948949,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_ASC53,"Morphology and Disease Information from Waterfowl, Interior Alaska, 2010",Department of the Interior,Federal Government,0.954732,High,FULL
+https://data.cms.gov/data-api/v1/dataset/d3eb38ac-d8e9-40d3-b7b7-6205d3d1dc16/data-viewer,Provider of Services File - Clinical Laboratories : 2026-04-01,U.S. Department of Health & Human Services,Federal Government,0.964009,High,FULL
+https://data.cdc.gov/api/views/n4v6-56e8,CDC Best Practices for Comprehensive Tobacco Control Programs - 2007,U.S. Department of Health & Human Services,Federal Government,0.964683,High,FULL
+https://data.cdc.gov/api/views/e8kx-wbww,"NCHS - Teen Birth Rates for Females by Age Group, Race, and Hispanic Origin: United States",U.S. Department of Health & Human Services,Federal Government,0.965158,High,FULL
+https://data.cms.gov/data-api/v1/dataset/7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b/data-viewer,Medicare Part D Spending by Drug : 2024-01-01,U.S. Department of Health & Human Services,Federal Government,0.967667,High,FULL
+https://data.cdc.gov/api/views/i667-sjhg,NHANES Select Chronic Conditions Prevalence Estimates,U.S. Department of Health & Human Services,Federal Government,0.972779,High,FULL
+https://data.cdc.gov/api/views/vm4m-idi8,CDC Best Practices for Comprehensive Tobacco Control Programs - 2014,U.S. Department of Health & Human Services,Federal Government,0.973186,High,FULL
+https://data.cdc.gov/api/views/i9qr-47vu,"Percentage of Adults Who Report Driving After Drinking Too Much (in the past 30 days), 2012 & 2014, Region 9 - San Francisco",U.S. Department of Health & Human Services,Federal Government,0.974930,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_66d72535d34eef5af66ca5ff,"Avian disease screening of translocated sage grouse captured in Montana, USA",Department of the Interior,Federal Government,0.975965,High,FULL
+https://data.cms.gov/data-api/v1/dataset/69ec2609-5ce5-4ce1-b14c-1f8809fda2c2/data-viewer,Accountable Care Organizations : 2026-01-02,U.S. Department of Health & Human Services,Federal Government,0.976083,High,FULL
+https://data.cdc.gov/api/views/i6u4-y3g4,"Non-Medical Factor Measures for County, ACS 2017-2021",U.S. Department of Health & Human Services,Federal Government,0.976274,High,FULL
+https://data.cdc.gov/api/views/vdgb-f9s3,Question Inventory on Tobacco (QIT),U.S. Department of Health & Human Services,Federal Government,0.977374,High,FULL
+https://data.cdc.gov/api/views/cpdh-8cna,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2021-2023,U.S. Department of Health & Human Services,Federal Government,0.977396,High,FULL
+https://data.cms.gov/data-api/v1/dataset/5f2c306f-3b1c-42cd-b037-187b2ce22126/data-viewer,Skilled Nursing Facility Enrollments : 2026-08-01,U.S. Department of Health & Human Services,Federal Government,0.977866,High,FULL
+https://data.cdc.gov/api/views/qz3x-mf9n,"U.S. State, Territorial, and County Stay-At-Home Orders: March 15-May 5 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.978690,High,FULL
+FEMA-0382,Hazard Mitigation Assistance Projects by NFIP CRS Communities,Department of Homeland Security,Federal Government,0.980089,High,FULL
+https://data.cdc.gov/api/views/7xvh-y5vh,"U.S. State and Territorial Gathering Bans: March 11, 2020-August 15, 2021 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.980303,High,FULL
+https://data.cdc.gov/api/views/pvr7-gpk4,"Percentage of Adults Who Report Driving After Drinking Too Much (in the past 30 days),  2012 & 2014, Region 7 - Kansas City",U.S. Department of Health & Human Services,Federal Government,0.980320,High,FULL
+https://data.cdc.gov/api/views/e539-uadk,"Non-Medical Factor Measures for Census Tract, ACS 2017-2021",U.S. Department of Health & Human Services,Federal Government,0.981777,High,FULL
+https://data.cdc.gov/api/views/ycxr-emue,Estimates of Emergency Department Visits in the United States from 2016-2022,U.S. Department of Health & Human Services,Federal Government,0.982095,High,FULL
+https://data.cdc.gov/api/views/igaz-icki,National Artesunate for Severe Malaria Program Case Report Data- April to December 2019,U.S. Department of Health & Human Services,Federal Government,0.982526,High,FULL
+https://data.cdc.gov/api/views/w4jm-mysj,"AH Monthly COVID-19 Deaths, by Census Region, Age, Place, and Race and Hispanic Origin, 2020 Provisional",U.S. Department of Health & Human Services,Federal Government,0.982747,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_66bf4a0cd34e033882837601,Federal Lands Greenhouse Gas Emissions and Sequestration in the United States: Estimates for 2005-22 - Data,Department of the Interior,Federal Government,0.984309,High,FULL
+https://data.cdc.gov/api/views/aie4-agrk,"AH Monthly Provisional COVID-19 Deaths, by Census Region, Age, and Race and Hispanic Origin",U.S. Department of Health & Human Services,Federal Government,0.984450,High,FULL
+https://data.cdc.gov/api/views/j9g8-acpt,CDC Wastewater Data for SARS-CoV-2,U.S. Department of Health & Human Services,Federal Government,0.984582,High,FULL
+https://data.cdc.gov/api/views/itia-u6fu,CDC STATE System E-Cigarette Legislation - Smokefree Campus,U.S. Department of Health & Human Services,Federal Government,0.985178,High,FULL
+https://data.cdc.gov/api/views/v2g4-wqg2,"Early Model-based Provisional Estimates of Drug Overdose, Suicide, and Transportation-related Deaths",U.S. Department of Health & Human Services,Federal Government,0.985356,High,FULL
+https://data.cdc.gov/api/views/fkfk-2j5x,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 9 - San Francisco",U.S. Department of Health & Human Services,Federal Government,0.985811,High,FULL
+https://data.cdc.gov/api/views/tzyy-aayg,"U.S. State and Territorial Public Mask Mandates From April 8, 2020 through August 15, 2021 by State by Day",U.S. Department of Health & Human Services,Federal Government,0.986250,High,FULL
+https://data.cdc.gov/api/views/9kjw-3miq,"U.S. State and Territorial Orders Closing and Reopening Bars Issued from March 11, 2020 through August 15, 2021 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.986318,High,FULL
+https://data.cdc.gov/api/views/62d6-pm5i,"U.S. State and Territorial Public Mask Mandates From April 10, 2020 through August 15, 2021 by County by Day",U.S. Department of Health & Human Services,Federal Government,0.986865,High,FULL
+https://data.cdc.gov/api/views/yhkp-cczf,CDC STATE System Tobacco Legislation - Smokefree Campus,U.S. Department of Health & Human Services,Federal Government,0.987065,High,FULL
+https://data.cdc.gov/api/views/34p9-h4us,HAICViz - Candidemia,U.S. Department of Health & Human Services,Federal Government,0.987272,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_ASC136,"Influenza A Viruses and Antibody Response in High-Latitude Urban Wintering Mallards (Anas platyrhynchos), Alaska, 2012-2015",Department of the Interior,Federal Government,0.987665,High,FULL
+https://data.cdc.gov/api/views/y8pa-p62q,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 7 - Kansas City",U.S. Department of Health & Human Services,Federal Government,0.987815,High,FULL
+https://data.cdc.gov/api/views/k25u-mg9b,"500 Cities: Census Tract-level Data (GIS Friendly Format), 2018 release",U.S. Department of Health & Human Services,Federal Government,0.988353,High,FULL
+https://www.data.va.gov/api/views/fdvk-ae4b,State Summaries_Rhode Island,Department of Veterans Affairs,Federal Government,0.988553,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_6419f727d34eb496d1d2a0e1,Epidemiologic and diagnostic data from two red foxes (Vulpes vulpes) and one fisher (Pekania pennanti) with highly pathogenic avian influenza H5N1 submitted to the USGS National Wildlife Health Center in 2022,Department of the Interior,Federal Government,0.988760,High,FULL
+https://data.cdc.gov/api/views/v76h-zdce,"Daily Census Tract-Level Ozone Concentrations, 2001-2005",U.S. Department of Health & Human Services,Federal Government,0.988880,High,FULL
+https://data.cdc.gov/api/views/5mtz-k78d,"500 Cities: Census Tract-level Data (GIS Friendly Format), 2016 release",U.S. Department of Health & Human Services,Federal Government,0.988885,High,FULL
+https://data.cdc.gov/api/views/847z-pxin,"Daily Census Tract-Level Ozone Concentrations, 2011-2015",U.S. Department of Health & Human Services,Federal Government,0.988888,High,FULL
+https://data.cdc.gov/api/views/jfbs-8cpp,Population Group Estimates used in the Healthy People 2020 Overview of Health Disparities,U.S. Department of Health & Human Services,Federal Government,0.988996,High,FULL
+https://data.cdc.gov/api/views/6tmq-h6uy,"Percentage of Drivers and Front Seat Passengers Wearing Seat Belts, 2012 & 2014, Region 1 - Boston",U.S. Department of Health & Human Services,Federal Government,0.989159,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_ASC210,"Influenza A Virus Data from Emperor Geese, Alaska",Department of the Interior,Federal Government,0.989160,High,FULL
+https://data.cdc.gov/api/views/k9ai-xgx2,"Impaired Driving Death Rate, by Age and Sex, 2012 & 2014, Region 6 - Dallas",U.S. Department of Health & Human Services,Federal Government,0.989518,High,FULL
+https://data.cdc.gov/api/views/jqg8-ycmh,"AH Quarterly Excess Deaths by State, Sex, Age, and Race",U.S. Department of Health & Human Services,Federal Government,0.990647,High,FULL
+https://data.cdc.gov/api/views/ebbj-sh54,"Impaired Driving Death Rate, by Age and Sex, 2012 & 2014, All States",U.S. Department of Health & Human Services,Federal Government,0.991316,High,FULL
+https://data.cdc.gov/api/views/y5bj-9g5w,Weekly Counts of Deaths by Jurisdiction and Age,U.S. Department of Health & Human Services,Federal Government,0.991333,High,FULL
+https://data.cdc.gov/api/views/swv3-ghj7,"NNDSS - Table II. Hepatitis (viral, acute) C",U.S. Department of Health & Human Services,Federal Government,0.992049,High,FULL
+https://data.cdc.gov/api/views/nkri-ptxd,"Selected Trend Table from Health, United States, 2011. Vaccination coverage among children 19 - 35 months of age for selected diseases, by race, Hispanic origin, poverty level, and location of residence in metropolitan statistical area: United States, sel",U.S. Department of Health & Human Services,Federal Government,0.992052,High,FULL
+https://data.cdc.gov/api/views/3j26-kg6d,Long-term Care and COVID-19,U.S. Department of Health & Human Services,Federal Government,0.992252,High,FULL
+https://data.cdc.gov/api/views/45um-c62r,"Rates of TBI-related Emergency Department Visits, Hospitalizations, and Deaths - United States, 2001 – 2010",U.S. Department of Health & Human Services,Federal Government,0.992281,High,FULL
+https://data.cdc.gov/api/views/kucs-wizg,"500 Cities: Census Tract-level Data (GIS Friendly Format), 2017 release",U.S. Department of Health & Human Services,Federal Government,0.992359,High,FULL
+https://data.cdc.gov/api/views/vq7a-fvin,"NNDSS - TABLE 1LL. Vibriosis, Confirmed to Vibriosis, Probable",U.S. Department of Health & Human Services,Federal Government,0.992571,High,FULL
+https://data.cdc.gov/api/views/qvvb-s7gu,"NNDSS - Table II. Rabies, animal to Rubella, congenital syndrome",U.S. Department of Health & Human Services,Federal Government,0.992612,High,FULL
+https://data.cdc.gov/api/views/k86t-wghb,"500 Cities: Census Tract-level Data (GIS Friendly Format), 2019 release",U.S. Department of Health & Human Services,Federal Government,0.992741,High,FULL
+https://data.cdc.gov/api/views/ggsw-596z,NHANES Select Oral Health Prevalence Estimates,U.S. Department of Health & Human Services,Federal Government,0.992745,High,FULL
+https://data.cdc.gov/api/views/tj26-bdgd,NNDSS - Table II. Tetanus to Vibriosis,U.S. Department of Health & Human Services,Federal Government,0.992771,High,FULL
+https://data.cdc.gov/api/views/scxv-4u4u,"NNDSS - Table II. Rabies, animal to Rubella, congenital syndrome",U.S. Department of Health & Human Services,Federal Government,0.992985,High,FULL
+https://www.data.va.gov/api/views/5ezy-r98d,State Summaries_North Dakota,Department of Veterans Affairs,Federal Government,0.993146,High,FULL
+https://data.cdc.gov/api/views/4qb4-rsd8,NNDSS - Table II. Rubella to Salmonellosis,U.S. Department of Health & Human Services,Federal Government,0.993163,High,FULL
+https://data.cdc.gov/api/views/nf22-99pv,NNDSS - Table II. Tetanus to Vibriosis,U.S. Department of Health & Human Services,Federal Government,0.993208,High,FULL
+https://data.cdc.gov/api/views/km5s-4339,"Medicaid coverage among persons under age 65, by selected characteristics: United States",U.S. Department of Health & Human Services,Federal Government,0.993219,High,FULL
+FEMA-0370,Housing Assistance Program Data - Owners,Department of Homeland Security,Federal Government,0.993298,High,FULL
+FEMA-0387,Registration Intake and Individuals Household Program (RI-IHP),Department of Homeland Security,Federal Government,0.993355,High,FULL
+https://data.cdc.gov/api/views/mwk9-wnfr,"AH Cumulative Provisional COVID-19 Deaths by Sex, Race, and Age from 1/1/2020 to 7/28/2020",U.S. Department of Health & Human Services,Federal Government,0.993449,High,FULL
+https://data.cdc.gov/api/views/acdz-tk8j,NNDSS - Table II. Legionellosis to Malaria,U.S. Department of Health & Human Services,Federal Government,0.993469,High,FULL
+https://data.cdc.gov/api/views/ttj2-zsyk,NNDSS - Table II. Vibriosis,U.S. Department of Health & Human Services,Federal Government,0.993469,High,FULL
+https://data.cdc.gov/api/views/d6kj-devz,NNDSS - Table II. Rubella to Salmonellosis,U.S. Department of Health & Human Services,Federal Government,0.993484,High,FULL
+https://data.cdc.gov/api/views/7rci-qmm9,NNDSS - TABLE 1GG. Smallpox to Streptococcal toxic shock syndrome,U.S. Department of Health & Human Services,Federal Government,0.993644,High,FULL
+https://www.arcgis.com/home/item.html?id=54f40ddee0844fb285dafb13a6b2f623&sublayer=0,North American Rail Network Nodes,Federal Geographic Data Committee,Federal Government,0.993647,High,FULL
+https://data.cdc.gov/api/views/hn4x-zwk7,"Nutrition, Physical Activity, and Obesity - Behavioral Risk Factor Surveillance System",U.S. Department of Health & Human Services,Federal Government,0.993730,High,FULL
+https://data.cdc.gov/api/views/33kn-dpz2,NNDSS - Table II. Legionellosis to Malaria,U.S. Department of Health & Human Services,Federal Government,0.993898,High,FULL
+https://data.cdc.gov/api/views/mwkk-wzmy,"NNDSS - TABLE 1Q. Hepatitis B, perinatal infection to Hepatitis C, acute, Probable",U.S. Department of Health & Human Services,Federal Government,0.993945,High,FULL
+https://data.cdc.gov/api/views/i4eq-dgfc,"NNDSS - TABLE 1LL. Vibriosis, Confirmed to Vibriosis, Probable",U.S. Department of Health & Human Services,Federal Government,0.994150,High,FULL
+https://data.cdc.gov/api/views/ikd3-vynf,AH Provisional COVID-19 Deaths by Week and Age (ikd3-vynf),U.S. Department of Health & Human Services,Federal Government,0.994300,High,FULL
+https://data.cdc.gov/api/views/kyph-4i8d,"NNDSS - TABLE 1LL. Vibriosis, Confirmed to Vibriosis, Probable",U.S. Department of Health & Human Services,Federal Government,0.994303,High,FULL
+https://data.cdc.gov/api/views/y4ut-ybj7,"NNDSS - TABLE 1Q. Hepatitis B, perinatal infection to Hepatitis C, acute, Probable",U.S. Department of Health & Human Services,Federal Government,0.994320,High,FULL
+https://data.cdc.gov/api/views/vwmz-4ja3,ASTDD Synopses of State Oral Health Programs - Selected indicators,U.S. Department of Health & Human Services,Federal Government,0.994461,High,FULL
+https://data.cdc.gov/api/views/rxmp-xjpc,NNDSS - Table II. West Nile to Zika,U.S. Department of Health & Human Services,Federal Government,0.994593,High,FULL
+https://data.cdc.gov/api/views/mrip-2k2a,"NNDSS - TABLE 1S. Invasive pneumococcal disease, all ages, Confirmed to Invasive pneumococcal disease, all ages, Probable",U.S. Department of Health & Human Services,Federal Government,0.994681,High,FULL
+https://data.cdc.gov/api/views/32fd-hyzc,CDC STATE System Tobacco Legislation - Smokefree Indoor Air,U.S. Department of Health & Human Services,Federal Government,0.994756,High,FULL
+https://data.cdc.gov/api/views/r5pw-bk5t,"AH Monthly Provisional Counts of Deaths for Select Causes of Death by Age, and Race and Hispanic Origin",U.S. Department of Health & Human Services,Federal Government,0.994800,High,FULL
+https://data.cdc.gov/api/views/jr4g-zdpg,"NNDSS - TABLE 1X. Meningococcal disease, Other serogroups to Meningococcal disease, Unknown serogroup",U.S. Department of Health & Human Services,Federal Government,0.994989,High,FULL
+https://data.cms.gov/data-api/v1/dataset/2684c3e2-3598-4997-a598-0991bad6fbf2/data-viewer,Medicare COVID-19 Hospitalization Trends : 2023-12-31,U.S. Department of Health & Human Services,Federal Government,0.995111,High,FULL
+https://data.cdc.gov/api/views/29xv-7ajw,NNDSS - TABLE 1KK. Vancomycin-intermediate Staphylococcus aureus to Varicella morbidity,U.S. Department of Health & Human Services,Federal Government,0.995217,High,FULL
+https://data.cdc.gov/api/views/ezfr-g6hf,"AH Monthly Provisional Counts of Deaths by Age Group and HHS region for Select Causes of Death, 2019-2021",U.S. Department of Health & Human Services,Federal Government,0.995220,High,FULL
+https://data.cdc.gov/api/views/56mi-d4wu,NNDSS - TABLE 1GG. Smallpox to Streptococcal toxic shock syndrome,U.S. Department of Health & Human Services,Federal Government,0.995259,High,FULL
+https://data.cdc.gov/api/views/m8jv-u92i,"NNDSS - TABLE 1X. Meningococcal disease, Other serogroups to Meningococcal disease, Unknown serogroup",U.S. Department of Health & Human Services,Federal Government,0.995320,High,FULL
+https://data.cdc.gov/api/views/akmt-4qtj,CDC PRAMStat Data for 2006,U.S. Department of Health & Human Services,Federal Government,0.995813,High,FULL
+https://data.cdc.gov/api/views/rwap-xbst,"NNDSS - TABLE 1S. Invasive pneumococcal disease, all ages, Confirmed to Invasive pneumococcal disease, all ages, Probable",U.S. Department of Health & Human Services,Federal Government,0.995844,High,FULL
+https://data.cdc.gov/api/views/r9mz-pvtk,"NNDSS - TABLE 1S. Invasive pneumococcal disease, all ages, Confirmed to Invasive pneumococcal disease, all ages, Probable",U.S. Department of Health & Human Services,Federal Government,0.995901,High,FULL
+https://data.cdc.gov/api/views/dnxe-zgxs,CDC PRAMStat Data for 2002,U.S. Department of Health & Human Services,Federal Government,0.996144,High,FULL
+https://data.cdc.gov/api/views/ese6-rqpq,CDC PRAMStat Data for 2011,U.S. Department of Health & Human Services,Federal Government,0.996233,High,FULL
+https://data.cdc.gov/api/views/u76f-m89e,CDC PRAMStat Data for 2003,U.S. Department of Health & Human Services,Federal Government,0.996234,High,FULL
+https://data.cdc.gov/api/views/aagc-37gx,"NNDSS - TABLE 1X. Meningococcal disease,  Other serogroups to Meningococcal disease, Unknown serogroup",U.S. Department of Health & Human Services,Federal Government,0.996283,High,FULL
+https://data.cdc.gov/api/views/v246-z5tb,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2015-2017,U.S. Department of Health & Human Services,Federal Government,0.996342,High,FULL
+https://data.cdc.gov/api/views/xyxp-dxa9,CDC PRAMStat Data for 2004,U.S. Department of Health & Human Services,Federal Government,0.996603,High,FULL
+https://data.cdc.gov/api/views/qwpv-wpc8,CDC PRAMStat Data for 2009,U.S. Department of Health & Human Services,Federal Government,0.996678,High,FULL
+https://data.cdc.gov/api/views/n5qs-vw3x,Weekly United States COVID-19 Cases and Deaths among Dialysis Patients - ARCHIVED,U.S. Department of Health & Human Services,Federal Government,0.996894,High,FULL
+https://data.cdc.gov/api/views/4ya2-fkvt,CDC PRAMStat Data for 2008,U.S. Department of Health & Human Services,Federal Government,0.996950,High,FULL
+https://data.cdc.gov/api/views/xvu4-xjdb,CDC PRAMStat Data for 2010,U.S. Department of Health & Human Services,Federal Government,0.997036,High,FULL
+https://data.cdc.gov/api/views/vr6p-ert2,CDC PRAMStat Data for 2007,U.S. Department of Health & Human Services,Federal Government,0.997095,High,FULL
+https://data.cdc.gov/api/views/u93h-quup,CDC PRAMStat Data for 2001,U.S. Department of Health & Human Services,Federal Government,0.997115,High,FULL
+https://data.cdc.gov/api/views/pj7z-f3xf,CDC PRAMStat Data for 2005,U.S. Department of Health & Human Services,Federal Government,0.997376,High,FULL
+https://data.cdc.gov/api/views/3hwj-hqmh,CDC PRAMStat Data for 2000,U.S. Department of Health & Human Services,Federal Government,0.997387,High,FULL
+https://data.cdc.gov/api/views/xkkf-xrst,Excess Deaths Associated with COVID-19,U.S. Department of Health & Human Services,Federal Government,0.997647,High,FULL
+https://data.cdc.gov/api/views/rsk8-spa7,"NNDSS - TABLE 1PP. Yellow fever to Zika virus disease, non-congenital",U.S. Department of Health & Human Services,Federal Government,0.997665,High,FULL
+https://data.cdc.gov/api/views/vp9c-m6nq,"Selected Trend Table from Health, United States, 2011. Leading causes of death and numbers of deaths, by sex, race, and Hispanic origin: United States, 1980 and 2009",U.S. Department of Health & Human Services,Federal Government,0.997767,High,FULL
+https://data.cdc.gov/api/views/xmrr-rw5u,AH Provisional COVID-19 Deaths by County and Age for 2020,U.S. Department of Health & Human Services,Federal Government,0.997925,High,FULL
+https://data.cdc.gov/api/views/489q-934x,NCHS - VSRR Quarterly provisional estimates for selected indicators of mortality,U.S. Department of Health & Human Services,Federal Government,0.998148,High,FULL
+https://data.cdc.gov/api/views/v6ab-adf5,NCHS - Childhood Mortality Rates,U.S. Department of Health & Human Services,Federal Government,0.998172,High,FULL
+https://data.cdc.gov/api/views/bk9t-cq4b,"NNDSS - TABLE 1PP. Yellow fever to Zika virus disease, non-congenital",U.S. Department of Health & Human Services,Federal Government,0.998527,High,FULL
+https://data.cdc.gov/api/views/gp24-kfxi,"NNDSS - TABLE 1PP. Yellow fever to Zika virus disease, non-congenital",U.S. Department of Health & Human Services,Federal Government,0.998590,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_65775d6ad34e952b22746199,Estimates of avian influenza transmission risk across the wild waterfowl - domestic poultry interface.,Department of the Interior,Federal Government,0.998722,High,FULL
+https://data.cdc.gov/api/views/g3c9-wbme,"NNDSS - TABLE 1LL. Vibriosis, Confirmed to Vibriosis, Probable",U.S. Department of Health & Human Services,Federal Government,0.998907,High,FULL
+https://data.cdc.gov/api/views/hmz2-vwda,"VSRR - State and National Provisional Counts for Live Births, Deaths, and Infant Deaths",U.S. Department of Health & Human Services,Federal Government,0.998988,High,FULL
+https://data.cdc.gov/api/views/r8kw-7aab,Provisional COVID-19 Death Counts by Week Ending Date and State,U.S. Department of Health & Human Services,Federal Government,0.999047,High,FULL
+https://data.cdc.gov/api/views/tqwu-4a7k,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2016-2018,U.S. Department of Health & Human Services,Federal Government,0.999085,High,FULL
+https://data.cdc.gov/api/views/nt65-c7a7,NCHS - Injury Mortality: United States (nt65-c7a7),U.S. Department of Health & Human Services,Federal Government,0.999120,High,FULL
+https://data.cdc.gov/api/views/xvdv-hq7x,"NNDSS - TABLE 1S. Invasive pneumococcal disease, all ages, Confirmed to Invasive pneumococcal disease, all ages, Probable",U.S. Department of Health & Human Services,Federal Government,0.999173,High,FULL
+https://data.cdc.gov/api/views/759d-qk63,NNDSS - TABLE 1KK. Vancomycin-intermediate Staphylococcus aureus to Varicella morbidity,U.S. Department of Health & Human Services,Federal Government,0.999185,High,FULL
+https://data.cdc.gov/api/views/uw7a-a5t8,NNDSS - TABLE 1GG. Smallpox to Streptococcal toxic shock syndrome,U.S. Department of Health & Human Services,Federal Government,0.999185,High,FULL
+https://data.cdc.gov/api/views/g5fg-bgtw,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2018-2020,U.S. Department of Health & Human Services,Federal Government,0.999289,High,FULL
+https://data.cdc.gov/api/views/fj6i-3v3k,"NNDSS - TABLE 1Q. Hepatitis B, perinatal infection to Hepatitis C, acute, Probable",U.S. Department of Health & Human Services,Federal Government,0.999373,High,FULL
+https://data.cdc.gov/api/views/kgsi-35re,Stroke Mortality Data Among US Adults (35+) by State/Territory and County,U.S. Department of Health & Human Services,Federal Government,0.999469,High,FULL
+https://data.cdc.gov/api/views/iuq5-y9ct,Behavioral Risk Factor Surveillance System (BRFSS) Historical Questions,U.S. Department of Health & Human Services,Federal Government,0.999470,High,FULL
+https://data.cdc.gov/api/views/wrrd-u9wx,"NNDSS - TABLE 1X. Meningococcal disease, Other serogroups to Meningococcal disease, Unknown serogroup",U.S. Department of Health & Human Services,Federal Government,0.999476,High,FULL
+https://data.cdc.gov/api/views/gr26-95h2,National Immunization Survey Child COVID Module (NIS-CCM): Vaccination Status and Intent by Demographics | Data | Centers for Disease Control and Prevention (cdc.gov),U.S. Department of Health & Human Services,Federal Government,0.999494,High,FULL
+https://data.cdc.gov/api/views/vutr-sfkh,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2019-2021,U.S. Department of Health & Human Services,Federal Government,0.999561,High,FULL
+https://data.cdc.gov/api/views/vsak-wrfu,"Provisional COVID-19 Deaths by Week, Sex, and Age",U.S. Department of Health & Human Services,Federal Government,0.999580,High,FULL
+https://data.cdc.gov/api/views/ua33-yiiu,Stroke Mortality Data Among US Adults (35+) by State/Territory and County – 2017-2019,U.S. Department of Health & Human Services,Federal Government,0.999654,High,FULL
+https://data.cdc.gov/api/views/xerk-pcm8,Vaccination Coverage among Health Care Personnel,U.S. Department of Health & Human Services,Federal Government,0.999685,High,FULL
+https://data.cdc.gov/api/views/44rk-q6r2,NCHS - Drug Poisoning Mortality by State: United States (44rk-q6r2),U.S. Department of Health & Human Services,Federal Government,0.999719,High,FULL
+http://datainventory.doi.gov/id/dataset/USGS_6769c4a7d34e8399fbb80311,Data on Exposure of Wild Mammals Inhabiting Alaska to H5N1 Influenza A Viruses,Department of the Interior,Federal Government,0.999767,High,FULL
+cpem-dkkm,Behavioral Risk Factors: Selected Metropolitan Area Risk Trends (SMART) County Prevalence Data (2011 to 2012),U.S. Department of Health & Human Services,Federal Government,0.999780,High,FULL
+waxm-p5qv,Behavioral Risk Factors: Selected Metropolitan Area Risk Trends (SMART) MMSA Prevalence Data (2010 and Prior),U.S. Department of Health & Human Services,Federal Government,0.999827,High,FULL
+https://data.cdc.gov/api/views/hdy7-e2a3,"NCHS - Pregnancy Rates, by Age for Hispanic Women: United States, 1990-2010",U.S. Department of Health & Human Services,Federal Government,0.999875,High,FULL
+https://data.cdc.gov/api/views/ig4m-ub43,NNDSS - Table II. Varicella to West Nile virus disease,U.S. Department of Health & Human Services,Federal Government,0.999899,High,FULL
+https://data.cdc.gov/api/views/9hdi-ekmb,Provisional COVID-19 Deaths by Week and County Social Vulnerability Index,U.S. Department of Health & Human Services,Federal Government,0.999901,High,FULL
+https://data.cdc.gov/api/views/cah8-bpvk,"NNDSS - TABLE 1OO. Viral hemorrhagic fevers, Lujo virus to Viral hemorrhagic fevers, Marburg virus",U.S. Department of Health & Human Services,Federal Government,0.999914,High,FULL
+https://data.cdc.gov/api/views/bi63-dtpu,NCHS - Leading Causes of Death: United States,U.S. Department of Health & Human Services,Federal Government,0.999937,High,FULL
+https://data.cdc.gov/api/views/kn79-hsxy,Provisional COVID-19 Death Counts in the United States by County,U.S. Department of Health & Human Services,Federal Government,0.999979,High,FULL
+https://data.cdc.gov/api/views/373s-ayzu,"PLACES: Local Data for Better Health, Census Tract Data 2021 release",U.S. Department of Health & Human Services,Federal Government,0.999979,High,FULL
+https://data.cdc.gov/api/views/4ai3-zynv,"PLACES: Local Data for Better Health, Census Tract Data 2020 release",U.S. Department of Health & Human Services,Federal Government,0.999980,High,FULL
+https://data.cdc.gov/api/views/epev-k6ss,"NCHS - Infant and neonatal mortality rates: United States, 1915-2013",U.S. Department of Health & Human Services,Federal Government,0.999981,High,FULL
+https://data.cdc.gov/api/views/cwsq-ngmh,"PLACES: Local Data for Better Health, Census Tract Data, 2025 release",U.S. Department of Health & Human Services,Federal Government,0.999982,High,FULL
+https://data.cdc.gov/api/views/nw2y-v4gm,"PLACES: Local Data for Better Health, Census Tract Data 2022 release",U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
+https://data.cdc.gov/api/views/9bhg-hcku,Provisional COVID-19 Deaths by Sex and Age,U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
+https://data.cdc.gov/api/views/em5e-5hvn,"PLACES: Local Data for Better Health, Census Tract Data 2023 release",U.S. Department of Health & Human Services,Federal Government,0.999999,High,FULL
+https://data.cdc.gov/api/views/yrur-wghw,"Provisional COVID-19 death counts and rates by month, jurisdiction of residence, and demographic characteristics",U.S. Department of Health & Human Services,Federal Government,1.000000,High,FULL
+https://data.cdc.gov/api/views/u6jv-9ijr,Weekly Counts of Death by Jurisdiction and Select Causes of Death,U.S. Department of Health & Human Services,Federal Government,1.000000,High,FULL
+https://data.cdc.gov/api/views/ynw2-4viq,"Provisional Death Counts for Influenza, Pneumonia, and COVID-19",U.S. Department of Health & Human Services,Federal Government,1.000000,High,FULL
+https://data.cdc.gov/api/views/hc4f-j6nb,Provisional Death Counts for Coronavirus Disease (COVID-19),U.S. Department of Health & Human Services,Federal Government,1.000000,High,FULL
+https://data.cdc.gov/api/views/uggs-hy5q,Provisional COVID-19 Deaths by Place of Death and State,U.S. Department of Health & Human Services,Federal Government,1.000000,High,FULL

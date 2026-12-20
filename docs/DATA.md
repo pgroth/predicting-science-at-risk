@@ -2,7 +2,7 @@
 
 This document covers where every data file comes from, which notebook writes it, which notebook reads it, and
 whether it is still part of the pipeline. Notebook details are in [`PIPELINE.md`](PIPELINE.md); the decisions about
-frozen data are in [`DECISIONS.md`](DECISIONS.md) (D4-D6, D23, D40-D54).
+frozen data are in [`DECISIONS.md`](DECISIONS.md) (D4-D6, D23, D40-D62).
 
 **DRP data snapshots.** The DRP study has two data snapshots. `2026-02` is the paper data: the files in
 `data_rescue_project/00_data/` described below, unchanged. `2026-12` is a re-crawl of data.gov on 19 December 2026,
@@ -165,23 +165,26 @@ All committed. Written by DRP 05a / 05b; the pools are read by `psar.drp.load_dr
 
 | File | Size | Rows × cols | Written by | Read by | Status |
 |---|---|---|---|---|---|
-| `05_broad.parquet` | 18 MB | 2,200 × 82 | DRP 05b | `load_drp("broad")` → 06_01, 09 | **canonical** (2026-12) |
-| `05_sa.parquet` | 18 MB | 2,188 × 82 | DRP 05b | `load_drp("sa")` → 06_02, 07, 09 | **canonical** (2026-12) |
+| `05_broad.parquet` | 18 MB | 2,192 × 77 | DRP 05b | `load_drp("broad")` → 06_01, 09 | **canonical** (2026-12) |
+| `05_sa.parquet` | 18 MB | 2,191 × 77 | DRP 05b | `load_drp("sa")` → 06_02, 07, 09 | **canonical** (2026-12) |
 | `05_unlabeled_text.parquet` | 60 MB | 168,071 × 11 | DRP 05b | DRP 08 | **canonical** (PU pool: text columns, `is_child`, `same_series_as_positive`, `same_collection_as_positive`) |
-| `positives_relocated.parquet` | 0.7 MB | 1,100 rows | DRP 05a | DRP 05b, DRP 08 | **canonical** (modelling positives with December metadata) |
-| `positives_relocation.csv` | 0.5 MB | 1,313 rows | DRP 05a | DRP 05b | provenance (per frozen positive: key used, old and new keys, kept or drop reason) |
+| `positives_relocated.parquet` | 0.7 MB | 1,096 × 42 | DRP 05a | DRP 05b, DRP 08, DRP 09 | **canonical** (modelling positives with December metadata; text **not** stripped of the EO 14168 notice, and the bookkeeping columns) |
+| `positives_relocation.csv` | 0.6 MB | 1,313 rows | DRP 05a | DRP 05b | provenance (per frozen positive: key used, old and new keys, `not_found_reason`, kept or drop reason) |
 | `05a_summary.json` | 6 KB | – | DRP 05a | DRP 05b | provenance |
 | `funnel.csv` | 1 KB | 13 steps | DRP 05b | docs | provenance |
-| `MANIFEST.json` | 10 KB | – | DRP 05b | docs, tests | provenance (crawl runs, checksums, funnel, relocation, sampling, pool sizes, feature audit, embedding model revision, package versions, git commit) |
+| `MANIFEST.json` | 12 KB | – | DRP 05b | docs, tests | provenance (`pool_schema_version` 2; crawl runs, checksums, funnel, relocation, text cleaning, sampling, pool sizes, feature audit, embedding model revision, Python / platform, package versions, git commit and code state) |
 
 Notes:
 - **Schema.** The pools contain every column of the old `05_broad_nb.parquet` (asserted), plus catalogue fields
   (`access_level`, `dcat_access_level_raw`, `is_part_of`, `type`, ...). `dcat_access_level` is the
   normalised access level and is constant "public" (C1).
 - **Bookkeeping columns.** `old_identifier`, `old_slug`, `old_title`, `old_publisher` and `match_key`
-  link a positive to its February record. They are empty for negatives, so they identify the label perfectly: never use
-  them as features (they are not in `DRP_NUM`, `DRP_CAT` or the text). Pools built with schema 2 (`MANIFEST.json`
-  `pool_schema_version`) no longer contain them; they are in `positives_relocated.parquet` (join on `slug`).
+  link a positive to its February record. They are empty for negatives, so they would identify the label perfectly.
+  The committed schema-2 pools (`MANIFEST.json` `pool_schema_version` 2) do not contain them (05b asserts that no
+  column is filled for one class only); they are in `positives_relocated.parquet` (join on `slug`).
+- **Text cleaning.** The Executive Order 14168 notice is stripped from the pool and PU text (22 positives, 2 PU
+  records; `MANIFEST.json` `text_cleaning`), but not from `positives_relocated.parquet`: strip it
+  (`psar.catalog.strip_agency_boilerplate`) in any new code that reads that file, as 08 does.
 - **Embeddings.** `title_embeddings_nomic` and `desc_embeddings_nomic`: nomic-embed-text-v1.5 at a pinned revision,
   MPS fp32, normalised (settings in `MANIFEST.json`). Rows shared by the two pools have identical vectors.
 - **Keyword features** are computed with the current case-insensitive `psar.keywords` (unlike the frozen 2026-02

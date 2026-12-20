@@ -1,13 +1,16 @@
 analysis,pool,model,n_train,n_test,test_positives,test_prevalence,aucpr,auc,setting,seen_aucpr_text,seen_n_test
-held out: Centers for Disease Control and Prevention,sa,Publisher only,1128,1060,668,0.630188679245283,0.630188679245283,0.5,unseen,,
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,1128,1060,668,0.630188679245283,0.7074242783133522,0.6152140871318588,unseen,0.9547950495405555,218.0
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,1128,1060,668,0.630188679245283,0.645501814021618,0.5043382622510082,unseen,,
-held out: Department of Veterans Affairs,sa,Publisher only,1909,279,95,0.34050179211469533,0.34050179211469533,0.5,unseen,,
-held out: Department of Veterans Affairs,sa,TF-IDF LR text only,1909,279,95,0.34050179211469533,0.5337500404193668,0.45683638443935926,unseen,0.91,58.0
-held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,1909,279,95,0.34050179211469533,0.4142175879142945,0.45866704805491987,unseen,,
-held out: Office of Enterprise Data and Analytics (OEDA),sa,Publisher only,2059,129,44,0.34108527131782945,0.34108527131782945,0.5,unseen,,
-held out: Office of Enterprise Data and Analytics (OEDA),sa,TF-IDF LR text only,2059,129,44,0.34108527131782945,0.43551823061733763,0.5558823529411765,unseen,0.7107675657675656,23.0
-held out: Office of Enterprise Data and Analytics (OEDA),sa,TF-IDF LR text + metadata,2059,129,44,0.34108527131782945,0.39608813530347303,0.5772727272727273,unseen,,
-held out: U.S. Geological Survey,sa,Publisher only,1903,285,97,0.34035087719298246,0.34035087719298246,0.5,unseen,,
-held out: U.S. Geological Survey,sa,TF-IDF LR text only,1903,285,97,0.34035087719298246,0.4554622711254322,0.6083022592673832,unseen,0.9323051948051948,55.0
-held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,1903,285,97,0.34035087719298246,0.32909715204047935,0.4139613950427725,unseen,,
+held out: AmeriCorps,sa,Publisher only,2112,79,39,0.4936708860759494,0.4936708860759494,0.5,unseen,,
+held out: AmeriCorps,sa,TF-IDF LR text only,2112,79,39,0.4936708860759494,0.7284779882121465,0.7455128205128205,unseen,1.0,12.0
+held out: AmeriCorps,sa,TF-IDF LR text + metadata,2112,79,39,0.4936708860759494,0.8743129116109319,0.8493589743589742,unseen,,
+held out: Centers for Disease Control and Prevention,sa,Publisher only,843,1348,668,0.49554896142433236,0.49554896142433236,0.5,unseen,,
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,843,1348,668,0.49554896142433236,0.5807893384412001,0.607847173300458,unseen,0.9790687148290597,283.0
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,843,1348,668,0.49554896142433236,0.5325351105978022,0.49566748855230713,unseen,,
+held out: Department of Veterans Affairs,sa,Publisher only,1999,192,95,0.4947916666666667,0.4947916666666667,0.5,unseen,,
+held out: Department of Veterans Affairs,sa,TF-IDF LR text only,1999,192,95,0.4947916666666667,0.6493660549403784,0.45648399348887686,unseen,0.9239455404703083,39.0
+held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,1999,192,95,0.4947916666666667,0.6393975210811556,0.4937059142702117,unseen,,
+held out: Office of Enterprise Data and Analytics,sa,Publisher only,2102,89,44,0.4943820224719101,0.4943820224719101,0.5,unseen,,
+held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text only,2102,89,44,0.4943820224719101,0.5556036120036166,0.5535353535353535,unseen,0.9391555204055205,19.0
+held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text + metadata,2102,89,44,0.4943820224719101,0.6125888439101985,0.6424242424242425,unseen,,
+held out: U.S. Geological Survey,sa,Publisher only,1995,196,97,0.49489795918367346,0.49489795918367346,0.5,unseen,,
+held out: U.S. Geological Survey,sa,TF-IDF LR text only,1995,196,97,0.49489795918367346,0.5575556593006222,0.5437883994585025,unseen,0.9783111625216885,31.0
+held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,1995,196,97,0.49489795918367346,0.42039214245520934,0.35540976778090183,unseen,,

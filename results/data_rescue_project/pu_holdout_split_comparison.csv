@@ -1,0 +1,5 @@
+holdout,n,mean,median,share_gt_0.60,n_below_0.35,mode
+series-grouped holdout (headline),209,0.906489,0.992252,0.918660,11,FULL
+random 80/20 holdout (comparison),220,0.887919,0.987172,0.886364,14,FULL
+"  random holdout, series also among training positives",74,0.987077,0.992922,1.000000,0,FULL
+"  random holdout, series not among training positives",146,0.837660,0.981383,0.828767,14,FULL
