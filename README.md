@@ -245,7 +245,7 @@ Details in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
 
 ## Data sources and terms
 
-The MIT licence (see [License](#license)) covers the code and documentation. The data files in this repository come
+The MIT licence (see [License](#license)) covers the code and documentation; our own data and results are CC BY 4.0. The data files in this repository come
 from, or are derived from, the sources below, and keep those sources' terms. Full references are in the paper.
 
 | Source | Used for | Terms |
@@ -261,7 +261,14 @@ from, or are derived from, the sources below, and keep those sources' terms. Ful
 ## License
 
 The code is released under the [MIT License](LICENSE), copyright (c) 2026 Maja Murawka and the University of
-Amsterdam. Data files keep the terms of their sources (see [Data sources and terms](#data-sources-and-terms)).
+Amsterdam.
+
+The data and results this project produces (the snapshot pools and labels in `data_rescue_project/00_data/snapshots/`,
+the tables in `results/` and the figures) are released under the
+[Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/),
+copyright (c) 2026 Maja Murawka and the University of Amsterdam. This covers our own contribution (selection,
+labelling, derived values); the third-party content in these files keeps its sources' terms (see
+[Data sources and terms](#data-sources-and-terms)). Please cite the paper when you use them.
 
 ## Relation to the February 2026 analysis
 
