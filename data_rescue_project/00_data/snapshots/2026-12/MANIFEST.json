@@ -1,0 +1,466 @@
+{
+ "snapshot": "2026-12",
+ "pool_schema_version": 4,
+ "created_utc": "2026-12-20T17:35:55+00:00",
+ "built_by": [
+  "data_rescue_project/05a_catalog_snapshot.ipynb",
+  "data_rescue_project/05b_snapshot_pools.ipynb"
+ ],
+ "crawl": {
+  "db_file": "data_rescue_project/00_data/datagov_catalog.duckdb",
+  "db_sha256": "40bb82fb3b00a7203436e00d89abd70f2ce42b007cb04d0a52d82b7008424da2",
+  "db_bytes": 859320320,
+  "runs": [
+   {
+    "run_id": "20261219T105951-p1-640976",
+    "pass_no": 1,
+    "started_utc": "2026-12-19 10:59:51.697368",
+    "finished_utc": "2026-12-19 11:21:30.529454",
+    "minutes": 21.6472014333,
+    "n_pages": 525,
+    "n_records": 524887,
+    "stats_before_datasets": 524887,
+    "stats_after_datasets": 524887,
+    "stats_before_with_is_part_of": 184032
+   },
+   {
+    "run_id": "20261219T112130-p2-c0d100",
+    "pass_no": 2,
+    "started_utc": "2026-12-19 11:21:30.546649",
+    "finished_utc": "2026-12-19 11:34:42.667937",
+    "minutes": 13.2020214667,
+    "n_pages": 525,
+    "n_records": 524887,
+    "stats_before_datasets": 524887,
+    "stats_after_datasets": 524887,
+    "stats_before_with_is_part_of": 184032
+   }
+  ],
+  "drift": {
+   "complete_passes": 2,
+   "unique_slugs": 524887,
+   "slugs_by_passes_seen": {
+    "2": 524887
+   },
+   "slugs_not_in_every_pass": 0,
+   "dup_rows_within_pass": 0
+  },
+  "catalogue_records": 524887,
+  "feb_2026_records": 514352,
+  "script": "scripts/fetch_datagov_catalog.py",
+  "endpoint": "https://catalog.data.gov/api/v1/search (per_page=1000, no query, cursor)"
+ },
+ "feb_2026_comparison": [
+  {
+   "set": "positives (02_03, frozen)",
+   "n": 1313,
+   "by_identifier": 1083,
+   "by_slug": 32,
+   "by_title_norm": 15,
+   "ambiguous_title": 0,
+   "not_found": 178,
+   "slug_unchanged": 282,
+   "still_listed_share": 0.860624524,
+   "slug_unchanged_share": 0.2147753237
+  },
+  {
+   "set": "broad negatives (05_broad_nb)",
+   "n": 1299,
+   "by_identifier": 515,
+   "by_slug": 572,
+   "by_title_norm": 3,
+   "ambiguous_title": 0,
+   "not_found": 209,
+   "slug_unchanged": 962,
+   "still_listed_share": 0.8391070054,
+   "slug_unchanged_share": 0.740569669
+  },
+  {
+   "set": "SA negatives (05_sa)",
+   "n": 1201,
+   "by_identifier": 839,
+   "by_slug": 78,
+   "by_title_norm": 12,
+   "ambiguous_title": 1,
+   "not_found": 256,
+   "slug_unchanged": 551,
+   "still_listed_share": 0.7735220649,
+   "slug_unchanged_share": 0.4587843464
+  },
+  {
+   "set": "non-federal candidates (05_c0_nonfed_nb)",
+   "n": 14016,
+   "by_identifier": 12454,
+   "by_slug": 544,
+   "by_title_norm": 18,
+   "ambiguous_title": 1,
+   "not_found": 993,
+   "slug_unchanged": 12992,
+   "still_listed_share": 0.928652968,
+   "slug_unchanged_share": 0.9269406393
+  }
+ ],
+ "positives": {
+  "frozen_positives": 1313,
+  "by_key": {
+   "identifier": 1083,
+   "not_found": 178,
+   "slug": 32,
+   "title_norm": 15,
+   "title_other_org": 5
+  },
+  "relocated": 1130,
+  "dropped_by_reason": {
+   "kept": 1096,
+   "not relocated (not_found)": 178,
+   "C1: access_level non-public": 16,
+   "C1: access_level (empty)": 13,
+   "not relocated (title_other_org)": 5,
+   "C2: type data_series": 4,
+   "C1: access_level restricted public": 1
+  },
+  "modelling_positives": 1096,
+  "not_found_by_publisher": {
+   "HIFLD": 145,
+   "Centers for Disease Control and Prevention": 8,
+   "Department of Veterans Affairs": 6,
+   "Federal Housing Finance Agency": 6,
+   "Bureau of Transportation Statistics": 3,
+   "U.S. Department of Housing and Urban Development": 3,
+   "Centers for Disease Control and Prevention, Department of Health & Human Services": 2,
+   "National Renewable Energy Laboratory": 2,
+   "U.S. Consumer Product Safety Commission": 2,
+   "Agency for Healthcare Research and Quality, Department of Health & Human Services": 1,
+   "Energy Information Administration (EIA)": 1,
+   "Office of Economic Impact & Diversity US Department of Energy": 1,
+   "Substance Abuse & Mental Health Services Administration": 1,
+   "Substance Abuse and Mental Health Services Administration": 1,
+   "U.S. Environmental Protection Agency": 1
+  },
+  "frozen_file": "data_rescue_project/00_data/02_03_drp_in_dgf_formodeling.parquet"
+ },
+ "decisions": {
+  "C1_public_only": true,
+  "C2_type_dataset_only": true,
+  "C3_exclude_children": false,
+  "C3_exclude_same_series_and_collection_from_negatives": true,
+  "access_level_model_column": "catalogue access_level (normalised), not raw DCAT accessLevel"
+ },
+ "funnel": [
+  {
+   "step": "catalogue (unique slugs)",
+   "records": 524887,
+   "note": "T1: EO 14168 notice stripped from 24 records (22 positives)"
+  },
+  {
+   "step": "C2 type == dataset",
+   "records": 524303,
+   "note": ""
+  },
+  {
+   "step": "C1 access_level == public",
+   "records": 292461,
+   "note": ""
+  },
+  {
+   "step": "C3 collection children kept (decision 05a)",
+   "records": 292461,
+   "note": "24,051 children"
+  },
+  {
+   "step": "not a positive, no shared identifier / slug / title",
+   "records": 291110,
+   "note": "1,351 removed: 1,096 modelling positives + 255 sharing a key"
+  },
+  {
+   "step": "C3 near-dedup (title topic + TF-IDF cosine 0.7)",
+   "records": 168071,
+   "note": ""
+  },
+  {
+   "step": "C3 negatives: not same series / collection as a positive",
+   "records": 167978,
+   "note": ""
+  },
+  {
+   "step": "broad: no flagged word in title or description",
+   "records": 119175,
+   "note": ""
+  },
+  {
+   "step": "broad pool negatives (sampled)",
+   "records": 1096,
+   "note": ""
+  },
+  {
+   "step": "same-agency positives: CDC excluded (schema 4)",
+   "records": 428,
+   "note": "668 CDC positives excluded of 1096"
+  },
+  {
+   "step": "same-agency negative candidates: CDC excluded (schema 4)",
+   "records": 166077,
+   "note": "1901 CDC candidates excluded"
+  },
+  {
+   "step": "same-agency pool negatives (sampled)",
+   "records": 428,
+   "note": "374 matched per (agency, string), 28 + 26 top-up"
+  },
+  {
+   "step": "broad pool (positives + negatives)",
+   "records": 2192,
+   "note": ""
+  },
+  {
+   "step": "same-agency pool (positives + negatives)",
+   "records": 856,
+   "note": ""
+  },
+  {
+   "step": "PU unlabeled pool",
+   "records": 168071,
+   "note": "T1: 2 records had the EO 14168 notice stripped"
+  }
+ ],
+ "near_dedup": {
+  "code": "psar.catalog.topical_dedup (= 03_deduplication)",
+  "threshold": 0.7,
+  "tfidf": "min_df=2, stop_words='english', on normalize_desc(description)",
+  "group": "title_topic = topicalize_title(normalize_title(title))"
+ },
+ "text_cleaning": {
+  "rule": "psar.catalog.strip_agency_boilerplate (Executive Order 14168 notice)",
+  "pattern": "\\s*Updated\\s+(?:on\\s+)?[^.\\n]{0,40}?,?\\s+to\\s+comply\\s+with\\s+(?:the\\s+)?President[\\u2019'`]?s?\\s+Executive\\s+Order\\s+14168\\.?",
+  "fallback_pattern": "[^.\\n]*\\b(?:Executive\\s+Order|E\\.?O\\.?)\\s+14168\\b[^.\\n]*\\.?",
+  "catalogue_records": 24,
+  "modelling_positives": 22,
+  "broad_pool": 22,
+  "sa_pool": 0,
+  "pu_pool": 2
+ },
+ "sampling": {
+  "seed": 42,
+  "broad": {
+   "n_target": 1096,
+   "positive_nonfederal_share": 0.012773722627737238,
+   "n_federal": 1082,
+   "n_nonfederal": 14,
+   "federal_candidates": 98236,
+   "nonfederal_candidates": 20939
+  },
+  "same_agency": {
+   "key": "agency / stratum",
+   "agencies_with_positives": 37,
+   "strata_with_positives": 58,
+   "matched": 374,
+   "topup_strata_with_positives": 28,
+   "topup_other_strata": 26,
+   "unfilled": 0,
+   "n": 428,
+   "raw_publisher_strings_of_positives": 60,
+   "strata_exactly_balanced": 40,
+   "positives_in_balanced_strata": 244,
+   "abs_imbalance_sum": 108,
+   "sampler": "psar.catalog.sample_sa_stratified",
+   "agency_key": "psar.drp.agency_key",
+   "stratum": "psar.drp.publisher_stratum",
+   "cdc_exclusion": {
+    "rule": "psar.catalog.sa_excluded (psar.drp.is_cdc)",
+    "enabled": true,
+    "positives_before": 1096,
+    "positives_after": 428,
+    "excluded_positives": 668,
+    "candidates_before": 167978,
+    "candidates_after": 166077,
+    "excluded_candidates": 1901
+   }
+  }
+ },
+ "pool_columns_dropped": [
+  "old_identifier",
+  "old_slug",
+  "old_title",
+  "old_publisher",
+  "match_key",
+  "not_found_reason",
+  "n_title_candidates",
+  "kept",
+  "drop_reason",
+  "same_series_as_positive",
+  "same_collection_as_positive",
+  "is_child",
+  "series",
+  "agency",
+  "stratum"
+ ],
+ "pools": {
+  "broad": {
+   "rows": 2192,
+   "positives": 1096,
+   "negatives": 1096,
+   "columns": 77,
+   "split_train_test": [
+    1753,
+    439
+   ]
+  },
+  "sa": {
+   "rows": 856,
+   "positives": 428,
+   "negatives": 428,
+   "columns": 77,
+   "split_train_test": [
+    684,
+    172
+   ]
+  }
+ },
+ "unlabeled_pool": {
+  "rows": 168071,
+  "same_series_as_positive": 64,
+  "same_collection_as_positive": 32,
+  "collection_children": 19629
+ },
+ "keywords": {
+  "module": "psar.keywords.add_flagged_column_vectorized (case-insensitive)",
+  "lists": [
+   "general/data/banned_words_PEN_2604.txt",
+   "general/data/banned_words.txt"
+  ]
+ },
+ "embeddings": {
+  "model": "nomic-ai/nomic-embed-text-v1.5",
+  "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+  "code_model": "nomic-ai/nomic-bert-2048",
+  "code_revision": "7710840340a098cfb869c4f65e87cf2b1b70caca",
+  "prefix": "classification: ",
+  "max_seq_length": 1024,
+  "normalize_embeddings": true,
+  "batch_size": 128,
+  "dtype": "float32",
+  "columns": {
+   "title": "title_embeddings_nomic",
+   "description": "desc_embeddings_nomic"
+  },
+  "device": "mps",
+  "rows_embedded": 2617,
+  "check_vs_feb_2026": [
+   {
+    "field": "title",
+    "n": 256,
+    "cos_mean": 0.9999812105,
+    "cos_min": 0.99963776,
+    "cos_p01": 0.999660254
+   },
+   {
+    "field": "description",
+    "n": 256,
+    "cos_mean": 1.0000158217,
+    "cos_min": 0.9995899497,
+    "cos_p01": 0.9996027677
+   }
+  ]
+ },
+ "feature_audit_max_auc": {
+  "broad:total_flagged_terms_total": 0.7199,
+  "broad:has_flagged_word_total": 0.7199,
+  "broad:avg_repetition": 0.7199,
+  "broad:flagged_ratio": 0.7199,
+  "broad:unique_flagged_words_total": 0.7199,
+  "broad:total_pen_terms_abstract": 0.7012,
+  "broad:has_landing_page": 0.6839,
+  "broad:has_license": 0.6656,
+  "broad:n_keywords": 0.6639,
+  "broad:total_nyt_terms_abstract": 0.6419,
+  "broad:has_periodicity": 0.6141,
+  "broad:desc_length": 0.6096,
+  "broad:desc_word_count": 0.6024,
+  "broad:title_length": 0.5692,
+  "broad:popularity": 0.5564,
+  "broad:org_type": 0.5009,
+  "broad:dcat_access_level": 0.5,
+  "broad:org_type_federal": 0.5,
+  "sa:title_length": 0.5858,
+  "sa:popularity": 0.5817,
+  "sa:has_flagged_word_total": 0.521,
+  "sa:unique_flagged_words_total": 0.5205,
+  "sa:n_keywords": 0.519,
+  "sa:desc_word_count": 0.5155,
+  "sa:total_flagged_terms_total": 0.515,
+  "sa:desc_length": 0.5147,
+  "sa:total_pen_terms_abstract": 0.513,
+  "sa:avg_repetition": 0.5112,
+  "sa:has_periodicity": 0.5105,
+  "sa:flagged_ratio": 0.5094,
+  "sa:has_license": 0.5058,
+  "sa:total_nyt_terms_abstract": 0.5051,
+  "sa:org_type": 0.5036,
+  "sa:org_type_federal": 0.5035,
+  "sa:has_landing_page": 0.5012,
+  "sa:dcat_access_level": 0.5
+ },
+ "files": {
+  "05_broad.parquet": {
+   "bytes": 18261313,
+   "sha256": "515be4fd660e74cf1c699b073863d4229e74c4317b4aa52d26cc08516aa24914"
+  },
+  "05_sa.parquet": {
+   "bytes": 7746524,
+   "sha256": "456e985f81d0a694c7db68990c0352fa0ed77fd0b08062ff4b59d9a8b443e6bd"
+  },
+  "05_unlabeled_text.parquet": {
+   "bytes": 60056489,
+   "sha256": "197f6649ed9626068d900f89b130df66954d066e4aec9ad2aefca3c909545c73"
+  },
+  "positives_relocated.parquet": {
+   "bytes": 733916,
+   "sha256": "c2af09dda914ae2fa00ecc3cd5044600a38a43fdafd2d980d999f8a0de209716"
+  },
+  "positives_relocation.csv": {
+   "bytes": 552048,
+   "sha256": "14fe7a642e2635ddb5f93de73d3200b5d9fb44cc36ce76c6d6b0d17e0b4aa453"
+  },
+  "funnel.csv": {
+   "bytes": 1006,
+   "sha256": "840ebb8b8ea5fcc98f0e478599bd7ddc8a95cad8473e5fcc2349c5dbad2b51b7"
+  },
+  "05a_summary.json": {
+   "bytes": 6272,
+   "sha256": "11a09d2c976c9a3bd1dd85aed28a924127a09e96efdd9f71409f59bafe8c04a0"
+  }
+ },
+ "runtime": {
+  "python": "3.12.9",
+  "implementation": "CPython",
+  "platform": "macOS-15.7.9-arm64-arm-64bit",
+  "machine": "arm64"
+ },
+ "package_versions": {
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "xgboost": "3.2.0",
+  "lightgbm": "4.7.0",
+  "optuna": "5.1.0",
+  "duckdb": "2.0.1",
+  "torch": "2.16.0",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "joblib": "1.6.0",
+  "pyarrow": "26.0.1"
+ },
+ "git": {
+  "commit": "5cdaaef7fbdbc716c80db757346dda14cb262c25",
+  "branch": "reproducible",
+  "dirty": false,
+  "code_dirty": false,
+  "code_dirty_files": [],
+  "code_state_at_start": {
+   "commit": "5cdaaef7fbdbc716c80db757346dda14cb262c25",
+   "dirty": false,
+   "dirty_files": []
+  }
+ }
+}

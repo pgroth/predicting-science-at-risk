@@ -1,0 +1,250 @@
+{
+ "snapshot": "2026-12",
+ "crawl": {
+  "db_file": "data_rescue_project/00_data/datagov_catalog.duckdb",
+  "db_sha256": "40bb82fb3b00a7203436e00d89abd70f2ce42b007cb04d0a52d82b7008424da2",
+  "db_bytes": 859320320,
+  "runs": [
+   {
+    "run_id": "20261219T105951-p1-640976",
+    "pass_no": 1,
+    "started_utc": "2026-12-19 10:59:51.697368",
+    "finished_utc": "2026-12-19 11:21:30.529454",
+    "minutes": 21.6472014333,
+    "n_pages": 525,
+    "n_records": 524887,
+    "stats_before_datasets": 524887,
+    "stats_after_datasets": 524887,
+    "stats_before_with_is_part_of": 184032
+   },
+   {
+    "run_id": "20261219T112130-p2-c0d100",
+    "pass_no": 2,
+    "started_utc": "2026-12-19 11:21:30.546649",
+    "finished_utc": "2026-12-19 11:34:42.667937",
+    "minutes": 13.2020214667,
+    "n_pages": 525,
+    "n_records": 524887,
+    "stats_before_datasets": 524887,
+    "stats_after_datasets": 524887,
+    "stats_before_with_is_part_of": 184032
+   }
+  ],
+  "drift": {
+   "complete_passes": 2,
+   "unique_slugs": 524887,
+   "slugs_by_passes_seen": {
+    "2": 524887
+   },
+   "slugs_not_in_every_pass": 0,
+   "dup_rows_within_pass": 0
+  },
+  "catalogue_records": 524887,
+  "feb_2026_records": 514352
+ },
+ "catalogue_profile": {
+  "access_level": {
+   "public": 292669,
+   "non-public": 228442,
+   "restricted public": 2691,
+   "(empty)": 1085
+  },
+  "dcat_access_level_raw": {
+   "non-public": 228302,
+   "public": 187953,
+   "(empty)": 106129,
+   "restricted public": 2503
+  },
+  "is_part_of": {
+   "not a child": 340855,
+   "child (is_part_of set)": 184032
+  },
+  "org_type": {
+   "Federal Government": 481195,
+   "State Government": 26255,
+   "City Government": 13468,
+   "County Government": 3003,
+   "University": 939,
+   "(empty)": 27
+  },
+  "type": {
+   "dataset": 524303,
+   "data_series": 505,
+   "data_service": 79
+  }
+ },
+ "feb_overlap": [
+  {
+   "set": "positives (02_03, frozen)",
+   "n": 1313,
+   "by_identifier": 1083,
+   "by_slug": 32,
+   "by_title_norm": 15,
+   "ambiguous_title": 0,
+   "not_found": 178,
+   "slug_unchanged": 282,
+   "still_listed_share": 0.860624524,
+   "slug_unchanged_share": 0.2147753237
+  },
+  {
+   "set": "broad negatives (05_broad_nb)",
+   "n": 1299,
+   "by_identifier": 515,
+   "by_slug": 572,
+   "by_title_norm": 3,
+   "ambiguous_title": 0,
+   "not_found": 209,
+   "slug_unchanged": 962,
+   "still_listed_share": 0.8391070054,
+   "slug_unchanged_share": 0.740569669
+  },
+  {
+   "set": "SA negatives (05_sa)",
+   "n": 1201,
+   "by_identifier": 839,
+   "by_slug": 78,
+   "by_title_norm": 12,
+   "ambiguous_title": 1,
+   "not_found": 256,
+   "slug_unchanged": 551,
+   "still_listed_share": 0.7735220649,
+   "slug_unchanged_share": 0.4587843464
+  },
+  {
+   "set": "non-federal candidates (05_c0_nonfed_nb)",
+   "n": 14016,
+   "by_identifier": 12454,
+   "by_slug": 544,
+   "by_title_norm": 18,
+   "ambiguous_title": 1,
+   "not_found": 993,
+   "slug_unchanged": 12992,
+   "still_listed_share": 0.928652968,
+   "slug_unchanged_share": 0.9269406393
+  }
+ ],
+ "relocation": {
+  "frozen_positives": 1313,
+  "by_key": {
+   "identifier": 1083,
+   "not_found": 178,
+   "slug": 32,
+   "title_norm": 15,
+   "title_other_org": 5
+  },
+  "relocated": 1130,
+  "dropped_by_reason": {
+   "kept": 1096,
+   "not relocated (not_found)": 178,
+   "C1: access_level non-public": 16,
+   "C1: access_level (empty)": 13,
+   "not relocated (title_other_org)": 5,
+   "C2: type data_series": 4,
+   "C1: access_level restricted public": 1
+  },
+  "modelling_positives": 1096,
+  "not_found_by_publisher": {
+   "HIFLD": 145,
+   "Centers for Disease Control and Prevention": 8,
+   "Department of Veterans Affairs": 6,
+   "Federal Housing Finance Agency": 6,
+   "Bureau of Transportation Statistics": 3,
+   "U.S. Department of Housing and Urban Development": 3,
+   "Centers for Disease Control and Prevention, Department of Health & Human Services": 2,
+   "National Renewable Energy Laboratory": 2,
+   "U.S. Consumer Product Safety Commission": 2,
+   "Agency for Healthcare Research and Quality, Department of Health & Human Services": 1,
+   "Energy Information Administration (EIA)": 1,
+   "Office of Economic Impact & Diversity US Department of Energy": 1,
+   "Substance Abuse & Mental Health Services Administration": 1,
+   "Substance Abuse and Mental Health Services Administration": 1,
+   "U.S. Environmental Protection Agency": 1
+  }
+ },
+ "decisions": {
+  "C1_public_only": true,
+  "C2_type_dataset_only": true,
+  "C3_exclude_children": false,
+  "C3_exclude_same_series_and_collection_from_negatives": true,
+  "access_level_model_column": "catalogue access_level (normalised), not raw DCAT accessLevel"
+ },
+ "evidence": [
+  {
+   "correction": "C1",
+   "quantity": "positives non-public or no access level (relocated)",
+   "n": 30,
+   "of": 1130,
+   "share": 0.0265486726
+  },
+  {
+   "correction": "C1",
+   "quantity": "catalogue records not public",
+   "n": 232218,
+   "of": 524887,
+   "share": 0.4424152246
+  },
+  {
+   "correction": "C1",
+   "quantity": "Feb broad pool: negatives non-public",
+   "n": 770,
+   "of": 1313,
+   "share": 0.5864432597
+  },
+  {
+   "correction": "C1",
+   "quantity": "Feb broad pool: positives non-public",
+   "n": 23,
+   "of": 1313,
+   "share": 0.0175171363
+  },
+  {
+   "correction": "C1",
+   "quantity": "access level AUC, provisional broad pool without filters (x1000)",
+   "n": 735,
+   "of": 1000,
+   "share": 0.735
+  },
+  {
+   "correction": "C2",
+   "quantity": "positives with type != dataset (relocated)",
+   "n": 4,
+   "of": 1130,
+   "share": 0.003539823
+  },
+  {
+   "correction": "C2",
+   "quantity": "catalogue records with type != dataset",
+   "n": 584,
+   "of": 524887,
+   "share": 0.0011126204
+  },
+  {
+   "correction": "C3",
+   "quantity": "collection children among relocated positives",
+   "n": 65,
+   "of": 1130,
+   "share": 0.0575221239
+  },
+  {
+   "correction": "C3",
+   "quantity": "collection children among public catalogue datasets",
+   "n": 24051,
+   "of": 292461,
+   "share": 0.0822366059
+  },
+  {
+   "correction": "C3",
+   "quantity": "public non-positive datasets in a positive's series",
+   "n": 238,
+   "of": 291110,
+   "share": 0.0008175604
+  },
+  {
+   "correction": "C3",
+   "quantity": "public non-positive datasets in a positive's collection",
+   "n": 53,
+   "of": 291110,
+   "share": 0.0001820618
+  }
+ ]
+}
