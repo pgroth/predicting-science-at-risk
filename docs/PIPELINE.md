@@ -517,8 +517,10 @@ split with seed 42.
 - **Outputs: figures.** `drp_broad_shap_groups`.
 - **Flags.** `RUN_OPTUNA` is False on 2026-02 (refit the stored paper parameters). On other snapshots it is True only
   while `config/drp_broad_optuna_best_params_<snapshot>.json` is missing; `PSAR_RUN_OPTUNA=1|0` forces it. The
-  2026-12 search: TPE seed 42, 30 trials per family × condition, pruning (MedianPruner), 30 studies in 5 worker
-  processes (DECISIONS D51). A forced 2026-02 search uses the original settings (XGBoost 80 trials, others 20).
+  2026-12 search: TPE seed 42, `TUNE_TRIALS` trials per family × condition (default 15 from 20 Dec 2026,
+  `psar.models.DEFAULT_TUNE_TRIALS`; `PSAR_TUNE_TRIALS=30` or `make drp-broad TUNE_TRIALS=30` restores the 30 trials
+  of the pool-schema 1-3 searches; `*_optuna_summary.csv` records the count used), pruning (MedianPruner), 30
+  studies in 5 worker processes (DECISIONS D51). A forced 2026-02 search uses the original settings (XGBoost 80 trials, others 20).
 - **"Best family" rows** pick the family with the highest CV AUC-PR on the training split
   (`psar.evaluation.best_family`), not the highest test score. The `paper_*` columns and the "max |test − paper|"
   check are written only on 2026-02.
@@ -550,8 +552,12 @@ split with seed 42.
 - **Flags.** `RUN_OPTUNA` as in 06_01 (automatic per snapshot; `FORCE_RETUNE` / `PSAR_RUN_OPTUNA`). On 2026-12 the
   30 studies run in `TUNE_WORKERS` = 2 processes with `TRIAL_JOBS` = 3 concurrent trials each
   (`run_optuna(trial_n_jobs=3)`; DECISIONS D66). A forced 2026-02 search runs 80 trials per family and condition.
-- **Identity baselines.** On 2026-12 the primary key is the agency (`psar.drp.agency_key`), with the raw publisher
-  string as a secondary row; on 2026-02 the raw string, as published. "Best family" rows are chosen by CV AUC-PR.
+- **Identity baselines.** On 2026-12 the publisher baselines are the agency (`psar.drp.agency_key`), the
+  normalised publisher string (`psar.drp.publisher_stratum`, "Publisher (normalised string) only", the primary
+  publisher baseline) and the raw string (secondary); on 2026-02 the raw string, as published.
+- **SA pool without the CDC (pool schema 4).** From 20 Dec 2026 the 2026-12 SA pool is defined without CDC records
+  (`psar.catalog.SA_EXCLUDE_CDC`, 05b); the CDC-specific parts of 07 and 09 are skipped for the SA pool with a
+  printed note and kept for the broad pool. "Best family" rows are chosen by CV AUC-PR.
 - **Runtime.** 2026-02: about 15-20 minutes on an idle laptop (about 70 minutes under heavy load). 2026-12: about 1 h
   with the stored parameters (estimate); the run with the search on the schema-3 pool took 11.1 h on a heavily
   loaded machine (search 587.2 min wall, 19.2 h summed over studies). Trial threads sped up XGBoost but slowed

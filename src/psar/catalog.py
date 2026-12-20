@@ -20,7 +20,8 @@ snapshot was):
   current, case-insensitive :func:`psar.keywords.add_flagged_column_vectorized` (correction C4).
 * :func:`sample_sa`: the same-agency sampling of ``05_negativeclass`` (distribution-matched part + proportional
   top-up), unchanged. The 2026-12 build uses :func:`sample_sa_stratified` instead (matched per publisher stratum
-  inside each agency, pool schema 3).
+  inside each agency, pool schema 3), on positives and candidates without the CDC (:data:`SA_EXCLUDE_CDC`, pool
+  schema 4).
 * Embedding settings of ``04_embeddings`` (:data:`EMBED_SETTINGS`).
 """
 from __future__ import annotations
@@ -59,11 +60,35 @@ POOL_BOOKKEEPING_COLS = RELOCATION_COLS + ["not_found_reason", "n_title_candidat
                                            "same_series_as_positive", "same_collection_as_positive", "is_child",
                                            "series", "agency", "stratum"]
 """Label-only or build-only columns that must not be in ``05_broad.parquet`` / ``05_sa.parquet``."""
-POOL_SCHEMA_VERSION = 3
+POOL_SCHEMA_VERSION = 4
 """Version of the pool files written by 05b (``MANIFEST.json`` ``pool_schema_version``). 2: bookkeeping columns
 dropped, EO 14168 notices stripped, same-agency negatives per agency key, order-independent relocation and dedup.
 3: same-agency negatives matched per publisher stratum inside each agency (:func:`sample_sa_stratified`), agency key
-with VA / single-agency organisations merged (:func:`psar.drp.agency_key` rule 3)."""
+with VA / single-agency organisations merged (:func:`psar.drp.agency_key` rule 3). 4: the same-agency pool excludes
+the CDC, positives and negatives (:data:`SA_EXCLUDE_CDC`, :func:`sa_excluded`); broad and PU pools unchanged."""
+
+SA_EXCLUDE_CDC = True
+"""Same-agency (SA) pool definition from pool schema 4 (author decision, 20 Dec 2026): CDC records
+(:func:`psar.drp.is_cdc`) are excluded from the SA pool, both the positives and the negative candidates. The broad
+pool and the PU (unlabeled) pool keep the CDC.
+
+Rationale: the rescue took the CDC's data.gov accounts almost whole, so the CDC cannot be matched within agency and
+publisher string. In the schema-3 SA pool the CDC's 668 positives were matched by only 316 negatives with the same
+(agency, publisher string); the other 352 were topped up inside the CDC, 318 of them from NCHS, which pulled in 438
+NCHS single-file FTP stubs (ftp.cdc.gov "Nat2022us", "Table121"; no positive is of this type), and several CDC
+publisher strings remained almost pure positives (wja0@cdc.gov 100 / 2, aso7@cdc.gov 101 / 18), so the raw string
+separated the classes. Without the CDC every remaining agency is matched within agency and the SA pool controls for
+agency as intended. The CDC is analysed in the broad pool (09: CDC removed / CDC share) and in the PU analysis.
+Only re-crawled snapshots (05b) apply this; the paper snapshot 2026-02 is not rebuilt."""
+
+
+def sa_excluded(df: pd.DataFrame) -> pd.Series:
+    """Records excluded from the same-agency pool (:data:`SA_EXCLUDE_CDC`): :func:`psar.drp.is_cdc`, or all False
+    when the exclusion is switched off."""
+    from .drp import is_cdc   # local import: psar.drp imports psar.models; keep psar.catalog import-light
+    if not SA_EXCLUDE_CDC:
+        return pd.Series(False, index=df.index, name="sa_excluded")
+    return is_cdc(df).rename("sa_excluded")
 
 EO_14168_RE = (r"\s*Updated\s+(?:on\s+)?[^.\n]{0,40}?,?\s+to\s+comply\s+with\s+(?:the\s+)?President[\u2019'`]?s?\s+"
                r"Executive\s+Order\s+14168\.?")

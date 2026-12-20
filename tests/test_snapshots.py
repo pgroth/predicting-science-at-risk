@@ -244,3 +244,15 @@ def test_run_optuna_parallel_and_pruning(toy):
     assert len(st.trials) == 12
     assert states <= {optuna.trial.TrialState.COMPLETE, optuna.trial.TrialState.PRUNED}
     assert 0 < st.best_value <= 1
+
+
+def test_tune_trials_default_and_env(monkeypatch):
+    monkeypatch.delenv(models.TUNE_TRIALS_ENV, raising=False)
+    assert models.DEFAULT_TUNE_TRIALS == 15 and models.tune_trials() == 15
+    monkeypatch.setenv(models.TUNE_TRIALS_ENV, "30")
+    assert models.tune_trials() == 30
+    monkeypatch.setenv(models.TUNE_TRIALS_ENV, "0")
+    with pytest.raises(ValueError):
+        models.tune_trials()
+    # the paper-snapshot trial counts are unchanged
+    assert models.N_TRIALS["drp_sa"]["XGBoost"] == 80 and models.N_TRIALS["drp_broad"]["LightGBM"] == 20

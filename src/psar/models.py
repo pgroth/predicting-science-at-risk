@@ -34,6 +34,7 @@ unpromising trials with ``MedianPruner(n_startup_trials=5, n_warmup_steps=1)`` (
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Callable
@@ -72,6 +73,26 @@ N_TRIALS = {
 """Optuna trials per family as run in 04_modeling (cells 104-120), 06_01 (cells 55-67), 06_02 (cells 54-66).
 CatBoost was only searched on the ``Metadata`` and ``Text+Meta Emb`` conditions and was interrupted in both
 DRP notebooks."""
+
+DEFAULT_TUNE_TRIALS = 15
+"""Default Optuna trials per family x condition for the searches on re-crawled DRP snapshots (06_01 / 06_02
+``TUNE_TRIALS``; author decision of 20 Dec 2026, after the 30-trial searches of pool schemas 1-3 took 5-11 h per
+pool). Override with the environment variable ``PSAR_TUNE_TRIALS`` (e.g. ``PSAR_TUNE_TRIALS=30``, the setting of
+the schema 1-3 searches; ``make drp-broad TUNE_TRIALS=30``), see :func:`tune_trials`. The paper snapshot (2026-02)
+does not use this value (:data:`N_TRIALS`)."""
+TUNE_TRIALS_ENV = "PSAR_TUNE_TRIALS"
+
+
+def tune_trials(default: int = DEFAULT_TUNE_TRIALS) -> int:
+    """Optuna trials per study for re-crawled snapshots: ``$PSAR_TUNE_TRIALS`` if set, else ``default`` (15)."""
+    v = os.environ.get(TUNE_TRIALS_ENV, "").strip()
+    if not v:
+        return default
+    n = int(v)
+    if n < 1:
+        raise ValueError(f"{TUNE_TRIALS_ENV} must be a positive integer, got {v!r}")
+    return n
+
 
 SEARCH_SPACES = {
     "XGBoost": {"max_depth": ("int", 3, 10), "learning_rate": ("float_log", 0.01, 0.3),

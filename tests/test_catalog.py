@@ -274,3 +274,76 @@ def test_code_state_reports_commit():
     st = C.code_state()
     assert set(st) == {"commit", "dirty", "dirty_files"}
     assert isinstance(st["dirty_files"], list)
+
+
+# ----------------------------------------------------------------------------- pool schema 4: SA pool without CDC
+BROAD_2026_12_FINGERPRINT = "feb6b773dafafa041c1d41d6ef205ddb00ca5c5294e9ca6cdb80c3d1fef87c64"
+"""sha256 over the non-embedding columns of the 2026-12 broad pool (pool schema 3 build, 20 Dec 2026). Schema 4 only
+changes the same-agency pool, so the rebuilt broad pool must keep it (embeddings may differ in the last bits: the
+embedding batches change with the SA records)."""
+BROAD_2026_12_NEG_SLUGS_SHA = "2bd1189a970cf2f531613020101b4df41c72ef09707d96c9581c842374642daf"
+"""sha256 of the sorted broad negative slugs (newline-joined) of the same build."""
+
+
+def _fingerprint(df):
+    import hashlib
+    h = hashlib.sha256()
+    for c in [c for c in df.columns if c not in drp.EMB_COLS]:
+        h.update(c.encode())
+        h.update("\x1f".join(df[c].astype(str)).encode())
+    return h.hexdigest()
+
+
+def test_sa_excluded_is_cdc_and_can_be_switched_off(monkeypatch):
+    df = _frame([
+        ("Centers for Disease Control and Prevention", HHS, "x1", "", ["009:20"]),
+        ("National Center for Health Statistics (NCHS)", HHS, "ftp://ftp.cdc.gov/pub/x", "", []),
+        ("Department of Veterans Affairs", "Department of Veterans Affairs", "j", "", ["029:25"]),
+        ("Office of Enterprise Data and Analytics (OEDA)", HHS, "https://data.cms.gov/x", "", ["009:38"]),
+    ])
+    assert C.SA_EXCLUDE_CDC is True and C.POOL_SCHEMA_VERSION == 4
+    assert C.sa_excluded(df).tolist() == [True, True, False, False]
+    assert C.sa_excluded(df).equals(drp.is_cdc(df).rename("sa_excluded"))
+    monkeypatch.setattr(C, "SA_EXCLUDE_CDC", False)
+    assert not C.sa_excluded(df).any()
+
+
+def test_sa_sampler_without_cdc_keeps_other_agencies_draws():
+    """Excluding one agency (the CDC) before sampling leaves the other agencies' negatives unchanged: the sampler
+    draws per (agency, stratum), so schema 4's non-CDC negatives are schema 3's."""
+    rng = np.random.default_rng(0)
+    pos = pd.DataFrame({"agency": ["CDC"] * 5 + ["A"] * 4 + ["B"] * 3,
+                        "stratum": ["c1"] * 3 + ["c2"] * 2 + ["a1"] * 3 + ["a2"] + ["b"] * 3})
+    cands = pd.DataFrame({"agency": rng.choice(["CDC", "A", "B"], 60), "stratum": rng.choice(["c1", "a1", "a2", "b"], 60)})
+    cands["slug"] = [f"c{i}" for i in range(len(cands))]
+    full, _, _ = C.sample_sa_stratified(cands, pos)
+    sub, info, _ = C.sample_sa_stratified(cands[cands.agency != "CDC"], pos[pos.agency != "CDC"])
+    assert set(sub.slug) == set(full.loc[full.agency != "CDC", "slug"])
+    assert "CDC" not in set(sub.agency) and info["agencies_with_positives"] == 2
+
+
+@pytest.mark.skipif(not drp.pool_path("broad", NEW).is_file(), reason="2026-12 pools not built yet")
+def test_broad_pool_unchanged_by_schema_4():
+    df = pd.read_parquet(drp.pool_path("broad", NEW))
+    import hashlib
+    neg = sorted(df.loc[df["label"] == 0, "slug"])
+    assert hashlib.sha256("\n".join(neg).encode()).hexdigest() == BROAD_2026_12_NEG_SLUGS_SHA
+    assert _fingerprint(df) == BROAD_2026_12_FINGERPRINT
+
+
+@pytest.mark.skipif(_manifest().get("pool_schema_version", 1) < 4,
+                    reason="2026-12 pools built before pool schema 4 (rebuild with `make drp-snapshot`)")
+def test_sa_pool_has_no_cdc_and_manifest_records_exclusion():
+    sa = pd.read_parquet(drp.pool_path("sa", NEW))
+    broad = pd.read_parquet(drp.pool_path("broad", NEW))
+    assert not drp.is_cdc(sa).any()
+    ex = _manifest()["sampling"]["same_agency"]["cdc_exclusion"]
+    n_cdc_pos = int(drp.is_cdc(broad[broad["label"] == 1]).sum())
+    assert ex["positives_before"] == int((broad["label"] == 1).sum())
+    assert ex["excluded_positives"] == n_cdc_pos > 0
+    assert ex["positives_after"] == int((sa["label"] == 1).sum()) == ex["positives_before"] - n_cdc_pos
+    # every remaining agency is balanced, and the positives are the broad positives without the CDC
+    pos_b = broad[(broad["label"] == 1) & ~drp.is_cdc(broad)]
+    assert set(sa.loc[sa["label"] == 1, "slug"]) == set(pos_b["slug"])
+    counts = sa.assign(agency=drp.agency_key(sa)).groupby(["agency", "label"]).size().unstack(fill_value=0)
+    assert (counts[0] == counts[1]).all()

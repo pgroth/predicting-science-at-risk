@@ -88,6 +88,15 @@ def both(section, metric, pool_, name, col, note="", **where):
         f"{name}.csv", note)
 
 
+def optuna_trials(pool):
+    """Optuna trials per study of the stored 2026-12 parameters (``<pool>_optuna_summary.csv``)."""
+    df = read(NEW, f"{pool}_optuna_summary")
+    if df is None or "n_trials" not in df.columns:
+        return "?"
+    n = sorted(set(int(v) for v in df["n_trials"].dropna()))
+    return "/".join(map(str, n)) if n else "?"
+
+
 def ds(pool):
     return f"DRP {pool}"
 
@@ -156,6 +165,11 @@ def modelling():
              "PRIMARY. 2026-12: psar.drp.agency_key (CDC, FEMA, AmeriCorps, NASA fragments merged); "
              "2026-02: the raw publisher string, as published",
              dataset=ds(pool), baseline="Publisher (agency) only")
+        add(S, "Publisher (normalised string) only", pool,
+            pick(OLD, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher (agency) only"),
+            pick(NEW, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher (normalised string) only"),
+            "identity_baselines.csv", "PRIMARY publisher baseline: psar.drp.publisher_stratum (normalised, case-folded "
+            "publisher string; 2026-02 column = the agency row)")
         add(S, "Publisher string (raw) only", pool,
             pick(OLD, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher (agency) only"),
             pick(NEW, "identity_baselines", "test_aucpr", dataset=ds(pool), baseline="Publisher string (raw) only"),
@@ -171,7 +185,7 @@ def modelling():
             add(S, cond, pool, best[OLD]["test_aucpr"], best[NEW]["test_aucpr"], f"{pool}_model_comparison.csv",
                 f"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): "
                 f"2026-02 {best[OLD]['model']}; 2026-12 {best[NEW]['model']} "
-                "(2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)")
+                f"(2026-02: stored GPU-searched parameters; 2026-12: re-tuned, {optuna_trials(pool)} Optuna trials)")
 
     S = "SHAP group share (%)"
     for pool in ("broad", "sa"):
@@ -208,8 +222,11 @@ def robustness():
     S = "CDC (test AUC-PR)"
     for pool, analyses in (("broad", ("CDC removed",)), ("sa", ("CDC removed", "train without CDC, test on CDC"))):
         for an in analyses:
+            note = "2026-12: CDC = merged agency key (09)"
+            if pool == "sa":
+                note += "; from pool schema 4 the 2026-12 SA pool is defined without the CDC (not computed)"
             both(S, f"{an}: TF-IDF LR text only", pool, "cdc_removed", "aucpr",
-                 "2026-12: CDC = merged agency key (09)", analysis=an, pool=pool, model="TF-IDF LR text only")
+                 note, analysis=an, pool=pool, model="TF-IDF LR text only")
             both(S, f"{an}: chance", pool, "cdc_removed", "test_prevalence",
                  analysis=an, pool=pool, model="TF-IDF LR text only")
 
