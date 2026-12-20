@@ -132,6 +132,30 @@ AGENCY_PUBLISHER_RE = {
 }
 """Publisher-string patterns of the merged agencies (records without the bureau code)."""
 _HHS_RE = r"health (?:&|and) human services"
+UMBRELLA_ORGS = frozenset({
+    "Department of the Interior", "U.S. Department of Health & Human Services", "Department of Commerce",
+    "National Oceanic and Atmospheric Administration, Department of Commerce", "Department of Energy",
+    "Department of Agriculture", "Department of Education", "Department of Transportation", "Department of Justice",
+    "Department of Labor", "Department of Homeland Security", "Department of the Treasury", "Department of State",
+    "Department of Defense", "Department of Housing and Urban Development", "Federal Geographic Data Committee",
+})
+"""Federal data.gov organisations (``org_name``) whose records are NOT merged into one agency key (rule 3 of
+:func:`agency_key`): cabinet departments with several distinct bureaus / administrations (Interior = USGS, NPS, FWS,
+BLM, ...; HHS = CDC, CMS, SAMHSA, ...; Transportation = BTS, FHWA, FRA, ...; Energy = EIA, national laboratories and
+universities; HUD is kept conservatively) and harvest aggregators whose records name other publishers (FGDC; NOAA,
+whose organisation carries IOOS partners such as TAMU or Axiom Data Science). Their records keep the publisher-string
+key. The Department of Veterans Affairs is deliberately NOT listed: its sub-units (National Center for Veterans
+Analysis and Statistics = "State Summaries Review Team", National Center for PTSD) are offices of one agency."""
+ORG_AGENCY_ALIASES = {
+    "U.S. Department of Labor Bureau of Labor Statistics": "Bureau of Labor Statistics",
+    "U.S. Census Bureau, Department of Commerce": "U.S. Census Bureau",
+}
+"""Agency-key names of organisations whose data.gov ``org_name`` differs from the publisher string used for the same
+agency under an umbrella organisation (so both map to one key)."""
+GENERIC_PUBLISHER_RE = (r"^(?:office of the (?:secretary|director|administrator|chief [a-z ]*officer)|unspecified|"
+                        r"not applicable|n/?a|none|unknown|)$")
+"""Publisher strings that do not name an agency (they occur under several organisations): qualified with the
+organisation, e.g. "Office of the Secretary (Department of Education)"."""
 
 
 def _bureau_codes(df: pd.DataFrame) -> pd.Series:
@@ -171,28 +195,56 @@ def normalize_publisher(s: pd.Series) -> pd.Series:
 
 def agency_key(df: pd.DataFrame) -> pd.Series:
     """Agency identity of each record: the PRIMARY publisher key of the DRP publisher analyses (identity baselines,
-    publisher-grouped CV, leave-one-publisher-out, per-publisher errors) and of the same-agency negative sampling
-    (05b) on re-crawled snapshots.
+    publisher-grouped CV, leave-one-publisher-out, per-publisher errors) and the outer stratum of the same-agency
+    negative sampling (05b) on re-crawled snapshots.
 
     The data.gov publisher string is fragmented in the 2026-12 re-harvest: CDC records name a centre, a programme,
-    a Socrata account e-mail or a person (52 strings for the CDC records of the 2026-12 SA pool, 2 in 2026-02),
-    FEMA records a directorate, NASA records a data centre. Rules, in order:
+    a Socrata account e-mail or a person (81 strings for the CDC records of the pool-schema-2 SA pool, 53 in the
+    schema-3 pool, whose negatives are matched per string (05b dry run); 2 in 2026-02),
+    FEMA records a directorate, NASA records a data centre, VA records an office. Rules, in order of precedence:
 
     1. :func:`is_cdc` -> :data:`CDC`;
     2. bureau code in :data:`AGENCY_BUREAUS`, or publisher matching :data:`AGENCY_PUBLISHER_RE` -> that agency;
-    3. otherwise the publisher string, normalised by :func:`normalize_publisher`.
+    3. a federal record (``org_type`` "Federal Government") whose ``org_name`` is a single agency, i.e. not in
+       :data:`UMBRELLA_ORGS` -> the ``org_name`` (via :data:`ORG_AGENCY_ALIASES`): VA offices -> Department of
+       Veterans Affairs, EPA offices and regions -> EPA, NCSES -> NSF, GSA services -> GSA, USITC offices -> USITC;
+    4. a publisher string that names no agency (:data:`GENERIC_PUBLISHER_RE`, e.g. "Office of the Secretary") ->
+       "<publisher> (<org_name>)";
+    5. otherwise the publisher string, normalised by :func:`normalize_publisher`.
 
-    The raw publisher string stays available as ``publisher`` (secondary baseline, labelled "raw publisher string").
-    The paper snapshot (2026-02) analyses use the raw string, as published.
+    The raw publisher string stays available as ``publisher`` (secondary baseline, labelled "raw publisher string");
+    :func:`publisher_stratum` is the within-agency stratum of the 05b same-agency sampler. The paper snapshot
+    (2026-02) analyses use the raw string, as published.
     """
-    key = normalize_publisher(df["publisher"]) if "publisher" in df else pd.Series("", index=df.index)
-    pub = df["publisher"].fillna("").astype(str) if "publisher" in df else pd.Series("", index=df.index)
+    blank = pd.Series("", index=df.index)
+    pub = df["publisher"].fillna("").astype(str) if "publisher" in df else blank
+    org = df["org_name"].fillna("").astype(str) if "org_name" in df else blank
+    otype = df["org_type"].fillna("").astype(str) if "org_type" in df else blank
+    key = normalize_publisher(pub)
+    generic = key.str.fullmatch(GENERIC_PUBLISHER_RE, case=False)
+    key = key.mask(generic & (org != ""), key + " (" + org + ")")
+    single_org = otype.str.lower().eq("federal government") & (org != "") & ~org.isin(UMBRELLA_ORGS)
+    key = key.mask(single_org, org.map(lambda o: ORG_AGENCY_ALIASES.get(o, o)))
     codes = _bureau_codes(df)
     for name, pat in AGENCY_PUBLISHER_RE.items():
         key = key.mask(pub.str.contains(pat, case=False, regex=True), name)
     for code, name in AGENCY_BUREAUS.items():
         key = key.mask(codes.map(lambda cs, c=code: c in cs), name)
     return key.mask(is_cdc(df), CDC).rename("agency")
+
+
+def publisher_stratum(df: pd.DataFrame) -> pd.Series:
+    """Within-agency stratum of the same-agency sampler (05b, pool schema 3): the publisher string, normalised by
+    :func:`normalize_publisher` and case-folded ("HHS/ASPA" = "HHS ASPA", "National Center for Health Statistics
+    (NCHS)" = "national center for health statistics"); empty -> "(none)".
+
+    This is the finest unit that is defined for every record. A CDC *centre* cannot be derived reliably: the
+    largest positive strings are data.cdc.gov account e-mails and the generic agency name, whose records carry the
+    agency-wide programme code 009:020, a mixed bureau code (009:00 / 009:20) and a data.cdc.gov landing page; the two
+    largest accounts (aso7@, wja0@) are both NNDSS weekly tables. Matching on a coarser derived unit would leave the
+    raw string, which a model can read off the text and metadata, unbalanced inside it."""
+    s = normalize_publisher(df["publisher"]) if "publisher" in df else pd.Series("", index=df.index)
+    return s.str.casefold().replace("", "(none)").rename("stratum")
 
 
 # ----------------------------------------------------------------------------- loading

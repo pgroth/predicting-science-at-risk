@@ -1,5 +1,6 @@
 """Snapshot build helpers (``psar.catalog``) and the DRP agency key (``psar.drp.agency_key``): relocation of the frozen
-positives, near-dedup order independence, EO 14168 notice stripping, same-agency sampling per agency, CV-based
+positives, near-dedup order independence, EO 14168 notice stripping, same-agency sampling per agency and per
+publisher stratum, CV-based
 family selection, and the pool-file guarantees (no bookkeeping / label-only columns)."""
 from __future__ import annotations
 
@@ -62,6 +63,37 @@ def test_agency_key_other_agencies_and_normalisation():
     assert key[8] == "HHS ASPA"
     assert key[9] == "Department of Veterans Affairs"      # bureau codes are not used in general
     assert key[10] != drp.CDC                             # CDC rules apply to HHS records only
+
+
+def test_agency_key_single_agency_orgs_and_generic_strings():
+    df = _frame([
+        ("State Summaries Review Team", "Department of Veterans Affairs", "a", "", ["029:00"]),
+        ("National Center for PTSD", "Department of Veterans Affairs", "b", "", []),
+        ("Department of Veterans Affairs", "Department of Veterans Affairs", "c", "", ["029:25"]),
+        ("U.S. EPA Office of Research and Development", "U.S. Environmental Protection Agency", "d", "", []),
+        ("Bureau of Labor Statistics", "U.S. Department of Labor Bureau of Labor Statistics", "e", "", []),
+        ("Bureau of Labor Statistics", "Department of Labor", "f", "", []),                 # umbrella: by string
+        ("U.S. Geological Survey", "Department of the Interior", "g", "", []),              # umbrella: by string
+        ("National Park Service", "Department of the Interior", "h", "", []),
+        ("Federal Railroad Administration", "Federal Geographic Data Committee", "i", "", []),  # aggregator
+        ("U.S. Geological Survey", "State of Oregon", "j", "", []),                          # non-federal org
+        ("Office of the Secretary", "US International Trade Commission", "k", "", []),
+        ("Office of the Secretary", "Department of Education", "l", "", []),
+        ("Office of the Secretary", "District of Columbia", "m", "", []),
+    ])
+    df["org_type"] = ["Federal Government"] * 9 + ["State Government", "Federal Government", "Federal Government",
+                                                    "City Government"]
+    key = drp.agency_key(df).tolist()
+    assert key[:3] == ["Department of Veterans Affairs"] * 3
+    assert key[3] == "U.S. Environmental Protection Agency"
+    assert key[4] == key[5] == "Bureau of Labor Statistics"
+    assert key[6] == key[9] == "U.S. Geological Survey" and key[7] == "National Park Service"
+    assert key[8] == "Federal Railroad Administration"
+    assert key[10] == "US International Trade Commission"
+    assert key[11] == "Office of the Secretary (Department of Education)"
+    assert key[12] == "Office of the Secretary (District of Columbia)"
+    assert drp.publisher_stratum(df.assign(publisher=["HHS/ASPA", "HHS ASPA", "NCHS (NCHS)", "", None] + [""] * 8)
+                                 ).tolist()[:5] == ["hhs aspa", "hhs aspa", "nchs", "(none)", "(none)"]
 
 
 def test_agency_key_paper_pools():
@@ -173,6 +205,27 @@ def test_sample_sa_by_agency_key():
         C.sample_sa(cands, pos, key="publisher")
 
 
+def test_sample_sa_stratified_matches_per_string_then_tops_up():
+    pos = pd.DataFrame({"agency": ["A"] * 6 + ["B"] * 2,
+                        "stratum": ["a1"] * 4 + ["a2"] * 2 + ["b"] * 2, "slug": [f"p{i}" for i in range(8)]})
+    cands = pd.DataFrame({"agency": ["A"] * 1 + ["A"] * 6 + ["A"] * 3 + ["B"] * 1 + ["C"] * 5,
+                          "stratum": ["a1"] + ["a2"] * 6 + ["a3"] * 3 + ["b"] + ["c"] * 5})
+    cands["slug"] = [f"c{i}" for i in range(len(cands))]
+    neg, info, alloc = C.sample_sa_stratified(cands, pos)
+    a = alloc.set_index(["agency", "stratum"])
+    # a1: 1 matched, shortfall 3 (A) -> top-up from a2 (the only stratum with positives and surplus)
+    assert a.loc[("A", "a1"), "matched"] == 1 and a.loc[("A", "a2"), "matched"] == 2
+    assert a.loc[("A", "a2"), "topup"] == 3 and ("A", "a3") not in a.index
+    # B: 1 of 2 matched, no other B candidates -> 1 unfilled; C never sampled
+    assert info["unfilled"] == 1 and info["matched"] == 4 and info["topup_strata_with_positives"] == 3
+    assert len(neg) == 7 and neg["slug"].is_unique and set(neg["agency"]) == {"A", "B"}
+    # once the strata with positives are exhausted, the agency's other strata are used
+    neg2, info2, _ = C.sample_sa_stratified(cands[cands["stratum"] != "a2"], pos)
+    assert info2["topup_other_strata"] == 3 and set(neg2["stratum"]) <= {"a1", "a3", "b"}
+    # deterministic
+    pd.testing.assert_frame_equal(neg, C.sample_sa_stratified(cands, pos)[0])
+
+
 # ----------------------------------------------------------------------------- model selection
 def test_best_family_uses_cv_not_test():
     cmp = pd.DataFrame({"model": ["A", "B", "C"], "condition": ["X"] * 3,
@@ -189,7 +242,7 @@ def _manifest():
 
 
 @pytest.mark.skipif(_manifest().get("pool_schema_version", 1) < C.POOL_SCHEMA_VERSION,
-                    reason="2026-12 pools built before pool schema 2 (rebuild with `make drp-snapshot`)")
+                    reason=f"2026-12 pools built before pool schema {C.POOL_SCHEMA_VERSION} (rebuild with `make drp-snapshot`)")
 @pytest.mark.parametrize("pool", ["broad", "sa"])
 def test_pool_has_no_bookkeeping_or_label_only_columns(pool):
     df = pd.read_parquet(drp.pool_path(pool, NEW))
@@ -199,14 +252,16 @@ def test_pool_has_no_bookkeeping_or_label_only_columns(pool):
 
 
 @pytest.mark.skipif(_manifest().get("pool_schema_version", 1) < C.POOL_SCHEMA_VERSION,
-                    reason="2026-12 pools built before pool schema 2 (rebuild with `make drp-snapshot`)")
+                    reason=f"2026-12 pools built before pool schema {C.POOL_SCHEMA_VERSION} (rebuild with `make drp-snapshot`)")
 def test_manifest_records_environment_and_clean_code():
     m = _manifest()
     assert m["runtime"]["python"] and m["runtime"]["platform"]
     for pkg in ("scikit-learn", "xgboost", "lightgbm", "sentence-transformers", "torch", "duckdb"):
         assert pkg in m["package_versions"]
     assert m["git"]["commit"] and m["git"]["code_dirty"] is False
-    assert "text_cleaning" in m and m["sampling"]["same_agency"]["key"] == "agency"
+    sa = m["sampling"]["same_agency"]
+    assert "text_cleaning" in m and sa["key"] == "agency / stratum"
+    assert sa["sampler"] == "psar.catalog.sample_sa_stratified" and sa["n"] == sa["matched"] + sa["topup_strata_with_positives"] + sa["topup_other_strata"]
 
 
 def test_label_only_columns_detects_bookkeeping():

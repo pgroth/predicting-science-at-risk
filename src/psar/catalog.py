@@ -19,7 +19,8 @@ snapshot was):
 * :func:`build_model_frame`: ``05_negativeclass`` (same feature definitions). Keyword features are computed with the
   current, case-insensitive :func:`psar.keywords.add_flagged_column_vectorized` (correction C4).
 * :func:`sample_sa`: the same-agency sampling of ``05_negativeclass`` (distribution-matched part + proportional
-  top-up), unchanged.
+  top-up), unchanged. The 2026-12 build uses :func:`sample_sa_stratified` instead (matched per publisher stratum
+  inside each agency, pool schema 3).
 * Embedding settings of ``04_embeddings`` (:data:`EMBED_SETTINGS`).
 """
 from __future__ import annotations
@@ -56,11 +57,13 @@ each one separates the classes perfectly: they are kept in ``positives_relocated
 modelling pools (:data:`POOL_BOOKKEEPING_COLS`)."""
 POOL_BOOKKEEPING_COLS = RELOCATION_COLS + ["not_found_reason", "n_title_candidates", "kept", "drop_reason",
                                            "same_series_as_positive", "same_collection_as_positive", "is_child",
-                                           "series", "agency"]
+                                           "series", "agency", "stratum"]
 """Label-only or build-only columns that must not be in ``05_broad.parquet`` / ``05_sa.parquet``."""
-POOL_SCHEMA_VERSION = 2
+POOL_SCHEMA_VERSION = 3
 """Version of the pool files written by 05b (``MANIFEST.json`` ``pool_schema_version``). 2: bookkeeping columns
-dropped, EO 14168 notices stripped, same-agency negatives per agency key, order-independent relocation and dedup."""
+dropped, EO 14168 notices stripped, same-agency negatives per agency key, order-independent relocation and dedup.
+3: same-agency negatives matched per publisher stratum inside each agency (:func:`sample_sa_stratified`), agency key
+with VA / single-agency organisations merged (:func:`psar.drp.agency_key` rule 3)."""
 
 EO_14168_RE = (r"\s*Updated\s+(?:on\s+)?[^.\n]{0,40}?,?\s+to\s+comply\s+with\s+(?:the\s+)?President[\u2019'`]?s?\s+"
                r"Executive\s+Order\s+14168\.?")
@@ -552,6 +555,75 @@ def sample_sa(non_drp: pd.DataFrame, positives: pd.DataFrame, seed: int = SEED,
             "groups_with_candidates": int(sum(1 for p in pub_counts.index if (non_drp[key] == p).any())),
             "phase1_distribution_matched": len(phase1), "phase2_topup": len(phase2)}
     return pd.concat([phase1, phase2], ignore_index=True), info
+
+
+def sample_sa_stratified(cands: pd.DataFrame, positives: pd.DataFrame, seed: int = SEED, agency: str = "agency",
+                         stratum: str = "stratum") -> tuple[pd.DataFrame, dict, pd.DataFrame]:
+    """Same-agency negatives matched per publisher stratum inside each agency (pool schema 3, 2026-12 onwards).
+
+    ``agency`` / ``stratum`` are columns of both frames (05b: :func:`psar.drp.agency_key` and
+    :func:`psar.drp.publisher_stratum`). Per agency:
+
+    1. *matched*: every (agency, stratum) of the positives gets as many negatives as it has positives, drawn from the
+       candidates with the same agency and stratum (all of them if there are fewer);
+    2. *top-up, strata with positives*: the agency's shortfall (positives that phase 1 could not match) is filled from
+       the surplus candidates of the agency's strata that have positives, one record at a time to the stratum with
+       the lowest negatives / positives ratio (water-filling; ties by stratum name), so the per-stratum imbalance
+       stays as small as the candidates allow;
+    3. *top-up, other strata*: what is still missing is drawn at random from the agency's strata without positives.
+
+    A shortfall that the agency cannot fill is left unfilled (recorded). Draws use ``DataFrame.sample(random_state=
+    seed)`` per stratum, so the result is deterministic. Returns ``(negatives, info, allocation)``; ``allocation`` has
+    one row per (agency, stratum) with positives or sampled negatives: ``positives``, ``candidates``, ``matched``,
+    ``topup``, ``negatives``.
+    """
+    pos_n = positives.groupby([agency, stratum]).size()
+    groups = {k: g for k, g in cands[cands[agency].isin(set(positives[agency]))].groupby([agency, stratum])}
+    parts, alloc = [], []
+    info = {"key": f"{agency} / {stratum}", "agencies_with_positives": int(positives[agency].nunique()),
+            "strata_with_positives": int(len(pos_n)), "matched": 0, "topup_strata_with_positives": 0,
+            "topup_other_strata": 0, "unfilled": 0}
+    for ag, strata in pos_n.groupby(level=0):
+        strata = strata.droplevel(0)
+        taken, surplus = {}, {}
+        for st, n in strata.items():
+            g = groups.get((ag, st))
+            g = g.sample(frac=1, random_state=seed) if g is not None else cands.iloc[:0]
+            taken[st] = min(n, len(g))
+            surplus[st] = len(g) - taken[st]
+        matched = dict(taken)
+        short = int(strata.sum() - sum(taken.values()))
+        while short > 0:                      # water-filling over strata with positives and surplus
+            open_ = [st for st in strata.index if surplus[st] > 0]
+            if not open_:
+                break
+            st = min(open_, key=lambda x: ((taken[x] + 1) / strata[x], x))
+            taken[st] += 1
+            surplus[st] -= 1
+            short -= 1
+            info["topup_strata_with_positives"] += 1
+        for st, k in taken.items():
+            g = groups.get((ag, st))
+            if k:
+                parts.append(g.sample(frac=1, random_state=seed).iloc[:k])
+            alloc.append({"agency": ag, "stratum": st, "positives": int(strata[st]),
+                          "candidates": 0 if g is None else len(g), "matched": matched[st],
+                          "topup": k - matched[st], "negatives": k})
+        info["matched"] += sum(matched.values())
+        if short > 0:                         # strata of the agency without positives
+            other = [g for (a, st), g in groups.items() if a == ag and st not in strata.index]
+            if other:
+                rest = pd.concat(other).sample(frac=1, random_state=seed).iloc[:short]
+                parts.append(rest)
+                for st, k in rest[stratum].value_counts().sort_index().items():
+                    alloc.append({"agency": ag, "stratum": st, "positives": 0, "candidates": len(groups[(ag, st)]),
+                                  "matched": 0, "topup": int(k), "negatives": int(k)})
+                info["topup_other_strata"] += len(rest)
+                short -= len(rest)
+        info["unfilled"] += short
+    neg = pd.concat(parts, ignore_index=True)
+    info["n"] = len(neg)
+    return neg, info, pd.DataFrame(alloc)
 
 
 # ----------------------------------------------------------------------------- feature audit (C6)
