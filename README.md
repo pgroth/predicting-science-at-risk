@@ -1,6 +1,6 @@
 # Predicting Science at Risk
 
-Welcome! This repository holds the code and data behind the paper *Predicting Science at Risk* by Maja Murawka,
+This repository holds the code and data behind the paper *Predicting Science at Risk* by Maja Murawka,
 Kathleen Gregory and Paul Groth.
 
 In 2025 and 2026, political interventions in the United States terminated research grants and took public datasets
