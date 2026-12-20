@@ -1,10 +1,105 @@
 # Pipeline
 
-This document lists every notebook of both studies in run order, with its purpose, exact inputs and outputs, flags,
+This document starts with the repository layout, a runtime overview, the version pins and what cannot be re-run
+offline. It then lists every notebook of both studies in run order, with its purpose, exact inputs and outputs, flags,
 laptop runtime and dependencies. Data files are described in [`DATA.md`](DATA.md) and the making of the DRP data in
 [`DATA_CREATION.md`](DATA_CREATION.md). The result-to-CSV map is [`RESULTS.md`](RESULTS.md), the judgement calls are
 in [`DECISIONS.md`](DECISIONS.md) and the limitations in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md). The last section
 relates the pipeline to the February 2026 analysis.
+
+## Repository layout
+
+```
+README.md                     overview and pointers
+Makefile                      env / gw / drp / robustness / crawl / drp-snapshot / tables / test / upstream-check / all
+pyproject.toml                the `psar` package and its dependency groups
+config/                       stored Optuna best hyperparameters (gw_, drp_broad_..._2026-12, drp_sa_..._2026-12 .json)
+src/psar/                     shared package: paths, text, keywords, gw, drp, catalog, models, evaluation, io, plotting
+grant_witness/
+  00_data/                    raw Grant Witness exports, 01_*.csv, 02_*_nomic.parquet (see docs/DATA.md)
+  01_data_prep, 02_embeddings                       upstream (not executed by default)
+  03_eda, 04_modeling, 05_evaluation, 06_robustness analysis
+  07_original_sample_check                          rebuilds the February 2026 GW sample
+data_rescue_project/
+  00_data/                    DRP tracker, the checked positive list and its upstream files (see docs/DATA.md)
+  00_data/snapshots/2026-12/  pools, PU pool, relocated positives and MANIFEST of the December 2026 crawl
+  00_data/datagov_catalog.duckdb   crawl database (make crawl; not committed)
+  00_figures/                 hand-made pipeline diagrams
+  01_data_prep_drp, 02_eda_dgm_dgf                  upstream: the positive list (not executed by default)
+  05a_catalog_snapshot, 05b_snapshot_pools          build the snapshot from the crawl (make drp-snapshot)
+  06_01_modeling_broad, 06_02_modeling_sa,
+  07_evaluation, 08_pulearning, 09_robustness       analysis
+  03_deduplication, 04_embeddings, 05_negativeclass upstream chain of the February 2026 pools
+general/
+  data/                       keyword lists (PEN America, NYT) used for the keyword-risk features
+  util/banned_words.py        backwards-compatible shim; re-exports psar.keywords
+  revision/                   older revision scripts and their reference CSVs (kept as-is)
+results/
+  grant_witness/*.csv         every GW table (committed)
+  data_rescue_project/*.csv   every DRP table, incl. snapshot_comparison.csv (committed)
+  data_rescue_project_2026-02/*.csv   DRP tables of the February 2026 analysis (committed)
+  figures/*.png               every figure (DRP figures of the February 2026 analysis in figures/2026-02/)
+  tables/                     Word/Markdown tables from make tables (not committed)
+docs/
+  PIPELINE.md                 notebook by notebook: inputs, outputs, flags, runtimes, dependency order
+  DATA.md                     data lineage, every data file, missing inputs and how to get them
+  DATA_CREATION.md            how the DRP data were made: crawl, relocation, funnel, corrections C1-C11, rebuild
+  RESULTS.md                  every result -> notebook section and CSV; comparison with the February 2026 analysis
+  DECISIONS.md                the design decisions by pipeline stage, with alternatives and effects
+  KNOWN_ISSUES.md             limitations of this analysis; problems found in the February 2026 analysis
+scripts/
+  fetch_datagov_catalog.py    crawls data.gov into a DuckDB database (make crawl)
+  make_snapshot_comparison.py this analysis vs the February 2026 analysis, key metrics (make snapshot-comparison)
+  make_tables.py              formats results CSVs as Word/Markdown tables (make tables)
+  check_upstream.py           static check of the upstream notebooks (make upstream-check)
+tests/                        pytest suite: package, notebooks, results consistency, key numbers (make test)
+```
+
+## Notebooks at a glance
+
+| Study | Notebook | Kind | Laptop runtime | Needs |
+|---|---|---|---|---|
+| GW | `01_data_prep` | upstream | ~5 min | offline; overwrites committed `01_*.csv` unless `PSAR_GW01_OUTPUT_DIR` is set |
+| GW | `02_embeddings` | upstream | minutes (GPU) / hours (CPU) | Hugging Face download, `torch`, `sentence-transformers` |
+| GW | `03_eda` | analysis | ~1 min | committed data |
+| GW | `04_modeling` | analysis | 45-60 min | committed data, `config/gw_optuna_best_params.json` |
+| GW | `05_evaluation` | analysis | <1 min | 04 outputs |
+| GW | `06_robustness` | analysis | ~7-10 min | committed data, 04 outputs |
+| GW | `07_original_sample_check` | analysis | 20-25 min | committed data, 04 outputs (optional) |
+| DRP | `01_data_prep_drp` | upstream | tens of minutes | network (GitHub portal, DataCite API) |
+| DRP | `02_eda_dgm_dgf` | upstream | long, several GB of RAM | manual data.gov and Harvard LIL dumps; LLM/manual match check (frozen) |
+| DRP | `05a_catalog_snapshot` | snapshot build | ~2 min | crawl database (`make crawl`, network, ~35 min) |
+| DRP | `05b_snapshot_pools` | snapshot build | ~6 min | crawl database, 05a, torch + sentence-transformers, model download |
+| DRP | `06_01_modeling_broad` | analysis | ~1 h (stored parameters) | snapshot pools, `config/drp_broad_optuna_best_params_2026-12.json` |
+| DRP | `06_02_modeling_sa` | analysis | ~0.7 h (stored parameters); ~3.2 h with the 15-trial search | snapshot pools, `config/drp_sa_optuna_best_params_2026-12.json` |
+| DRP | `07_evaluation` | analysis | <1 min | snapshot pools |
+| DRP | `08_pulearning` | analysis | 28-52 min | relocated positives, PU pool |
+| DRP | `09_robustness` | analysis | ~5 min | snapshot pools, DRP tracker |
+
+The runtimes were measured on a shared, heavily loaded machine, so expect less on an idle laptop.
+
+**Dependency order.** In GW, `04_modeling` must run before `05_evaluation` and `06_robustness`, and should run before
+`07_original_sample_check`. The DRP analysis notebooks are independent of each other. The upstream and snapshot-build
+notebooks are not needed for any analysis notebook, because their outputs are committed. Details and diagrams follow below.
+
+## Environment and version pins
+
+**Version pins that matter.** `xgboost==3.2.0` reproduces the committed GW CSVs exactly (3.4.1 shifts XGBoost cells by
+up to 0.007). `scikit-learn` must be `<1.11`, because 08 uses `SVC(probability=True)`, which 1.11 removes. The
+committed results were produced with scikit-learn 1.9.1 and pandas 3.1.2 on Python 3.12, on macOS (Apple silicon,
+CPU only); on other platforms some tree-model and MLP cells may differ in the last decimals. `requirements.txt` holds
+the full set of exact pins.
+
+## What cannot be reproduced offline
+
+- **Upstream data collection.** The Grant Witness downloads are manual and undated. The DRP portal scrape and
+  DataCite enrichment need the network. The LLM-assisted match check behind the positive list (Claude Opus 4.6, plus a
+  20% manual check) is frozen in `02_01_all_matches_checked.xlsx`. A new data.gov crawl is a new copy of the catalogue.
+- **GPU embeddings.** The committed GW embeddings and the embeddings of the positive list were computed on GPUs; a
+  re-run gives slightly different vectors. The DRP pool embeddings use a pinned model revision.
+- **Hyperparameter searches** take hours on a CPU; the stored best parameters are refit.
+
+[`DATA.md`](DATA.md) says how to obtain each missing input.
 
 ## Conventions
 
