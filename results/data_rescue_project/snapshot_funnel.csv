@@ -8,7 +8,9 @@ C3 near-dedup (title topic + TF-IDF cosine 0.7),168071,
 C3 negatives: not same series / collection as a positive,167978,
 broad: no flagged word in title or description,119175,
 broad pool negatives (sampled),1096,
-same-agency pool negatives (sampled),1096,"690 matched per (agency, string), 380 + 26 top-up"
+same-agency positives: CDC excluded (schema 4),428,668 CDC positives excluded of 1096
+same-agency negative candidates: CDC excluded (schema 4),166077,1901 CDC candidates excluded
+same-agency pool negatives (sampled),428,"374 matched per (agency, string), 28 + 26 top-up"
 broad pool (positives + negatives),2192,
-same-agency pool (positives + negatives),2192,
+same-agency pool (positives + negatives),856,
 PU unlabeled pool,168071,T1: 2 records had the EO 14168 notice stripped

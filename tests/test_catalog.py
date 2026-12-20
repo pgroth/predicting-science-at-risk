@@ -107,11 +107,12 @@ def test_agency_key_paper_pools():
 
 @pytest.mark.skipif(not drp.pool_path("sa", NEW).is_file(), reason="2026-12 pools not built yet")
 def test_agency_key_defragments_2026_12():
-    df, _, _ = drp.load_drp("sa", snapshot=NEW)
+    # broad pool: from pool schema 4 the same-agency pool has no CDC records (psar.catalog.SA_EXCLUDE_CDC)
+    df, _, _ = drp.load_drp("broad", snapshot=NEW)
     key = drp.agency_key(df)
     assert key.nunique() < df["publisher"].nunique()
     cdc = drp.is_cdc(df)
-    assert cdc.sum() > 900 and (key[cdc] == drp.CDC).all()
+    assert cdc.sum() > 600 and (key[cdc] == drp.CDC).all()   # broad: 668 CDC positives + 14 negatives
 
 
 # ----------------------------------------------------------------------------- EO 14168 notices
