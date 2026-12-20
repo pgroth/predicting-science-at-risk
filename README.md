@@ -243,6 +243,26 @@ Details in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
 - [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md): the limitations of this analysis.
 - `src/psar/__init__.py` and the module docstrings describe the shared package.
 
+## Data sources and terms
+
+The MIT licence (see [License](#license)) covers the code and documentation. The data files in this repository come
+from, or are derived from, the sources below, and keep those sources' terms. Full references are in the paper.
+
+| Source | Used for | Terms |
+|---|---|---|
+| [Data.gov](https://data.gov) catalog API (crawled 19 Dec 2026) | DRP pools, PU file, relocated positives | U.S. federal data is "offered free and without restriction"; attribution requested ("Data retrieved from Data.gov"). Non-federal records (state, city, county, university; about 17% of the PU file) carry their own per-record licence in the catalog. |
+| [Data Rescue Project](https://portal.datarescueproject.org/) portal | the DRP positive list | No data licence stated; credit the Data Rescue Project. |
+| [DataCite](https://api.datacite.org) REST API | DOI metadata and abstracts of DRP entries (`drp_withdoi.csv`) | DataCite claims no ownership of the metadata; abstracts are written by the depositors. |
+| [Harvard Library Innovation Lab Data.gov archive](https://source.coop/harvard-lil/gov-data) | title matching for the positive list (no files in this repository) | No data licence stated. |
+| [Grant Witness](https://grantwitness.org) | GW raw exports and derived tables | Data under CC0; please cite Ross, N., Delaney, S., Scott, E. R., Shan, M., & Mairson, E. (2026). *Federal Grant Terminations under the Trump Administration, 2025–Present* [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.23577373 |
+| PEN America and New York Times word lists (`general/data/`) | keyword-risk features | Lists of terms taken from the cited articles; see the source links at the top of each file. |
+| [nomic-embed-text-v1.5](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) | sentence embeddings | Apache 2.0; cite Nussbaum et al. (2024), arXiv:2402.01613. |
+
+## License
+
+The code is released under the [MIT License](LICENSE), copyright (c) 2026 Maja Murawka and the University of
+Amsterdam. Data files keep the terms of their sources (see [Data sources and terms](#data-sources-and-terms)).
+
 ## Relation to the February 2026 analysis
 
 This analysis adopts the approach of the February 2026 analysis (the first manuscript and its repository: the same
