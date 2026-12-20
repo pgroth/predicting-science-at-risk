@@ -1,35 +1,19 @@
 error,publisher,title,flagged_ratio,desc_word_count,score TF-IDF,score Embeddings,score TF-IDF + Meta
-FN,AmeriCorps NCCC,AmeriCorps NCCC Deployments New,0.0,28,0.3296067108753604,0.30897373,0.36558417127437726
-FN,CDC,Vaccines.gov: Flu vaccinating provider locations,0.10526315789473684,19,0.4052896841401363,0.48014218,0.47718425730395403
-FN,CDC,Weekly United States COVID-19 Cases and Deaths among Dialysis Patients - ARCHIVED,0.03260869565217391,92,0.3601106156514805,0.4820814,0.4040761980552522
-FN,City of Sioux Falls GIS,Elementary School Districts,0.0,17,0.41003356060546303,0.4140414,0.4435135375925189
-FN,David Sherman,Criminal History Check - Recurring Access,0.0,17,0.4509087497660183,0.42157868,0.3828942291259494
-FN,Department of Veterans Affairs,Women Veterans Forum,0.11627906976744186,43,0.37794503777035576,0.21906169,0.491639526628568
-FN,Department of Veterans Affairs,Veterans Day 2023,0.0,17,0.45501497853817896,0.26269922,0.37397148005320535
-FN,FEMA/Response and Recovery/Recovery Directorate,Public Assistance Applicants Program Deliveries,0.011627906976744186,258,0.4583105212999071,0.45791763,0.4916079907720689
-FN,Federal Highway Administration,Weekly Traffic Volume (Old),0.0,35,0.4412062535406436,0.24572416,0.35974743359153766
-FN,GLENN DOYLE,"Compact, High-flow, Water-based, Turbulent-mixing, Condensation Aerosol Concentrator for Collection of Spot Samples",0.0,250,0.4593305412645646,0.36137223,0.49586766242017183
-FN,John Gimnig,PONE-D-15-23803,0.0,32,0.4457635831355905,0.074716456,0.3618455308009818
-FN,NCIRD,Vaccination Coverage among Young Children (0-35 Months),0.02564102564102564,39,0.3096712950344306,0.291137,0.3096595541245057
-FN,NCIRD,Vaccination Coverage and Exemptions among Kindergartners,0.029411764705882353,34,0.45102765300062897,0.45153037,0.4563445358288493
-FN,Office of Enterprise Data and Analytics (OEDA),CPC Initiative - Participating Primary Care Practices : 2017-09-25,0.0,36,0.4380320759906094,0.41536194,0.4583854105577637
-FN,Office of Enterprise Data and Analytics (OEDA),Payroll Based Journal Daily Non-Nurse Staffing : 2026-01-01,0.0,106,0.3668894855369951,0.40820438,0.40169655510035535
-FN,U.S. Geological Survey,"Metabolic Rate, Body Composition, Foraging Success, Behavior, and GPS Locations of Female Polar Bears (Ursus maritimus), Beaufort Sea, Spring, 2014-2016 and Resting Energetics of an Adult Female Polar Bear",0.10191082802547771,157,0.46338586145031413,0.407521,0.1838170792935708
-FN,U.S. Geological Survey,"Dissolved-Selenium Concentrations and Loads in the Lower Gunnison River Basin, Colorado, as Part of the Selenium Management Program (ver. 6.0, November 2026)",0.0,305,0.31189489449288454,0.45242396,0.3275948935063663
-FN,U.S. Securities and Exchange Commission,FOIA Logs,0.0,9,0.42737236937072215,0.2559912,0.35434454053969916
-FP,CDC,"Archive: COVID-19 Vaccination and Case Trends by Age Group, United States",0.056818181818181816,88,0.5389567901326769,0.54576623,0.5072043028691962
-FP,CDC UserSA,Behavioral Risk Factor Surveillance System (BRFSS) Prevalence Data (2011 to present),0.0,64,0.8414597573907563,0.8565229,0.8340179783405604
-FP,Centers for Disease Control and Prevention,"Non-Medical Factor Measures for Place, ACS 2017-2021",0.015873015873015872,126,0.6940421501701504,0.872998,0.6574787236080958
-FP,Centers for Disease Control and Prevention (CDC),Weekly United States COVID-19 Cases and Deaths by State - ARCHIVED,0.017110266159695818,526,0.5173851442997136,0.7251422,0.674683122024751
-FP,"City of Washington, DC","Interagency Data Team Notes March 4, 2020",0.00847457627118644,118,0.5457076757461743,0.5832612,0.714584294505435
-FP,State Summaries Review Team,NCVAS State Summary New Jersey FY2021,0.0,6,0.6880893873111569,0.72790354,0.6745117347417604
-FP,State Summaries Review Team,NCVAS State Summary West Virginia FY2021,0.0,6,0.7936483814430504,0.7295771,0.7772829478513097
-FP,State Summaries Review Team,NCVAS State Summary Puerto Rico FY2021,0.0,6,0.8745265995934053,0.7473988,0.8673828688648385
-FP,U.S. Energy Information Administration,Energy Data and Statistics from U.S. States,0.0,41,0.6798029287706703,0.8560121,0.6101535712936441
-FP,U.S. Geological Survey,Phenology effects in the North American Breeding Bird Survey - Results by species in .rdata format,0.0,89,0.6447675601550565,0.68942064,0.5307017946618389
-FP,aso7@cdc.gov,NNDSS - Table 1G. Carbapenemase-producing carbapenem-resistant Enterobacteriaceae to Chlamydia trachomatis infection,0.0,422,0.8935556757758538,0.81975895,0.9086511620524785
-FP,aso7@cdc.gov,"NNDSS - TABLE 1BB. Q fever, Total to Q fever, Chronic",0.0,378,0.8798862311785619,0.80520654,0.8661269631414721
-FP,aso7@cdc.gov,"NNDSS - Table 1F. Brucellosis to Candida auris, clinical",0.0,420,0.9153403710267077,0.86163783,0.9151977207693333
-FP,aso7@cdc.gov,NNDSS - Table II. Tuberculosis,0.0,104,0.9093273095158922,0.86694175,0.8839461245371384
-FP,aso7@cdc.gov,"NNDSS - TABLE 1DD. Rubella to Rubella, congenital syndrome",0.0,377,0.8745632063056799,0.7618458,0.8643984660704578
-FP,cak8@cdc.gov,Daily County-Level PM2.5 Concentrations 2001-2022,0.017316017316017316,231,0.6590580570360332,0.7566779,0.6095167073291404
+FN,David Kurz,US Census Place Shape Boundary 2021,0.0,8,0.47504697520362,0.4086213,0.4345819476321266
+FN,Department of Veterans Affairs,"Veterans Utilization Profile FY18 - Fig 5, Age Distribution of Users by Gender FY2018",0.13333333333333333,30,0.2965145761671147,0.20170224,0.2661893430183882
+FN,National Center for PTSD,Risk of Bias Assessment in the PTSD Repository,0.17391304347826086,23,0.42517577488065234,0.35327387,0.34816197890772943
+FN,Office of Enterprise Data and Analytics (OEDA),Pending Initial Logging and Tracking Physicians : 2026-09-25,0.0,25,0.23462330545897447,0.18557176,0.2499826470713396
+FN,Office of Enterprise Data and Analytics (OEDA),Revalidation Due Date List : 2026-09-01,0.0,70,0.4558726004011596,0.29991683,0.4842448563665653
+FN,Office of Enterprise Data and Analytics (OEDA),Rural Health Clinic All Owners : 2026-07-01,0.0,35,0.33699840518737934,0.46070537,0.3461409779948029
+FN,Office of Enterprise Data and Analytics (OEDA),CPC Initiative - Participating Primary Care Practices : 2017-09-25,0.0,36,0.4373227187013055,0.32554007,0.4751395250987034
+FN,SEDAC,"Natural Resource Protection and Child Health Indicators, 2022 Release",0.00819672131147541,122,0.4361786858463309,0.42905945,0.48148736863517766
+FN,SEDAC,"Global Gridded Relative Deprivation Index (GRDI), Version 1",0.0,100,0.4261871357721868,0.4118176,0.3446301040451743
+FN,U.S. Geological Survey,"Metabolic Rate, Body Composition, Foraging Success, Behavior, and GPS Locations of Female Polar Bears (Ursus maritimus), Beaufort Sea, Spring, 2014-2016 and Resting Energetics of an Adult Female Polar Bear",0.10191082802547771,157,0.36385139040318,0.3640673,0.16346154022074838
+FP,AmeriCorps Office of Research and Evaluation,2023 CEV Findings: Volunteering and Civic Life in America Toplines,0.005917159763313609,169,0.7357562193206868,0.7210857,0.8602818560538615
+FP,AmeriCorps Office of Research and Evaluation,2025 CEV Update: Understanding Civic Life in American Society,0.0,101,0.6278770801273273,0.6942581,0.5196811244665839
+FP,Bureau of Labor Statistics,American Time Use Survey,0.0,44,0.5379891377854282,0.54327387,0.512932452480512
+FP,FEMA/Resilience/Federal Insurance Directorate,NFIP Multiple Loss Properties,0.006756756756756757,296,0.6529623143856361,0.5578912,0.8956576344764875
+FP,FEMA/Resilience/Federal Insurance Directorate,NFIP Community Layer Comprehensive,0.046948356807511735,213,0.6826505641334133,0.57066876,0.8373807051734721
+FP,State Summaries Review Team,NCVAS State Summary New York FY2021,0.0,6,0.7171286651471317,0.73199874,0.7152862276125621
+FP,State Summaries Review Team,NCVAS State Summary South Carolina FY2021,0.0,6,0.7159234936075634,0.77173483,0.7121276801328208
+FP,State Summaries Review Team,NCVAS State Summary Rhode Island FY2021,0.0,6,0.8455678357318457,0.71145964,0.851114087801644

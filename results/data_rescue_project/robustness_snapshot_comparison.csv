@@ -1,12 +1,14 @@
 section,metric,pool,2026-12,2026-02,change
 2 identity baseline,Publisher (agency) only,broad,0.9214598006324097,0.9632938148287444,-0.0418340141963347
+2 identity baseline,Publisher (normalised string) only,broad,0.9326208810146229,,
 2 identity baseline,Publisher string (raw) only,broad,0.93628782783587,,
 2 identity baseline,Parent organisation only,broad,0.8742822433332746,0.923687846548455,-0.049405603215180394
 2 identity baseline,Prevalence (chance),broad,0.4988610478359909,0.5,-0.0011389521640091105
-2 identity baseline,Publisher (agency) only,sa,0.4498669187822523,0.7182162068728984,-0.2683492880906461
-2 identity baseline,Publisher string (raw) only,sa,0.7322639082022353,,
-2 identity baseline,Parent organisation only,sa,0.4586098024756568,0.6859624816341818,-0.22735267915852503
-2 identity baseline,Prevalence (chance),sa,0.4988610478359909,0.5228628230616302,-0.024001775225639344
+2 identity baseline,Publisher (agency) only,sa,0.42187202976402444,0.7182162068728984,-0.296344177108874
+2 identity baseline,Publisher (normalised string) only,sa,0.4726430619041584,,
+2 identity baseline,Publisher string (raw) only,sa,0.4824853283819648,,
+2 identity baseline,Parent organisation only,sa,0.44263396077423595,0.6859624816341818,-0.24332852085994588
+2 identity baseline,Prevalence (chance),sa,0.5,0.5228628230616302,-0.022862823061630233
 3 series-grouped CV,TF-IDF LR (text): random,broad,0.9891671750961141,0.9901859077970808,-0.0010187327009667513
 3 series-grouped CV,TF-IDF LR (text): series-grouped,broad,0.9882695529203163,0.9910052019068323,-0.002735648986516015
 3 series-grouped CV,TF-IDF LR (text): drop,broad,0.0008976221757978076,-0.0008192941097514561,0.0017169162855492637
@@ -16,15 +18,15 @@ section,metric,pool,2026-12,2026-02,change
 3 series-grouped CV,Emb LR (text): random,broad,0.9841685324453504,0.9881134592384597,-0.003944926793109316
 3 series-grouped CV,Emb LR (text): series-grouped,broad,0.9822750650380693,0.9874401886488725,-0.005165123610803235
 3 series-grouped CV,Emb LR (text): drop,broad,0.0018934674072811353,0.000673270589587216,0.0012201968176939193
-3 series-grouped CV,TF-IDF LR (text): random,sa,0.9252973653246054,0.9195688010173338,0.005728564307271533
-3 series-grouped CV,TF-IDF LR (text): series-grouped,sa,0.9071993464793703,0.9106164305879533,-0.0034170841085829906
-3 series-grouped CV,TF-IDF LR (text): drop,sa,0.018098018845235098,0.008952370429380574,0.009145648415854524
-3 series-grouped CV,TF-IDF LR (text+meta): random,sa,0.9164782543649832,0.9073342677648352,0.009143986600148035
-3 series-grouped CV,TF-IDF LR (text+meta): series-grouped,sa,0.8972122928794531,0.8979707716057559,-0.000758478726302747
-3 series-grouped CV,TF-IDF LR (text+meta): drop,sa,0.01926596148553006,0.009363496159079276,0.009902465326450782
-3 series-grouped CV,Emb LR (text): random,sa,0.9029762806627719,0.8971435266099279,0.0058327540528440025
-3 series-grouped CV,Emb LR (text): series-grouped,sa,0.8866237139768401,0.8839807242319899,0.0026429897448502215
-3 series-grouped CV,Emb LR (text): drop,sa,0.01635256668593177,0.013162802377937988,0.003189764307993781
+3 series-grouped CV,TF-IDF LR (text): random,sa,0.8705843570673639,0.9195688010173338,-0.048984443949969925
+3 series-grouped CV,TF-IDF LR (text): series-grouped,sa,0.8217030381278259,0.9106164305879533,-0.08891339246012742
+3 series-grouped CV,TF-IDF LR (text): drop,sa,0.048881318939538065,0.008952370429380574,0.03992894851015749
+3 series-grouped CV,TF-IDF LR (text+meta): random,sa,0.829785454948784,0.9073342677648352,-0.0775488128160512
+3 series-grouped CV,TF-IDF LR (text+meta): series-grouped,sa,0.7819428538686806,0.8979707716057559,-0.11602791773707533
+3 series-grouped CV,TF-IDF LR (text+meta): drop,sa,0.04784260108010341,0.009363496159079276,0.03847910492102413
+3 series-grouped CV,Emb LR (text): random,sa,0.8419530567245422,0.8971435266099279,-0.05519046988538567
+3 series-grouped CV,Emb LR (text): series-grouped,sa,0.7712132067029971,0.8839807242319899,-0.11276751752899283
+3 series-grouped CV,Emb LR (text): drop,sa,0.07073985002154515,0.013162802377937988,0.05757704764360716
 3 series-unseen test subset,TF-IDF LR text only: canonical training split: all test records,broad,0.987792559791568,0.9747010501123006,0.013091509679267421
 3 series-unseen test subset,TF-IDF LR text only: canonical training split: series unseen in training,broad,0.9762710681043645,0.9621615796905647,0.014109488413799776
 3 series-unseen test subset,TF-IDF LR text only: canonical training split: series seen in training,broad,,1.0,
@@ -37,18 +39,18 @@ section,metric,pool,2026-12,2026-02,change
 3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: all test records,broad,0.9824123908093924,0.9897469624710555,-0.007334571661663181
 3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: series unseen in training,broad,0.9689767176218123,0.9822288007754161,-0.013252083153603822
 3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: series seen in training,broad,,1.0,
-3 series-unseen test subset,TF-IDF LR text only: canonical training split: all test records,sa,0.8946850365021259,0.9146190942547064,-0.019934057752580503
-3 series-unseen test subset,TF-IDF LR text only: canonical training split: series unseen in training,sa,0.8025635742236255,0.8218142212432875,-0.01925064701966206
-3 series-unseen test subset,TF-IDF LR text only: canonical training split: series seen in training,sa,0.9999999999999998,,
-3 series-unseen test subset,TF-IDF LR text + all metadata: canonical training split: all test records,sa,0.9055249043933585,0.8847040511898558,0.020820853203502687
-3 series-unseen test subset,TF-IDF LR text + all metadata: canonical training split: series unseen in training,sa,0.8215015112031192,0.7940791923989842,0.027422318804135037
-3 series-unseen test subset,TF-IDF LR text + all metadata: canonical training split: series seen in training,sa,1.0,,
-3 series-unseen test subset,TF-IDF LR text only: training purged of test series: all test records,sa,0.8951409745562987,0.914435165984524,-0.019294191428225305
-3 series-unseen test subset,TF-IDF LR text only: training purged of test series: series unseen in training,sa,0.8255310218547948,0.8502319545106551,-0.024700932655860375
-3 series-unseen test subset,TF-IDF LR text only: training purged of test series: series seen in training,sa,0.9999999999999998,,
-3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: all test records,sa,0.9021548104353547,0.8806655272563656,0.021489283178989127
-3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: series unseen in training,sa,0.8410786140769227,0.8134831166311514,0.02759549744577139
-3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: series seen in training,sa,1.0,,
+3 series-unseen test subset,TF-IDF LR text only: canonical training split: all test records,sa,0.8301898368569585,0.9146190942547064,-0.08442925739774798
+3 series-unseen test subset,TF-IDF LR text only: canonical training split: series unseen in training,sa,0.7295602644962973,0.8218142212432875,-0.09225395674699022
+3 series-unseen test subset,TF-IDF LR text only: canonical training split: series seen in training,sa,,,
+3 series-unseen test subset,TF-IDF LR text + all metadata: canonical training split: all test records,sa,0.7687225432582806,0.8847040511898558,-0.11598150793157525
+3 series-unseen test subset,TF-IDF LR text + all metadata: canonical training split: series unseen in training,sa,0.6879789835875523,0.7940791923989842,-0.1061002088114319
+3 series-unseen test subset,TF-IDF LR text + all metadata: canonical training split: series seen in training,sa,,,
+3 series-unseen test subset,TF-IDF LR text only: training purged of test series: all test records,sa,0.8105215903960468,0.914435165984524,-0.10391357558847725
+3 series-unseen test subset,TF-IDF LR text only: training purged of test series: series unseen in training,sa,0.7752740915768985,0.8502319545106551,-0.07495786293375661
+3 series-unseen test subset,TF-IDF LR text only: training purged of test series: series seen in training,sa,,,
+3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: all test records,sa,0.7442823445308401,0.8806655272563656,-0.13638318272552552
+3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: series unseen in training,sa,0.7124404583937166,0.8134831166311514,-0.10104265823743475
+3 series-unseen test subset,TF-IDF LR text + all metadata: training purged of test series: series seen in training,sa,,,
 4 bootstrap,TF-IDF LR text only,broad,0.987792559791568,0.9747010501123006,0.013091509679267421
 4 bootstrap,TF-IDF LR text only CI low,broad,0.9803792829762745,0.9397970193409091,0.040582263635365434
 4 bootstrap,TF-IDF LR text only CI high,broad,0.9937727375980651,0.9971323322050212,-0.0033595946069561178
@@ -58,15 +60,15 @@ section,metric,pool,2026-12,2026-02,change
 4 bootstrap,Publisher only,broad,0.9214598006324097,0.9632938148287444,-0.0418340141963347
 4 bootstrap,Publisher only CI low,broad,0.8849427314323767,0.9379695082459035,-0.053026776813526855
 4 bootstrap,Publisher only CI high,broad,0.9562280086408295,0.983682147486875,-0.027454138846045528
-4 bootstrap,TF-IDF LR text only,sa,0.8946850365021259,0.9146190942547064,-0.019934057752580503
-4 bootstrap,TF-IDF LR text only CI low,sa,0.8489740458124004,0.8838614983541319,-0.03488745254173142
-4 bootstrap,TF-IDF LR text only CI high,sa,0.9350807847380582,0.9417746901594084,-0.006693905421350177
-4 bootstrap,TF-IDF LR text + all metadata,sa,0.9055249043933585,0.8847040511898558,0.020820853203502687
-4 bootstrap,TF-IDF LR text + all metadata CI low,sa,0.8655922214580165,0.8393534642181991,0.02623875723981739
-4 bootstrap,TF-IDF LR text + all metadata CI high,sa,0.9402211505118994,0.9310066810498464,0.009214469462052954
-4 bootstrap,Publisher only,sa,0.4498669187822523,0.7182162068728984,-0.2683492880906461
-4 bootstrap,Publisher only CI low,sa,0.4028852416224911,0.6664958083933039,-0.2636105667708128
-4 bootstrap,Publisher only CI high,sa,0.5011172926397376,0.7747376711155475,-0.2736203784758099
+4 bootstrap,TF-IDF LR text only,sa,0.8301898368569585,0.9146190942547064,-0.08442925739774798
+4 bootstrap,TF-IDF LR text only CI low,sa,0.7517852482196989,0.8838614983541319,-0.13207625013443292
+4 bootstrap,TF-IDF LR text only CI high,sa,0.899636872450958,0.9417746901594084,-0.042137817708450376
+4 bootstrap,TF-IDF LR text + all metadata,sa,0.7687225432582806,0.8847040511898558,-0.11598150793157525
+4 bootstrap,TF-IDF LR text + all metadata CI low,sa,0.6671322563228955,0.8393534642181991,-0.1722212078953036
+4 bootstrap,TF-IDF LR text + all metadata CI high,sa,0.8807626473282856,0.9310066810498464,-0.05024403372156083
+4 bootstrap,Publisher only,sa,0.42187202976402444,0.7182162068728984,-0.296344177108874
+4 bootstrap,Publisher only CI low,sa,0.34567170984467194,0.6664958083933039,-0.320824098548632
+4 bootstrap,Publisher only CI high,sa,0.508326243358975,0.7747376711155475,-0.26641142775657245
 5 publisher-grouped CV,TF-IDF LR text only: aucpr_unseen,broad,0.9288113211243418,0.9617359024867016,-0.03292458136235976
 5 publisher-grouped CV,TF-IDF LR text only: aucpr_seen,broad,0.9880405002195558,0.9888822990678782,-0.0008417988483223615
 5 publisher-grouped CV,TF-IDF LR text only: within_publisher_aucpr_unseen,broad,0.8075077775307549,0.8605954746500135,-0.05308769711925865
@@ -77,15 +79,15 @@ section,metric,pool,2026-12,2026-02,change
 5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_aucpr_unseen,broad,0.8274510717865418,0.8953100173284503,-0.06785894554190852
 5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_aucpr_seen,broad,0.8709994449301515,0.920913001123681,-0.04991355619352955
 5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_chance,broad,0.5265679049017616,0.7500302006986684,-0.2234622957969068
-5 publisher-grouped CV,TF-IDF LR text only: aucpr_unseen,sa,0.5513559436943272,0.629669805312115,-0.07831386161778786
-5 publisher-grouped CV,TF-IDF LR text only: aucpr_seen,sa,0.9245277242523926,0.9142014312501134,0.010326293002279163
-5 publisher-grouped CV,TF-IDF LR text only: within_publisher_aucpr_unseen,sa,0.5976531623807186,0.5212456880049272,0.07640747437579143
-5 publisher-grouped CV,TF-IDF LR text only: within_publisher_aucpr_seen,sa,0.8494996332520387,0.740628880153274,0.1088707530987647
+5 publisher-grouped CV,TF-IDF LR text only: aucpr_unseen,sa,0.5067725134601693,0.629669805312115,-0.12289729185194576
+5 publisher-grouped CV,TF-IDF LR text only: aucpr_seen,sa,0.8597171064728908,0.9142014312501134,-0.05448432477722265
+5 publisher-grouped CV,TF-IDF LR text only: within_publisher_aucpr_unseen,sa,0.5823889995950902,0.5212456880049272,0.06114331159016295
+5 publisher-grouped CV,TF-IDF LR text only: within_publisher_aucpr_seen,sa,0.8439676685446968,0.740628880153274,0.10333878839142285
 5 publisher-grouped CV,TF-IDF LR text only: within_publisher_chance,sa,0.5,0.4189158306292127,0.08108416937078727
-5 publisher-grouped CV,TF-IDF LR text + metadata: aucpr_unseen,sa,0.4918122958330044,0.5063025198389852,-0.014490224005980823
-5 publisher-grouped CV,TF-IDF LR text + metadata: aucpr_seen,sa,0.916177154729008,0.9029438178086451,0.013233336920362881
-5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_aucpr_unseen,sa,0.5697618661845296,0.4995640261573864,0.07019784002714324
-5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_aucpr_seen,sa,0.8044862779186023,0.7190867527340585,0.08539952518454375
+5 publisher-grouped CV,TF-IDF LR text + metadata: aucpr_unseen,sa,0.4740699651516058,0.5063025198389852,-0.0322325546873794
+5 publisher-grouped CV,TF-IDF LR text + metadata: aucpr_seen,sa,0.8264005461048112,0.9029438178086451,-0.0765432717038339
+5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_aucpr_unseen,sa,0.5454974897623937,0.4995640261573864,0.045933463605007274
+5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_aucpr_seen,sa,0.7755165348202718,0.7190867527340585,0.0564297820862133
 5 publisher-grouped CV,TF-IDF LR text + metadata: within_publisher_chance,sa,0.5,0.4189158306292127,0.08108416937078727
 7 CDC,all publishers (reference): Publisher only,broad,0.9214598006324097,0.9632938148287444,-0.0418340141963347
 7 CDC,all publishers (reference): TF-IDF LR text only,broad,0.987792559791568,0.9747010501123006,0.013091509679267421
@@ -93,19 +95,13 @@ section,metric,pool,2026-12,2026-02,change
 7 CDC,CDC removed: Publisher only,broad,0.7508404122904803,0.9178243611897365,-0.16698394889925627
 7 CDC,CDC removed: TF-IDF LR text only,broad,0.943335722474176,0.9821553870851792,-0.03881966461100328
 7 CDC,CDC removed: TF-IDF LR text + metadata,broad,0.935291002022845,0.986083064926819,-0.05079206290397398
-7 CDC,all publishers (reference): Publisher only,sa,0.4498669187822523,0.7182162068728984,-0.2683492880906461
-7 CDC,all publishers (reference): TF-IDF LR text only,sa,0.8946850365021259,0.9146190942547064,-0.019934057752580503
-7 CDC,all publishers (reference): TF-IDF LR text + metadata,sa,0.9055249043933585,0.8847040511898558,0.020820853203502687
-7 CDC,CDC removed: Publisher only,sa,0.4147522103327266,0.3781624157719259,0.03658979456080069
-7 CDC,CDC removed: TF-IDF LR text only,sa,0.8464595993828556,0.8053956610131492,0.041063938369706454
-7 CDC,CDC removed: TF-IDF LR text + metadata,sa,0.8434610831093434,0.741199304932654,0.10226177817668947
-7 CDC,"train without CDC, test on CDC: Publisher only",sa,0.5,0.8426966292134831,-0.3426966292134831
-7 CDC,"train without CDC, test on CDC: TF-IDF LR text only",sa,0.5406176503501938,0.8753592399999276,-0.3347415896497338
-7 CDC,"train without CDC, test on CDC: TF-IDF LR text + metadata",sa,0.4867659570735437,0.8592199462997241,-0.3724539892261804
+7 CDC,all publishers (reference): Publisher only,sa,0.42187202976402444,0.7182162068728984,-0.296344177108874
+7 CDC,all publishers (reference): TF-IDF LR text only,sa,0.8301898368569585,0.9146190942547064,-0.08442925739774798
+7 CDC,all publishers (reference): TF-IDF LR text + metadata,sa,0.7687225432582806,0.8847040511898558,-0.11598150793157525
 8 masked text,original text,broad,0.987792559791568,0.9747010501123006,0.013091509679267421
 8 masked text,publisher & place names removed,broad,0.9851722257753032,0.9737142338150573,0.011457991960245884
-8 masked text,original text,sa,0.8946850365021259,0.9146190942547064,-0.019934057752580503
-8 masked text,publisher & place names removed,sa,0.892227484353448,0.9143509107835014,-0.022123426430053383
+8 masked text,original text,sa,0.8301898368569585,0.9146190942547064,-0.08442925739774798
+8 masked text,publisher & place names removed,sa,0.8470752272140418,0.9143509107835014,-0.06727568356945957
 10b string-grouped CV,all records: TF-IDF LR (text): random,broad,0.9891671750961141,,
 10b string-grouped CV,all records: TF-IDF LR (text): string-grouped,broad,0.9602420817368358,,
 10b string-grouped CV,all records: TF-IDF LR (text+meta): random,broad,0.986757754292493,,
@@ -118,18 +114,14 @@ section,metric,pool,2026-12,2026-02,change
 10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text): string-grouped,broad,0.6329181736092059,,
 10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text+meta): random,broad,0.9246989025939005,,
 10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text+meta): string-grouped,broad,0.822675511487853,,
-10b string-grouped CV,all records: TF-IDF LR (text): random,sa,0.9252973653246054,,
-10b string-grouped CV,all records: TF-IDF LR (text): string-grouped,sa,0.6202417855000499,,
-10b string-grouped CV,all records: TF-IDF LR (text+meta): random,sa,0.9164782543649832,,
-10b string-grouped CV,all records: TF-IDF LR (text+meta): string-grouped,sa,0.6386315214312436,,
-10b string-grouped CV,CDC records only: TF-IDF LR (text): random,sa,0.9567965664912311,,
-10b string-grouped CV,CDC records only: TF-IDF LR (text): string-grouped,sa,0.6824280429110572,,
-10b string-grouped CV,CDC records only: TF-IDF LR (text+meta): random,sa,0.9492639562190179,,
-10b string-grouped CV,CDC records only: TF-IDF LR (text+meta): string-grouped,sa,0.6940929257378359,,
-10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text): random,sa,0.8764029654372166,,
-10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text): string-grouped,sa,0.526917653350559,,
-10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text+meta): random,sa,0.8464026589478548,,
-10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text+meta): string-grouped,sa,0.5728019817320548,,
+10b string-grouped CV,all records: TF-IDF LR (text): random,sa,0.8705843570673639,,
+10b string-grouped CV,all records: TF-IDF LR (text): string-grouped,sa,0.6934622751216345,,
+10b string-grouped CV,all records: TF-IDF LR (text+meta): random,sa,0.829785454948784,,
+10b string-grouped CV,all records: TF-IDF LR (text+meta): string-grouped,sa,0.6158984600052866,,
+10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text): random,sa,0.8593937596869207,,
+10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text): string-grouped,sa,0.5728771158978624,,
+10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text+meta): random,sa,0.8129141033184254,,
+10b string-grouped CV,publisher-string-balanced subset: TF-IDF LR (text+meta): string-grouped,sa,0.546855628324047,,
 10b twin-free test,canonical training split: TF-IDF LR (text): all test records,broad,0.987792559791568,,
 10b twin-free test,canonical training split: TF-IDF LR (text): twin-free test records,broad,0.9692610437880627,,
 10b twin-free test,canonical training split: TF-IDF LR (text): test records with a training twin,broad,0.9998693834900731,,
@@ -142,18 +134,18 @@ section,metric,pool,2026-12,2026-02,change
 10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): all test records,broad,0.9813710490432814,,
 10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): twin-free test records,broad,0.9608863774359807,,
 10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): test records with a training twin,broad,1.0,,
-10b twin-free test,canonical training split: TF-IDF LR (text): all test records,sa,0.8946850365021259,,
-10b twin-free test,canonical training split: TF-IDF LR (text): twin-free test records,sa,0.8646031498573601,,
-10b twin-free test,canonical training split: TF-IDF LR (text): test records with a training twin,sa,0.9210068474436081,,
-10b twin-free test,canonical training split: TF-IDF LR (text+meta): all test records,sa,0.9055249043933585,,
-10b twin-free test,canonical training split: TF-IDF LR (text+meta): twin-free test records,sa,0.8638167143620243,,
-10b twin-free test,canonical training split: TF-IDF LR (text+meta): test records with a training twin,sa,0.9380620725754162,,
-10b twin-free test,training purged of test twins: TF-IDF LR (text): all test records,sa,0.8820913905097021,,
-10b twin-free test,training purged of test twins: TF-IDF LR (text): twin-free test records,sa,0.8662615336691877,,
-10b twin-free test,training purged of test twins: TF-IDF LR (text): test records with a training twin,sa,0.896333661438472,,
-10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): all test records,sa,0.8864669412781601,,
-10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): twin-free test records,sa,0.8655067278180343,,
-10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): test records with a training twin,sa,0.9118771593640929,,
+10b twin-free test,canonical training split: TF-IDF LR (text): all test records,sa,0.8301898368569585,,
+10b twin-free test,canonical training split: TF-IDF LR (text): twin-free test records,sa,0.7879778828710491,,
+10b twin-free test,canonical training split: TF-IDF LR (text): test records with a training twin,sa,0.9461612761815601,,
+10b twin-free test,canonical training split: TF-IDF LR (text+meta): all test records,sa,0.7687225432582806,,
+10b twin-free test,canonical training split: TF-IDF LR (text+meta): twin-free test records,sa,0.7613191953210431,,
+10b twin-free test,canonical training split: TF-IDF LR (text+meta): test records with a training twin,sa,0.792098087098087,,
+10b twin-free test,training purged of test twins: TF-IDF LR (text): all test records,sa,0.7762490208139698,,
+10b twin-free test,training purged of test twins: TF-IDF LR (text): twin-free test records,sa,0.7963390820678053,,
+10b twin-free test,training purged of test twins: TF-IDF LR (text): test records with a training twin,sa,0.7070306665958841,,
+10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): all test records,sa,0.7192410731825142,,
+10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): twin-free test records,sa,0.7708676917220036,,
+10b twin-free test,training purged of test twins: TF-IDF LR (text+meta): test records with a training twin,sa,0.5224993498596945,,
 9 temporal,temporal: Publisher only,broad,0.5163136625225779,0.6814572103918469,-0.165143547869269
 9 temporal,temporal: TF-IDF LR text only,broad,0.832283308815633,0.9114318902448827,-0.07914858142924974
 9 temporal,temporal: chance,broad,0.23006134969325154,0.2126514131897712,0.017409936503480328
@@ -166,15 +158,11 @@ section,metric,pool,2026-12,2026-02,change
 9 temporal,random split of the same records: TF-IDF LR text only,broad,0.9546690949999975,0.9626739866917648,-0.008004891691767324
 9 temporal,random split of the same records: chance,broad,0.23006134969325154,0.2126514131897712,0.017409936503480328
 9 temporal,random split of the same records: TF-IDF LR text + metadata,broad,0.9358642946822904,0.9566128605128575,-0.020748565830567167
-9 temporal,temporal: Publisher only,sa,0.3043201594352467,0.3068242222522356,-0.0025040628169888945
-9 temporal,temporal: TF-IDF LR text only,sa,0.621648327214973,0.633856568920987,-0.012208241706013978
-9 temporal,temporal: chance,sa,0.23006134969325154,0.227994227994228,0.0020671216990235386
-9 temporal,temporal: TF-IDF LR text + metadata,sa,0.45223079544513434,0.5588780024840199,-0.10664720703888553
-9 temporal,temporal without CDC: Publisher only,sa,0.3396612757909528,,
-9 temporal,temporal without CDC: TF-IDF LR text only,sa,0.6958697855963693,,
-9 temporal,temporal without CDC: chance,sa,0.390625,,
-9 temporal,temporal without CDC: TF-IDF LR text + metadata,sa,0.5506059018812999,,
-9 temporal,random split of the same records: Publisher only,sa,0.4061493423216081,0.422504436393141,-0.016355094071532905
-9 temporal,random split of the same records: TF-IDF LR text only,sa,0.8498006720180858,0.837787170210433,0.012013501807652816
-9 temporal,random split of the same records: chance,sa,0.23006134969325154,0.227994227994228,0.0020671216990235386
-9 temporal,random split of the same records: TF-IDF LR text + metadata,sa,0.806542666459182,0.7887434450297347,0.017799221429447343
+9 temporal,temporal: Publisher only,sa,0.36306862263099665,0.3068242222522356,0.05624440037876105
+9 temporal,temporal: TF-IDF LR text only,sa,0.7528335480542921,0.633856568920987,0.11897697913330518
+9 temporal,temporal: chance,sa,0.4139072847682119,0.227994227994228,0.18591305677398393
+9 temporal,temporal: TF-IDF LR text + metadata,sa,0.5708292102881762,0.5588780024840199,0.011951207804156372
+9 temporal,random split of the same records: Publisher only,sa,0.4387356267511152,0.422504436393141,0.016231190357974212
+9 temporal,random split of the same records: TF-IDF LR text only,sa,0.8172089028058809,0.837787170210433,-0.020578267404552153
+9 temporal,random split of the same records: chance,sa,0.4139072847682119,0.227994227994228,0.18591305677398393
+9 temporal,random split of the same records: TF-IDF LR text + metadata,sa,0.779502491068374,0.7887434450297347,-0.00924095396136071

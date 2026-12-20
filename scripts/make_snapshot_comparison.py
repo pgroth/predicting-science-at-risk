@@ -5,7 +5,7 @@ Inputs : results/data_rescue_project_2026-02/*.csv (paper snapshot) and results/
          the modelling pools of both snapshots (via ``psar.drp.load_drp``, for the pool composition rows);
          data_rescue_project/00_data/snapshots/2026-12/MANIFEST.json (crawl and funnel numbers).
          Nothing is refit. The 2026-02 PU numbers are constants: the full 2026-02 PU run cannot be repeated offline
-         (its pool file is not committed), so they are the original saved run's values (docs/RESULTS.md, section 2.4).
+         (its pool file is not committed), so they are the original saved run's values (docs/RESULTS.md, appendix B).
 Output : results/data_rescue_project/snapshot_comparison.csv with columns
          section, metric, pool, 2026-02, 2026-12, change (2026-12 minus 2026-02), source, note.
 
@@ -53,6 +53,9 @@ PU_NEW_KEYS = {
     "High tier share of pool": "high_tier_share", "PU score >= 0.70": "n_pu_ge_0.70",
     "PU score >= 0.80": "n_pu_ge_0.80",
 }
+
+SA_DEFINITION = ("2026-12 same-agency pool: same-agency design without CDC records (psar.catalog.SA_EXCLUDE_CDC, "
+                 "pool schema 4); 2026-02: CDC included, as published")
 
 rows: list[dict] = []
 
@@ -116,14 +119,19 @@ def pools():
                 "negatives non-federal (share)": float((neg["org_type"] != "Federal Government").mean()),
                 "publishers (agency key)": agency_key(df).nunique(),
                 "publisher strings (raw)": df["publisher"].nunique(),
+                "CDC records": int(is_cdc(df).sum()),
             }
         for k in stats[OLD]:
             note = ""
+            if pool == "sa":
+                note = SA_DEFINITION + "; "
             if k == "publishers (agency key)":
-                note = "psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
+                note += "psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
             elif k == "publisher strings (raw)":
-                note = "raw data.gov publisher strings; the 2026-12 re-harvest splits CDC over many strings"
-            add("pool", k, pool, stats[OLD][k], stats[NEW][k], "psar.drp.load_drp", note)
+                note += "raw data.gov publisher strings; the 2026-12 re-harvest splits CDC over many strings"
+            elif k == "CDC records":
+                note += "psar.drp.is_cdc"
+            add("pool", k, pool, stats[OLD][k], stats[NEW][k], "psar.drp.load_drp", note.rstrip("; "))
 
 
 def crawl():
@@ -220,15 +228,28 @@ def robustness():
                  dataset=ds(pool), model="TF-IDF LR text only")
 
     S = "CDC (test AUC-PR)"
-    for pool, analyses in (("broad", ("CDC removed",)), ("sa", ("CDC removed", "train without CDC, test on CDC"))):
-        for an in analyses:
-            note = "2026-12: CDC = merged agency key (09)"
-            if pool == "sa":
-                note += "; from pool schema 4 the 2026-12 SA pool is defined without the CDC (not computed)"
-            both(S, f"{an}: TF-IDF LR text only", pool, "cdc_removed", "aucpr",
-                 note, analysis=an, pool=pool, model="TF-IDF LR text only")
-            both(S, f"{an}: chance", pool, "cdc_removed", "test_prevalence",
-                 analysis=an, pool=pool, model="TF-IDF LR text only")
+    note = "CDC = psar.drp.is_cdc; CDC records removed from the training and test splits of the canonical split"
+    for model in ("TF-IDF LR text only", "Publisher only"):
+        both(S, f"CDC removed: {model}", "broad", "cdc_removed", "aucpr", note,
+             analysis="CDC removed", pool="broad", model=model)
+    both(S, "CDC removed: chance", "broad", "cdc_removed", "test_prevalence",
+         analysis="CDC removed", pool="broad", model="TF-IDF LR text only")
+    # The 2026-12 SA pool is defined without CDC, so its canonical result is the like-for-like counterpart of the
+    # 2026-02 "CDC removed" row (different negatives: 2026-12 SA negatives are matched without CDC).
+    note = ("2026-02: SA pool with CDC records removed from train and test (cdc_removed.csv); "
+            "2026-12: the SA pool, which is defined without CDC (canonical split; cdc_removed.csv reference row)")
+    for model in ("TF-IDF LR text only", "Publisher only"):
+        add(S, f"SA without CDC: {model}", "sa",
+            pick(OLD, "cdc_removed", "aucpr", analysis="CDC removed", pool="sa", model=model),
+            pick(NEW, "cdc_removed", "aucpr", analysis="all publishers (reference)", pool="sa", model=model),
+            "cdc_removed.csv", note + ("; Publisher only = agency prior" if model == "Publisher only" else ""))
+    add(S, "SA without CDC: chance", "sa",
+        pick(OLD, "cdc_removed", "test_prevalence", analysis="CDC removed", pool="sa", model="TF-IDF LR text only"),
+        pick(NEW, "cdc_removed", "test_prevalence", analysis="all publishers (reference)", pool="sa",
+             model="TF-IDF LR text only"), "cdc_removed.csv", note)
+    both(S, "train without CDC, test on CDC: TF-IDF LR text only", "sa", "cdc_removed", "aucpr",
+         "2026-12: not applicable (the SA pool has no CDC records)",
+         analysis="train without CDC, test on CDC", pool="sa", model="TF-IDF LR text only")
 
     S = "masked text (test AUC-PR)"
     for pool in ("broad", "sa"):
@@ -244,6 +265,29 @@ def robustness():
              analysis=temporal, pool=pool, model="TF-IDF LR text only")
         both(S, "random split of the same records: TF-IDF LR text only", pool, "temporal_split", "aucpr",
              analysis="random split of the same records", pool=pool, model="TF-IDF LR text only")
+
+    S = "temporal split (test AUC-PR)"
+    both(S, "temporal without CDC: TF-IDF LR text only", "broad", "temporal_split", "aucpr",
+         "2026-02: not computed", analysis="temporal without CDC (rescued < Jun 2025 -> Jun-Dec 2025)", pool="broad",
+         model="TF-IDF LR text only")
+
+    S = "series, twin and publisher-string checks (09 sections 3 and 10b)"
+    for pool in ("broad", "sa"):
+        for subset in ("all records", "publisher-string-balanced subset"):
+            for col, lab in (("random_aucpr_mean", "random 5-fold"), ("grouped_aucpr_mean", "string-grouped 5-fold")):
+                both(S, f"TF-IDF LR (text), {subset}: {lab}", pool, "publisher_string_grouped_cv", col,
+                     "CV grouped by raw publisher string; 2026-02: not computed",
+                     dataset=ds(pool), model="TF-IDF LR (text)", subset=subset)
+        for subset in ("all test records", "twin-free test records"):
+            both(S, f"TF-IDF LR (text), {subset}", pool, "twin_free_test", "aucpr",
+                 "twin = training record with TF-IDF cosine >= 0.9; canonical training split; 2026-02: not computed",
+                 dataset=ds(pool), training="canonical training split", model="TF-IDF LR (text)", subset=subset)
+        both(S, "twin-free test records: chance", pool, "twin_free_test", "prevalence",
+             dataset=ds(pool), training="canonical training split", model="TF-IDF LR (text)",
+             subset="twin-free test records")
+        both(S, "TF-IDF LR text only, test records of series unseen in training", pool, "series_unseen_test", "aucpr",
+             "canonical training split", dataset=ds(pool), training="canonical training split",
+             model="TF-IDF LR text only", subset="series unseen in training")
 
     S = "SA error analysis (07, TF-IDF + metadata LR, threshold 0.5)"
     for col in ("FN", "FP"):

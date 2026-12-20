@@ -11,15 +11,15 @@ DRP broad,training purged of test twins,1270,590,TF-IDF LR (text),test records w
 DRP broad,training purged of test twins,1270,590,TF-IDF LR (text+meta),all test records,439,219,0.4988610478359909,0.9813710490432814,0.980967206309672,0.9
 DRP broad,training purged of test twins,1270,590,TF-IDF LR (text+meta),twin-free test records,290,132,0.45517241379310347,0.9608863774359807,0.9656214039125431,0.9
 DRP broad,training purged of test twins,1270,590,TF-IDF LR (text+meta),test records with a training twin,149,87,0.5838926174496645,1.0,1.0,0.9
-DRP sa,canonical training split,1753,877,TF-IDF LR (text),all test records,439,219,0.4988610478359909,0.8946850365021259,0.9199045246990453,0.9
-DRP sa,canonical training split,1753,877,TF-IDF LR (text),twin-free test records,316,130,0.41139240506329117,0.8646031498573601,0.9117866004962779,0.9
-DRP sa,canonical training split,1753,877,TF-IDF LR (text),test records with a training twin,123,89,0.7235772357723578,0.9210068474436081,0.8638466622604098,0.9
-DRP sa,canonical training split,1753,877,TF-IDF LR (text+meta),all test records,439,219,0.4988610478359909,0.9055249043933585,0.921357409713574,0.9
-DRP sa,canonical training split,1753,877,TF-IDF LR (text+meta),twin-free test records,316,130,0.41139240506329117,0.8638167143620243,0.9099669148056245,0.9
-DRP sa,canonical training split,1753,877,TF-IDF LR (text+meta),test records with a training twin,123,89,0.7235772357723578,0.9380620725754162,0.8853271645736946,0.9
-DRP sa,training purged of test twins,1400,589,TF-IDF LR (text),all test records,439,219,0.4988610478359909,0.8820913905097021,0.9020755500207556,0.9
-DRP sa,training purged of test twins,1400,589,TF-IDF LR (text),twin-free test records,316,130,0.41139240506329117,0.8662615336691877,0.9114143920595533,0.9
-DRP sa,training purged of test twins,1400,589,TF-IDF LR (text),test records with a training twin,123,89,0.7235772357723578,0.896333661438472,0.7997356245869134,0.9
-DRP sa,training purged of test twins,1400,589,TF-IDF LR (text+meta),all test records,439,219,0.4988610478359909,0.8864669412781601,0.8997301784973017,0.9
-DRP sa,training purged of test twins,1400,589,TF-IDF LR (text+meta),twin-free test records,316,130,0.41139240506329117,0.8655067278180343,0.911786600496278,0.9
-DRP sa,training purged of test twins,1400,589,TF-IDF LR (text+meta),test records with a training twin,123,89,0.7235772357723578,0.9118771593640929,0.8027098479841375,0.9
+DRP sa,canonical training split,684,342,TF-IDF LR (text),all test records,172,86,0.5,0.8301898368569585,0.8358572201189832,0.9
+DRP sa,canonical training split,684,342,TF-IDF LR (text),twin-free test records,141,71,0.5035460992907801,0.7879778828710491,0.8100603621730382,0.9
+DRP sa,canonical training split,684,342,TF-IDF LR (text),test records with a training twin,31,15,0.4838709677419355,0.9461612761815601,0.9208333333333332,0.9
+DRP sa,canonical training split,684,342,TF-IDF LR (text+meta),all test records,172,86,0.5,0.7687225432582806,0.8270686857760953,0.9
+DRP sa,canonical training split,684,342,TF-IDF LR (text+meta),twin-free test records,141,71,0.5035460992907801,0.7613191953210431,0.8134808853118713,0.9
+DRP sa,canonical training split,684,342,TF-IDF LR (text+meta),test records with a training twin,31,15,0.4838709677419355,0.792098087098087,0.8625,0.9
+DRP sa,training purged of test twins,601,291,TF-IDF LR (text),all test records,172,86,0.5,0.7762490208139698,0.8011087074094104,0.9
+DRP sa,training purged of test twins,601,291,TF-IDF LR (text),twin-free test records,141,71,0.5035460992907801,0.7963390820678053,0.8150905432595573,0.9
+DRP sa,training purged of test twins,601,291,TF-IDF LR (text),test records with a training twin,31,15,0.4838709677419355,0.7070306665958841,0.75,0.9
+DRP sa,training purged of test twins,601,291,TF-IDF LR (text+meta),all test records,172,86,0.5,0.7192410731825142,0.7932666306111412,0.9
+DRP sa,training purged of test twins,601,291,TF-IDF LR (text+meta),twin-free test records,141,71,0.5035460992907801,0.7708676917220036,0.823943661971831,0.9
+DRP sa,training purged of test twins,601,291,TF-IDF LR (text+meta),test records with a training twin,31,15,0.4838709677419355,0.5224993498596945,0.5875,0.9

@@ -1,16 +1,13 @@
 analysis,pool,model,n_train,n_test,test_positives,test_prevalence,aucpr,auc,setting,seen_aucpr_text,seen_n_test
-held out: AmeriCorps,sa,Publisher only,2114,78,39,0.5,0.5,0.5,unseen,,
-held out: AmeriCorps,sa,TF-IDF LR text only,2114,78,39,0.5,0.6891746045615471,0.6962524654832347,unseen,0.9861111111111112,11.0
-held out: AmeriCorps,sa,TF-IDF LR text + metadata,2114,78,39,0.5,0.8308772041232277,0.7810650887573964,unseen,,
-held out: Centers for Disease Control and Prevention,sa,Publisher only,856,1336,668,0.5,0.5,0.5,unseen,,
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,856,1336,668,0.5,0.5406176503501938,0.5497586413998351,unseen,0.9184653321756847,265.0
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,856,1336,668,0.5,0.4867659570735437,0.4575370217648535,unseen,,
-held out: Department of Veterans Affairs,sa,Publisher only,1938,254,127,0.5,0.5,0.5,unseen,,
-held out: Department of Veterans Affairs,sa,TF-IDF LR text only,1938,254,127,0.5,0.6014167596882434,0.5109120218240437,unseen,0.9312606633562517,47.0
-held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,1938,254,127,0.5,0.44073389876001634,0.41946183892367783,unseen,,
-held out: Office of Enterprise Data and Analytics,sa,Publisher only,2104,88,44,0.5,0.5,0.5,unseen,,
-held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text only,2104,88,44,0.5,0.49921924396405615,0.4674586776859504,unseen,0.7435554641436993,20.0
-held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text + metadata,2104,88,44,0.5,0.5319427391421361,0.559400826446281,unseen,,
-held out: U.S. Geological Survey,sa,Publisher only,1998,194,97,0.5,0.5,0.5,unseen,,
-held out: U.S. Geological Survey,sa,TF-IDF LR text only,1998,194,97,0.5,0.5045189184704508,0.4760335848655543,unseen,0.9043028053996396,49.0
-held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,1998,194,97,0.5,0.41666301499262604,0.3193750664257626,unseen,,
+held out: AmeriCorps,sa,Publisher only,778,78,39,0.5,0.5,0.5,unseen,,
+held out: AmeriCorps,sa,TF-IDF LR text only,778,78,39,0.5,0.6931253240532357,0.7403024326101248,unseen,0.7377551020408164,13.0
+held out: AmeriCorps,sa,TF-IDF LR text + metadata,778,78,39,0.5,0.7413894047589621,0.6988823142669297,unseen,,
+held out: Department of Veterans Affairs,sa,Publisher only,602,254,127,0.5,0.5,0.5,unseen,,
+held out: Department of Veterans Affairs,sa,TF-IDF LR text only,602,254,127,0.5,0.43807630526846136,0.39701779403558807,unseen,0.9187108240923734,55.0
+held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,602,254,127,0.5,0.43475561233558246,0.45566991133982265,unseen,,
+held out: Office of Enterprise Data and Analytics,sa,Publisher only,768,88,44,0.5,0.5,0.5,unseen,,
+held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text only,768,88,44,0.5,0.5978025126232736,0.5599173553719009,unseen,0.8676138132020486,19.0
+held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text + metadata,768,88,44,0.5,0.6574136287335679,0.6497933884297521,unseen,,
+held out: U.S. Geological Survey,sa,Publisher only,662,194,97,0.5,0.5,0.5,unseen,,
+held out: U.S. Geological Survey,sa,TF-IDF LR text only,662,194,97,0.5,0.5371003581300691,0.4909129556807312,unseen,0.9868247694334651,41.0
+held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,662,194,97,0.5,0.41659303594798414,0.35976193006695717,unseen,,

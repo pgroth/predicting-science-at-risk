@@ -11,15 +11,15 @@ DRP broad,training purged of test series,1571,695,TF-IDF LR text only,series see
 DRP broad,training purged of test series,1571,695,TF-IDF LR text + all metadata,all test records,439,219,0.4988610478359909,0.9824123908093924,0.98208800332088
 DRP broad,training purged of test series,1571,695,TF-IDF LR text + all metadata,series unseen in training,374,154,0.4117647058823529,0.9689767176218123,0.9773022432113342
 DRP broad,training purged of test series,1571,695,TF-IDF LR text + all metadata,series seen in training,65,65,1.0,,
-DRP sa,canonical training split,1753,877,TF-IDF LR text only,all test records,439,219,0.4988610478359909,0.8946850365021259,0.9199045246990453
-DRP sa,canonical training split,1753,877,TF-IDF LR text only,series unseen in training,367,154,0.4196185286103542,0.8025635742236255,0.893604048533626
-DRP sa,canonical training split,1753,877,TF-IDF LR text only,series seen in training,72,65,0.9027777777777778,0.9999999999999998,1.0
-DRP sa,canonical training split,1753,877,TF-IDF LR text + all metadata,all test records,439,219,0.4988610478359909,0.9055249043933585,0.921357409713574
-DRP sa,canonical training split,1753,877,TF-IDF LR text + all metadata,series unseen in training,367,154,0.4196185286103542,0.8215015112031192,0.8935125906956893
-DRP sa,canonical training split,1753,877,TF-IDF LR text + all metadata,series seen in training,72,65,0.9027777777777778,1.0,1.0
-DRP sa,training purged of test series,1536,695,TF-IDF LR text only,all test records,439,219,0.4988610478359909,0.8951409745562987,0.9183893731838938
-DRP sa,training purged of test series,1536,695,TF-IDF LR text only,series unseen in training,367,154,0.4196185286103542,0.8255310218547948,0.9014084507042254
-DRP sa,training purged of test series,1536,695,TF-IDF LR text only,series seen in training,72,65,0.9027777777777778,0.9999999999999998,1.0
-DRP sa,training purged of test series,1536,695,TF-IDF LR text + all metadata,all test records,439,219,0.4988610478359909,0.9021548104353547,0.9180365296803653
-DRP sa,training purged of test series,1536,695,TF-IDF LR text + all metadata,series unseen in training,367,154,0.4196185286103542,0.8410786140769227,0.9011340771904153
-DRP sa,training purged of test series,1536,695,TF-IDF LR text + all metadata,series seen in training,72,65,0.9027777777777778,1.0,1.0
+DRP sa,canonical training split,684,342,TF-IDF LR text only,all test records,172,86,0.5,0.8301898368569585,0.8358572201189832
+DRP sa,canonical training split,684,342,TF-IDF LR text only,series unseen in training,156,70,0.44871794871794873,0.7295602644962973,0.8004983388704318
+DRP sa,canonical training split,684,342,TF-IDF LR text only,series seen in training,16,16,1.0,,
+DRP sa,canonical training split,684,342,TF-IDF LR text + all metadata,all test records,172,86,0.5,0.7687225432582806,0.8270686857760953
+DRP sa,canonical training split,684,342,TF-IDF LR text + all metadata,series unseen in training,156,70,0.44871794871794873,0.6879789835875523,0.7980066445182724
+DRP sa,canonical training split,684,342,TF-IDF LR text + all metadata,series seen in training,16,16,1.0,,
+DRP sa,training purged of test series,602,260,TF-IDF LR text only,all test records,172,86,0.5,0.8105215903960468,0.8357220118983233
+DRP sa,training purged of test series,602,260,TF-IDF LR text only,series unseen in training,156,70,0.44871794871794873,0.7752740915768985,0.8312292358803987
+DRP sa,training purged of test series,602,260,TF-IDF LR text only,series seen in training,16,16,1.0,,
+DRP sa,training purged of test series,602,260,TF-IDF LR text + all metadata,all test records,172,86,0.5,0.7442823445308401,0.8228772309356409
+DRP sa,training purged of test series,602,260,TF-IDF LR text + all metadata,series unseen in training,156,70,0.44871794871794873,0.7124404583937166,0.8212624584717608
+DRP sa,training purged of test series,602,260,TF-IDF LR text + all metadata,series seen in training,16,16,1.0,,
