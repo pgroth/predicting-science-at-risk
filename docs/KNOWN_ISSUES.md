@@ -10,7 +10,7 @@ This file has four parts:
 
 Paths to CSVs are relative to `results/`. Parts (a)-(c) are about the paper, so their DRP CSVs are those of the
 paper data snapshot, `data_rescue_project_2026-02/`; the default results folder `data_rescue_project/` now holds the
-December 2026 snapshot. "GW nn" means `grant_witness/nn_*.ipynb` and "DRP nn" means
+December 2026 snapshot, which the revised paper reports (DECISIONS D67). "GW nn" means `grant_witness/nn_*.ipynb` and "DRP nn" means
 `data_rescue_project/nn_*.ipynb`. Item-by-item status is in [RESULTS.md](RESULTS.md) and the reasoning behind each
 choice is in [DECISIONS.md](DECISIONS.md). Data files and how to obtain the missing ones are in [DATA.md](DATA.md).
 
@@ -314,7 +314,9 @@ file in the repository.
 
 - **SAMHSA.** One positive in the GW test set, so per-agency results omit it.
 - **DRP temporal split (Table A9).** Approximate. It uses the tracker's last-modified date, excludes a January 2026 bulk
-  edit (1,237 tracker entries) and unmatched titles, and keeps only 355 positives.
+  edit (1,237 tracker entries) and unmatched titles, and keeps only 355 positives. On 2026-12 it is also confounded
+  with CDC: no positive of the training period is CDC, against 16.7% of the test positives (`temporal_split.csv`
+  `cdc_share_*`); report the "temporal without CDC" row (SA 0.696, chance 0.391) next to it.
 - **SHAP background.** DRP SHAP shares depend on the random background draw: SA TF-IDF text ranges from 47.5 to 50.5
   over 10 draws.
 
@@ -337,7 +339,7 @@ negatives still contain no flagged word by construction, so the keyword features
 
 The DRP study now has two data snapshots: `2026-02` (the paper data) and `2026-12` (a re-crawl of 19 Dec 2026 with
 corrections C1-C11, the default). How each was made is in [DATA_CREATION.md](DATA_CREATION.md), the decisions in
-[DECISIONS.md](DECISIONS.md) D40-D62, the numbers side by side in
+[DECISIONS.md](DECISIONS.md) D40-D67, the numbers side by side in
 `results/data_rescue_project/snapshot_comparison.csv` and [RESULTS.md §7](RESULTS.md#7-results-on-the-2026-12-snapshot).
 Items d2-d5 are problems of the **paper data** that the new snapshot corrects or measures; the rest are caveats of
 the **new snapshot**, mostly found by the independent verification of the build and of the analyses.
@@ -371,36 +373,54 @@ keyword features reach AUC 0.72 in the 2026-12 broad pool. This is the paper's �
 
 ### Caveats of the new snapshot (2026-12)
 
-The fixes of the last round (DECISIONS D55-D62) are in the committed 2026-12 build ("pool schema 2", built at commit
-979250d, `MANIFEST.json` `pool_schema_version` 2) and in every 2026-12 result. Items marked **Fixed** give the numbers
-of that build; items marked **Open** are not fixed.
+The committed 2026-12 build is **pool schema 3** (DECISIONS D55-D66; built at commit c18bb48, `MANIFEST.json`
+`pool_schema_version` 3), and every 2026-12 result comes from it. The revised paper reports these results (D67).
+Items marked **Fixed** give the numbers of that build; items marked **Open** are not fixed.
 
-**d6. Fragmented publisher strings (CDC). Fixed (one agency key); the CDC sub-agency effect is open (d18).** The
-re-harvest replaced many publisher strings: 601 relocated positives have a different publisher string, and CDC
-records now carry centre names (NCHS, NCIPC, ...), Socrata account e-mails (e.g. `aso7@cdc.gov`) or people's names.
-The 1,348 CDC records of the SA pool carry 81 raw publisher strings (2 in 2026-02). The schema-1 build sampled the SA
+**Open items to state in the paper** (details below):
+- *Survivor bias* (d3): the 2026-12 positives are the rescued datasets still listed in December; 183 are gone,
+  including the whole HIFLD collection.
+- *Post-event edits* (d7): positive text is December text; known notices are stripped, other edits cannot be undone.
+- *Sub-agency identity in SA* (d18): reduced but not removed; the raw publisher string still gives 0.732, and text
+  CV grouped by publisher string gives 0.620.
+- *PU precision unknown* (d12): the holdout measures how many rescued datasets are found, not how many High-tier
+  records are really at risk; coverage outside CDC is 74.2%.
+- *Optimistic tuned CV* (d17): TF-IDF is fitted outside the CV folds of the family search.
+- *Single-split noise* (d21): one 439-record test split; differences of a few hundredths between snapshots or builds
+  are within the noise.
+- *NCHS file stubs among the SA negatives* (d22): 438 of the 1,096 SA negatives are ftp.cdc.gov file entries, a
+  record type no positive has; the effective chance level of the rest of the SA test set is 0.62, not 0.50.
+
+**d6. Fragmented publisher strings (CDC). Fixed (one agency key); the sub-agency effect is reduced but open
+(d18).** The re-harvest replaced many publisher strings: 601 relocated positives have a different publisher string,
+and CDC records now carry centre names (NCHS, NCIPC, ...), Socrata account e-mails (e.g. `aso7@cdc.gov`) or
+people's names. The 1,336 CDC records of the SA pool carry 53 raw publisher strings (2 in 2026-02;
+`publisher_string_grouped_cv.csv`). The schema-1 build sampled the SA
 negatives per raw string, so CDC sub-accounts were matched separately, and 06_02 / 07 and 09 used two different
 publisher keys and two CDC definitions (D53).
 - *Fix.* One definition now lives in `psar.drp` (D56).
   - `is_cdc`: bureau code 009:20, or an HHS record whose publisher matches `CDC_PUBLISHER_RE` or whose identifier /
     landing page is on cdc.gov.
   - `agency_key`: CDC as one key; FEMA 024:070, AmeriCorps 485:00 and NASA 026:00 merged by bureau code or
-    publisher pattern; otherwise the publisher string with a trailing "(ACRONYM)" and "/" separators normalised.
+    publisher pattern; since schema 3 a federal record of a single-agency organisation takes the organisation name
+    (VA offices, EPA offices and regions, NCSES into NSF, ...; D64), and generic strings ("Office of the Secretary")
+    are qualified with the organisation; otherwise the publisher string with a trailing "(ACRONYM)" and "/"
+    separators normalised.
     Bureau codes are not used in general, because they are inconsistent within publishers (VA 029:00/15/25/40, BTS
     021:00/021:04/010:25).
   - Records of HHS offices hosted on data.cdc.gov (e.g. HHS ASPA) count as CDC, as their February publisher string did.
 - *Where it is used.* The agency key is the PRIMARY publisher identity everywhere on 2026-12:
-  - 05b samples the SA negatives per agency;
+  - 05b samples the SA negatives per agency (and, since schema 3, per publisher string inside it; D63);
   - 06_02, 07 and 09 use it for the publisher prior, the per-publisher error table, the publisher-grouped CV and
     leave-one-publisher-out;
   - the raw string is a secondary row ("Publisher string (raw) only", "Publisher prior (raw string)").
   - 2026-02 keeps the raw publisher string, as published.
 - *Result.*
-  - Keys: 41 agencies in the SA pool (161 raw strings) and 112 in broad (245) (`snapshot_comparison.csv`).
-  - Balance: the SA agency mix is matched, with |negatives − positives| summed over agencies equal to 37 (it was 638
-    in the schema-1 build).
-  - Identity baselines (test AUC-PR, `identity_baselines.csv`): SA agency key 0.457 (below chance by design, because
-    each agency's negatives match its positives), raw string 0.814; broad 0.921 / 0.936.
+  - Keys: 38 agencies in the SA pool (115 raw strings) and 101 in broad (245) (`snapshot_comparison.csv`).
+  - Balance: every SA agency is exactly balanced (|negatives − positives| summed over agencies: 0; 37 in schema 2,
+    638 in schema 1; `snapshot_sa_strata.csv`).
+  - Identity baselines (test AUC-PR, `identity_baselines.csv`): SA agency key 0.450 (below chance by design, because
+    each agency's negatives match its positives), raw string 0.732; broad 0.921 / 0.936.
 
 **d7. Post-event text edits in the positives. Fixed.** Positive text comes from the December crawl (C7), so agency
 edits made after the rescue leak in. The schema-1 pools had "Updated on <date> to comply with the President's
@@ -418,7 +438,7 @@ Executive Order 14168" in 22 positives (CDC NCIPC, v-safe, NCHS) and in no negat
 **not** model inputs (asserted for `HARVEST_ARTEFACT_COLS`); any "use all columns" analysis would pick them up.
 - Broad (`snapshot_univariate_auc_pools.csv`): `has_spatial` 0.75, `n_themes` 0.75, `has_issued` 0.71,
   `has_temporal_info` 0.70, `days_since_harvest` 0.67, `modified_year` 0.66.
-- SA: `n_distributions` 0.71, `modified_year` 0.68.
+- SA: `n_distributions` 0.71, `modified_year` 0.69.
 - `dcat_modified` reflects edits made after the event and must stay out of the models.
 
 **d9. Bookkeeping columns in the pool files. Fixed.** The schema-1 pools carried `old_identifier`, `old_slug`,
@@ -431,28 +451,26 @@ Executive Order 14168" in 22 positives (CDC NCIPC, v-safe, NCHS) and in no negat
 - Note: the paper pools (2026-02, frozen) have two such columns, `desc_len` and `desc_norm`, set for one class only
   by the upstream 03/05 notebooks. They are not model inputs either.
 
-**d10. Collection children and near-duplicates. Dedup order fixed; near-duplicates across the split open.**
-- *Collection children* are kept (C3): 53 of 1,096 positives (4.8%), 195 broad negatives (17.8%) but only 8 SA
+**d10. Collection children and near-duplicates. Dedup order fixed; near-duplicates across the split measured.**
+- *Collection children* are kept (C3): 53 of 1,096 positives (4.8%), 195 broad negatives (17.8%) but only 4 SA
   negatives (`snapshot_pool_composition.csv`), and 19,629 records of the PU pool (`MANIFEST.json`). `is_child` is
   not a model input (univariate AUC 0.56 broad).
 - *Near-duplicates across the split.* The frozen positive list is not de-duplicated, but the negatives come from the
-  de-duplicated pool, so in SA a near twin in training is itself a label signal. Shares of test rows with a training
-  row at TF-IDF cosine ≥ 0.9 (recomputed for this round; not saved to a CSV):
+  de-duplicated pool, so in SA a near twin in training is itself a label signal. A test record has a training
+  *text twin* if its TF-IDF cosine to some training record is at least 0.9 (09 §10b, `twin_free_test.csv`):
 
-  | Pool | Test rows | Positives | Negatives | Same label | 1-NN accuracy |
-  |---|---|---|---|---|---|
-  | Broad | 33.9% | 39.7% | 28.2% | 98.7% | 0.918 |
-  | SA | 27.1% | 44.5% | 9.6% | 97.5% | 0.852 |
-  | Broad, 2026-02 | 44.5% | 42.2% | 46.8% | 99.1% | 0.920 |
-  | SA, 2026-02 | 33.0% | 41.1% | 24.2% | 95.2% | 0.819 |
+  | Pool | Test records with a twin | of the positives | of the negatives | Text LR: all / twin-free (chance) / twins |
+  |---|---|---|---|---|
+  | Broad | 149 of 439 (33.9%) | 87 of 219 (39.7%) | 62 of 220 (28.2%) | 0.988 / 0.969 (0.455) / 1.000 |
+  | SA | 123 of 439 (28.0%) | 89 of 219 (40.6%) | 34 of 220 (15.5%) | 0.895 / 0.865 (0.411) / 0.921 |
 
-  The series-grouped CV in 09 measures the cost: SA text-only TF-IDF 0.940 → 0.920 (drop 0.021), embeddings drop
-  0.025, broad ≤ 0.002 (`grouped_split.csv`). Purging every test series from training lowers SA text-only test
-  AUC-PR from 0.952 to 0.944 (`series_unseen_test.csv`). Purging instead every training row that is a text twin
-  (cosine ≥ 0.9) of a test row lowers it to 0.927 (broad 0.988 → 0.985), and the twin test rows still score 0.997:
-  they are easy template records rather than leaked labels. On the 320 SA test rows without a twin the text model
-  gives 0.854 (prevalence 0.381; ROC AUC 0.921 against 0.956 on all rows), so the SA headline mixes a template-heavy
-  quarter scored almost perfectly with a harder rest (critic check of this round; not saved to a CSV).
+  Purging the twins from training (1,270 broad and 1,400 SA training records left) gives 0.985 and 0.882 on all
+  test records and the same twin-free scores (0.969 and 0.866): the twins add about 0.02-0.03 to the headline, and
+  the models do not depend on them. The series checks agree: series-grouped CV costs at most 0.019 in SA and 0.002 in
+  broad (`grouped_split.csv`); purging every test series from training changes text-only test AUC-PR by at most
+  0.001, while the SA test records of unseen series score 0.803 against 0.895 for all (`series_unseen_test.csv`).
+  The twin-free SA value depends on the TF-IDF settings used to define a twin (for example with English stop words
+  it is a few hundredths lower), so quote it as approximate.
 - *Template duplicates* survive the near-dedup because their titles differ: identical TAMU ADCP descriptions and
   TIGER/Line groups among the broad negatives, and 43 identical VA State Summary descriptions among the positives.
 - *Representative choice. Fixed.* `dedup_group` now sorts stably by description length with `slug` as tie-break
@@ -474,7 +492,8 @@ another organisation's record.
 - *Modelling positives.* C1 drops 30 and C2 drops 4, leaving **1,096** (1,100 in schema 1).
 - *Unchanged.* One "not found" HUD LIHTC positive exists under an ArcGIS-URL identifier.
 
-**d12. PU learning is not comparable across snapshots. The holdout is fixed; CDC dominance is open.**
+**d12. PU learning is not comparable across snapshots. The holdout is fixed; CDC dominance and precision are
+open.**
 - *Not comparable.* The 2026-02 numbers come from an unseeded cuML GPU run on a 268,100-record pool of all access
   levels with 1,313 positives and a Nomic-space diagnostic (115 bags). 2026-12 is a seeded CPU run on 167,978 public
   records with 1,096 positives and a TF-IDF diagnostic (155 bags). The paper's composite ranking with an embedding
@@ -488,9 +507,12 @@ another organisation's record.
     100% for the 74 with a series sibling in training, 82.9% for the other 146.
 - *Open: CDC dominance.* The grouped holdout is 68% CDC (143 of 209), and those positives all score above 0.60 (mean
   0.987). The 66 non-CDC held-out positives reach only **74.2%** above 0.60 (mean 0.732). This is why the grouped
-  figure is higher than the random one. `snapshot_comparison.csv` carries the CDC / non-CDC rows (computed from
-  `pu_holdout_scores.csv` with `psar.drp.is_cdc`); `pu_summary.csv` does not. Quote the non-CDC share next to the
-  headline.
+  figure is higher than the random one. `pu_summary.csv` (`holdout_cdc_*`, `holdout_noncdc_*`) and
+  `snapshot_comparison.csv` carry the CDC / non-CDC rows. Quote the non-CDC share next to the headline.
+- *Open: precision.* The holdout measures recall (how many rescued datasets reach the High tier), not precision.
+  The PU pool has no labelled negatives, so how many of the 6,337 High-tier records are really at risk is unknown.
+  The top 100 candidates are 85% federal (85 federal, 11 state, 4 city) and the High tier 78.4% federal
+  (`pu_summary.csv`).
 - *Minor.* The `same_collection_as_positive` flag misses 2 parent records of positive children (NCSES-NTEWS,
   NCSES-GSS; neither is in a pool).
 
@@ -499,11 +521,15 @@ another organisation's record.
   xgboost 3.4.1, not the pinned 3.2.0: under 3.2.0 they differ by up to 0.0036 (LinearSVC by about 2e-5). The
   committed files were left as they are. The same probably applies to the 2026-02 broad XGBoost cells.
 - The liblinear L1 variants in 06_02 (`sa_lr_variants.csv`) have no `random_state` and jitter by about 1e-4 between
-  runs (none is a paper number).
-- Re-tuned parameters (D51, D62) are reproducible for a given machine and library set, not across machines. The
+  runs (none is a paper number). The committed 2026-12 `sa_lr_variants.csv` comes from a separate refit run and
+  differs from the 06_02 notebook output by that much.
+- Re-tuned parameters (D51, D66) are reproducible for a given machine and library set, not across machines. The
+  schema-3 SA search ran 3 trials at a time in threads (`trial_n_jobs=3`), so the search itself is not
+  bit-reproducible; refitting the stored parameters is (the verify stage matched the CSVs exactly). The
   `*_model_comparison.csv` refits depend on the sorted training indices (D17), as for 2026-02.
-- The schema-2 build is deterministic on this machine: re-running 05b gave identical sha256 for all 7 snapshot files,
-  including the MPS embeddings.
+- The build is deterministic on this machine: re-running 05b on the same commit gave byte-identical pools, including
+  the MPS embeddings. Changing the SA pool changes the embedding batches, so the broad pool's embeddings moved in the
+  last float32 digits between schema 2 and 3 although its rows did not change.
 
 **d14. Notebook outputs to tidy. Mostly fixed.**
 - *Fixed.* 06_01 writes the `paper_*` comparison columns and the "max |test AUC-PR − paper|" line only on 2026-02
@@ -516,7 +542,8 @@ another organisation's record.
   meaningless on 2026-12.
 - *Open.* The popularity ablation reuses parameters tuned *with* popularity. `sa_popularity_ablation.csv` lists the
   metadata-only LR row twice (TF-IDF and embeddings) and lacks `cv_aucpr_with`, which the broad file has. On the
-  schema-2 pools every SA change is between −0.013 and +0.004 (the schema-1 MLP swing of −0.045 is gone).
+  schema-3 pools every SA change is between −0.008 and +0.004, except the metadata-only MLP, which gains 0.030
+  without popularity (`sa_popularity_ablation.csv`).
 - *Kept.* Two 2026-02 outputs exist that are not paper results: `data_rescue_project_2026-02/sa_popularity_ablation.csv`
   (its XGBoost "with" values are xgboost 3.2.0 refits and differ slightly from the committed comparison) and
   `series_unseen_test.csv`. They are committed as supplementary robustness outputs on the paper data, and
@@ -528,17 +555,18 @@ recorded a build from uncommitted code.
   - `runtime`: Python 3.12.9, macOS arm64;
   - `package_versions`: e.g. scikit-learn 1.9.1, xgboost 3.2.0, lightgbm 4.7.0, optuna 5.1.0, duckdb 2.0.1,
     torch 2.16.0, sentence-transformers 6.3.0, transformers 5.27.1;
-  - the git commit (979250d), `code_dirty` false, `code_dirty_files` empty, and the code state at the start of the
+  - the git commit (c18bb48 for the schema-3 build; 979250d for schema 2), `code_dirty` false, `code_dirty_files` empty, and the code state at the start of the
     build.
 - The top-level `dirty` flag is true only because generated results and notebook outputs were modified.
 - 05b refuses to build from uncommitted code (`src/` or the cell sources of 05a / 05b); `PSAR_ALLOW_DIRTY_BUILD=1`
   overrides it with a warning.
 - `duckdb==2.0.1` is pinned in `requirements.txt`.
 
-**d16. Cost of re-tuning. Open.** The schema-2 searches took 279.5 min (broad) and 296.5 min (SA) of wall time
-(about 20 and 21 worker-hours) on a shared 10-core machine, so the notebooks ran 5.5 h and 6.2 h. That is well over
-the planned 3 h per pool; pruning cut only 186 of 900 broad and 130 of 900 SA trials (`*_optuna_summary.csv`).
-XGBoost on dense TF-IDF dominates. Later runs refit the stored parameters.
+**d16. Cost of re-tuning. Open.** The schema-3 searches took 275.3 min (broad) and 587.2 min (SA) of wall time
+(19.4 and 19.2 h summed over studies; notebook outputs and `*_optuna_summary.csv`) on a heavily loaded 10-core
+machine, so the notebooks ran about 5.5 h and 11.1 h. That is well over the planned 3 h per pool; pruning cut only
+186 of 900 broad and 139 of 900 SA trials. XGBoost on dense TF-IDF dominates the sequential search; with trials in
+threads (SA) HistGradBoost and the MLP became the slowest (Python GIL). Later runs refit the stored parameters.
 
 **d17. TF-IDF is fitted outside the CV folds of the family search and the refit CV.** `psar.drp.table3_matrices`
 fits the TF-IDF vocabulary and IDF weights (and the metadata scaler) on the whole training split; the Optuna
@@ -550,32 +578,76 @@ a per-fold pipeline would need the search code to take raw text instead of matri
 (4-6 h each), so it was not changed. The LR baselines and refits of 06 / 09 use `drp_pipe`, which fits TF-IDF inside
 each fold.
 
-**d18. SA pool: the CDC centre is a shortcut. Open.** Matching negatives per agency (d6) removed the agency
-signal, but not the sub-agency one. CDC is 1,348 of the 2,191 SA records (668 positives / 680 negatives), and the
-raw publisher string inside CDC is very unbalanced. NCHS gives 401 negatives against 147 positives; the generic
-string "Centers for Disease Control and Prevention" 155 positives against 9 negatives; the staff accounts
-`aso7@cdc.gov` and `wja0@cdc.gov` 101 and 100 positives against 7 and 2 negatives; and the NCIPC injury-prevention
-string 46 positives against none (81 strings in all).
-- *Evidence.*
-  - A prior on the raw publisher string reaches test AUC-PR **0.814** on the whole SA pool (`identity_baselines.csv`,
-    `sa_error_baselines.csv`).
-  - The text model scores 0.980 on the 283 CDC test records and 0.68 on the 55 "Other" test records
-    (`sa_error_by_publisher.csv`).
-  - The top not-rescued TF-IDF terms are NCHS boilerplate ("national center", "health statistics", "nchs";
-    `sa_error_class_terms.csv`).
-  - The 09 and verify stages found that text-only CV on the CDC records drops from about 0.96 with random folds to
-    0.77-0.82 with folds grouped by raw publisher string (computed in memory, not saved).
-- *Consequences.* Part of the higher SA scores on 2026-12 (text-only 0.952 vs 0.926 in schema 1) is vocabulary
-  specific to each CDC centre. The paper's §4.2 claim that false positives come from CDC surveillance vocabulary no
-  longer holds: 33% of the false positives are CDC, against 72% of the true negatives (`sa_error_outcome_profile.csv`).
-  Outside CDC (`cdc_removed.csv`), text-only gives 0.893 (chance 0.551). Trained without CDC and tested on CDC it
-  gives 0.581 (chance 0.496).
-- *Possible fixes (not done).* Match SA negatives by publisher string within CDC in 05b, or add a saved
-  publisher-string-grouped CV row to 09.
+**d18. SA pool: sub-agency identity is a partial shortcut. Reduced (pool schema 3); open.** Matching negatives per
+agency (d6) removed the agency signal but not the sub-agency one: in schema 2 a prior on the raw publisher string
+reached test AUC-PR 0.814 (`identity_baselines.csv` at af34c9d). Schema 3 matches the SA negatives per publisher
+string inside each agency where candidates exist (DECISIONS D63).
+- *What remains.* The rescue took almost whole data.cdc.gov accounts and centres, and what is left of them is
+  mostly excluded as the same series, so their strings cannot be balanced while keeping every positive
+  (`snapshot_sa_strata.csv`, positives / negatives): `aso7@cdc.gov` 101 / 18, `wja0@cdc.gov` 100 / 2, the NCIPC
+  unintentional-injury string 46 / 2, Environmental Public Health Tracking 12 / 0, and NCHS the other way, 147 / 465
+  (318 of the 406 top-up negatives; 438 of the 465 are ftp.cdc.gov file stubs, d22). The generic stratum "centers for disease control and prevention" (156 / 105)
+  merges two raw strings, because `normalize_publisher` drops a trailing "(CDC)"; the raw strings inside it are not
+  balanced. 46 of 108 strata (256 positives) are exactly balanced; Σ|negatives − positives| over strata is 812.
+- *Evidence* (2026-12, schema 3):
+  - The raw-string prior gives **0.732** on the SA test set (agency key 0.450; `identity_baselines.csv`).
+  - CV grouped by raw publisher string: SA text-only 0.925 → **0.620** (fold SD 0.25); CDC records only 0.957 →
+    0.682; on a subset with equal rescued and non-rescued records per string (1,214 records, 71 strings) 0.876 →
+    **0.527** (chance 0.5) (`publisher_string_grouped_cv.csv`). Text ranks records well within a publisher string it
+    has seen and close to chance on an unseen one.
+  - The text model (TF-IDF + metadata) scores 0.933 on the 265 CDC test records and 0.688 on the 34 "Other" test
+    records (`sa_error_by_publisher.csv`). The most confident false positives are 5 NNDSS tables of `aso7@cdc.gov`
+    (`sa_error_records.csv`).
+  - The top not-rescued TF-IDF terms are NCHS boilerplate ("center health", "health statistics", "national center";
+    `sa_error_class_terms.csv`). They come from the NCHS ftp.cdc.gov file stubs among the negatives (d22).
+- *Consequences.* SA scores fell from schema 2 (af34c9d) to schema 3: text-only LR 0.952 → 0.895, best
+  CV-selected tuned family 0.966 → 0.929, and the test AUC-PR of all 30 tuned cells fell by 0.020-0.063 while their
+  CV moved by −0.033 to +0.006 (`sa_model_comparison.csv` at both commits). Single cells are within the noise of one
+  split (d21), but the consistent fall fits part of the schema-2 score being string vocabulary. Outside CDC, text-only gives 0.846
+  (chance 0.506); trained without CDC and tested on CDC it gives 0.541 (chance 0.500) (`cdc_removed.csv`). The
+  agency-grouped CV gives 0.551 for unseen agencies (`publisher_grouped_cv.csv`).
+- *Not done.* Capping the positives of each string at its matched negatives would remove the string signal by
+  construction but drop 406 of the 1,096 positives. Keeping the bracketed acronym in `publisher_stratum` would split
+  the generic CDC stratum; it would need a rebuild and re-runs of 06_02-09.
 
-**d19. "State Summaries Review Team" is its own agency. Open.** `agency_key` keeps this VA publisher (NCVAS;
-`org_name` Department of Veterans Affairs, no bureau code) apart from VA. It has 29 positives but only 10 candidates,
-so the SA pool has 29 positives against 10 negatives. That is the only badly unbalanced agency: CDC is off by 12
-(top-up), every other agency by 2 or less. Its records are 3 of the 21 SA false positives of TF-IDF + metadata in 07
-(`sa_error_records.csv`). "National Center for PTSD" (VA, 3 / 3) is also separate, but balanced. *Fix (not
-done):* map both to VA in `agency_key`, rebuild 05b, re-run 06_02, 07 and 09 (and 06_01 for consistency).
+**d19. "State Summaries Review Team" is its own agency. Fixed (pool schema 3).** `agency_key` kept this VA publisher
+(NCVAS; `org_name` Department of Veterans Affairs, no bureau code) and "National Center for PTSD" apart from VA, so
+the schema-2 SA pool had 29 positives against 10 negatives for it. Since schema 3 a federal record of a single-agency
+organisation takes the organisation name (DECISIONS D64): VA is one agency with 127 positives and 127 negatives,
+and "State Summaries Review Team" is a stratum inside it (29 / 10, the 10 candidates it has; `snapshot_sa_strata.csv`).
+Three of its records are still among the 31 SA false positives of TF-IDF + metadata in 07 (`sa_error_records.csv`).
+
+**d20. One broad negative is the same Socrata dataset as a positive. Open (minor).** The broad training negative
+"SARS-CoV-2 wastewater dataset/API" has the identifier
+`https://data.cdc.gov/Public-Health-Surveillance/CDC-Wastewater-Data-for-SARS-CoV-2/j9g8-acpt`; the positive "CDC
+Wastewater Data for SARS-CoV-2" has `https://data.cdc.gov/api/views/j9g8-acpt`. Same Socrata id, different URL form
+and title, so the identifier, slug, title and series checks of 05b miss it (`05_broad.parquet`). It is one
+mislabelled training record of 2,192; the SA pool has none. The PU pool contains 5 such records, one for each CDC
+wastewater positive (SARS-CoV-2, influenza A, H5, Mpox, RSV), not flagged as related records, so they are scored
+as ordinary candidates. *Fix (not done):* a 05b rule that excludes
+negatives sharing a Socrata 4x4 id with a positive in any URL form, then a rebuild.
+
+**d21. Differences on one test split are noisy. Open (by design).** Every 2026-12 test number comes from one
+stratified 80/20 split (seed 42) with 439 test records. The 95% bootstrap interval of the SA text-only LR is
+0.849-0.935 (`bootstrap_ci.csv`), and on this split every tuned SA model with text scores 0.007-0.032 below its own
+5-fold CV mean (`sa_model_comparison.csv`). The changes between 2026-02 and 2026-12, and between the schema-2 and
+schema-3 builds, mix real changes of the data with the noise of one split: the SA text-only LR moved 0.915 → 0.952 →
+0.895 over 2026-02, schema 2 and schema 3, with overlapping intervals. Report CV means or bootstrap intervals with
+any comparison, and do not interpret a difference of a few hundredths in a single cell.
+
+**d22. SA pool: 40% of the negatives are NCHS ftp.cdc.gov file stubs. Open.** 438 of the 1,096 SA negatives
+(40.0%) have an `ftp.cdc.gov` identifier, all with the publisher "National Center for Health Statistics (NCHS)".
+They are catalogue entries for single files (titles such as "Nat2022us", "Fetal2012PS", "Table121", short
+generated descriptions). No positive is of this kind: the 147 NCHS positives are data.cdc.gov tables
+(`05_sa.parquet`). The paper pools (2026-02) contain no ftp.cdc.gov record.
+- *Cause.* The schema-2 and schema-3 samplers fill each agency's shortfall inside the agency. The CDC strings the
+  rescue took almost whole have few candidates (d18), so 318 top-up negatives go to NCHS, whose 1,101 candidates
+  are mostly these stubs.
+- *Effect.* "Same agency" does not mean "same kind of record" for CDC. The stubs are trivially separable: on the
+  canonical split all 86 test stubs score below every positive with text-only LR. AUC-PR is therefore unchanged
+  without them (0.895), but the other 353 test records have a prevalence of 0.62, so that is the effective chance
+  level against which the SA text score should be read. The NCHS term list in `sa_error_class_terms.csv` and part of
+  the within-CDC score reflect this record type, not rescue risk.
+- *Fix (not done).* Exclude file-level stubs (ftp.cdc.gov identifiers, or more generally records whose title is a
+  file name) from the negative candidates in 05b, then rebuild and re-run 06_02-09 (about 12 h with the search).
+  Until then, quote the SA text score with this caveat, or report it on the test records without stubs.

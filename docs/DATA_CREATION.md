@@ -20,7 +20,7 @@ Both snapshots use the **same frozen positive list**: the 1,313 DRP-to-data.gov 
 DRP tracker used for the temporal split (`00_data/datarescuetracker.csv`) is also shared.
 
 Related documents: data files in [DATA.md](DATA.md), notebooks in [PIPELINE.md](PIPELINE.md), the decisions with
-their alternatives in [DECISIONS.md](DECISIONS.md) (D40-D62), results on the new snapshot in
+their alternatives in [DECISIONS.md](DECISIONS.md) (D40-D67), results on the new snapshot in
 [RESULTS.md](RESULTS.md#7-results-on-the-2026-12-snapshot) and remaining caveats in
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md#d-the-drp-data-snapshots).
 
@@ -122,7 +122,8 @@ Positives must come from the same catalogue copy as the negatives, otherwise any
 (publisher strings, descriptions, access level) separates the classes for a reason unrelated to rescue. Each of the
 1,313 frozen positives was therefore looked up in the December crawl (`05a`, `psar.catalog.relocate_positives`), and
 its metadata and text now come from the December record. Each key is applied to **all** still unmatched positives
-before the next key, so the result does not depend on the order of the list (pool schema 2; tested by shuffling).
+before the next key, so the result does not depend on the order of the list (since pool schema 2; tested by
+shuffling).
 `positives_relocation.csv` records the key used per record, or a `not_found_reason`:
 
 | Key | Positives |
@@ -169,26 +170,30 @@ independently from the DuckDB by the verify stage:
 | C3: negatives exclude records in a positive's series or collection (93 removed) = **PU (unlabeled) pool** used by 08 | 167,978 |
 | Broad candidates: no flagged word in title or description (98,236 federal / 20,939 non-federal) | 119,175 |
 | **Broad pool** | 2,192 (1,096 / 1,096) |
-| **Same-agency (SA) pool** | 2,191 (1,096 / 1,095) |
+| SA negatives: 690 matched within their (agency, publisher string) stratum, 380 topped up into strata with positives, 26 from other strata of the agency | 1,096 |
+| **Same-agency (SA) pool** | 2,192 (1,096 / 1,096) |
 
 For comparison, in 2026-02 the near-dedup ran on all 514,352 records of every access level and gave 269,083
 records (268,100 after removing DRP matches).
 
 **Pools and split.** `load_drp` applies the same split as for 2026-02 (80/20, stratified, seed 42): broad
-1,753 / 439, SA 1,752 / 439. The pool files contain every model input column of the old `05_broad_nb.parquet`
+1,753 / 439, SA 1,753 / 439. The pool files contain every model input column of the old `05_broad_nb.parquet`
 (asserted), so the analysis notebooks run unchanged; they have 77 columns, because the bookkeeping columns are dropped
 (section 6).
 
 **Build checks** (05b and the verify stage). In both pools, 0 negatives share an identifier, slug, normalised title,
-dataset series, collection or Socrata id with a positive (new or February keys). The PU pool contains no positive.
-The negative samples reproduce exactly from an independently rebuilt candidate frame.
+dataset series or collection with a positive (new or February keys). The PU pool contains no positive. The negative
+samples reproduce exactly from an independently rebuilt candidate frame. One exception was found after the build: a
+broad negative, "SARS-CoV-2 wastewater dataset/API", is the same data.cdc.gov dataset (Socrata id `j9g8-acpt`) as the
+positive "CDC Wastewater Data for SARS-CoV-2"; its identifier uses another URL form, so the key checks miss it
+(KNOWN_ISSUES d20).
 
 ---
 
 ## 5. Corrections C1-C11
 
 Each correction was evaluated with evidence in `05a` (`snapshot_corrections_evidence.csv`,
-`snapshot_univariate_auc_provisional.csv`) and then applied in `05b`. The decision entries are D40-D62 in
+`snapshot_univariate_auc_provisional.csv`) and then applied in `05b`. The decision entries are D40-D67 in
 [DECISIONS.md](DECISIONS.md).
 
 **C1. Public records only.** Positives, negatives and the PU pool keep only records whose access level is `public`.
@@ -211,7 +216,7 @@ records (aggregations and APIs, not datasets). 4 positives dropped.
 - Near-dedup: the code and parameters of DRP 03 (`psar.catalog.topical_dedup`: group by title topic, drop exact
   normalised-description duplicates, then greedy TF-IDF cosine clustering at 0.7), run after removing the positives:
   291,110 → 168,071. Within a cluster the representative is chosen by a **stable** sort on description length with
-  `slug` as tie-break (schema 2), so the kept records do not depend on the input order (the verify stage got the
+  `slug` as tie-break (since schema 2), so the kept records do not depend on the input order (the verify stage got the
   same 168,071 slugs from sorted, shuffled and reversed input).
 - *New:* negatives exclude every record that shares an identifier, slug or normalised title with a positive (new and
   February keys; 255 records), or is in the same **dataset series** (`psar.drp.series_key` of the new and the February
@@ -223,7 +228,7 @@ records (aggregations and APIs, not datasets). 4 positives dropped.
 - *Collection children are kept.* Positives are 4.8% children (53 of 1,096, 44 of them CMS OEDA dated versions)
   against 8.2% of public datasets, so children are not rare among rescued datasets and excluding them would remove
   real positives. The near-dedup removes 4,203 of 23,832 public non-positive children; 19,629 remain in the PU file
-  (`MANIFEST.json` `unlabeled_pool`). The broad negatives contain 195 children (17.8%), the SA negatives 8
+  (`MANIFEST.json` `unlabeled_pool`). The broad negatives contain 195 children (17.8%), the SA negatives 4
   (`snapshot_pool_composition.csv`); `is_child` is not a model input (univariate AUC 0.56 broad).
 
 **C4. Keyword features recomputed.** The committed 2026-02 `total_*` keyword columns came from an older
@@ -237,16 +242,31 @@ all 19 keyword columns exactly. The broad "no flagged word" filter is computed o
   positives' share), from records with no flagged word. Both classes are 98.72% federal (`MANIFEST.json`
   `sampling`, `snapshot_pool_composition.csv`). In 2026-02 a bug (cell 24 of DRP 05) made all broad negatives
   federal.
-- *SA (schema 2):* the DRP 05 procedure (negatives from the positives' groups, a distribution-matched draw plus a
-  proportional top-up), with **agencies** as the groups: `psar.drp.agency_key` merges the CDC, FEMA, AmeriCorps and
-  NASA fragments of the re-harvested publisher strings (KNOWN_ISSUES d6, DECISIONS D56). The 1,096 positives carry
-  112 raw publisher strings and 41 agencies, all with candidates; 1,077 distribution-matched + 18 top-up = 1,095
-  negatives (one short because the top-up is rounded per agency, as in DRP 05). Summed over agencies,
-  |negatives − positives| is 37: "State Summaries Review Team" (a VA publisher kept as its own agency: 29 positives,
-  only 10 candidates; KNOWN_ISSUES d19) 19, CDC 12, every other agency at most 2. Within CDC the centres are not
-  matched (NCHS 401 negatives against 147 positives; KNOWN_ISSUES d18). The schema-1 build matched raw publisher
-  strings instead, which left the agencies unbalanced (CDC 393 negatives against 668 positives).
-- *Text cleaning (schema 2, T1):* the post-event notice "Updated on <date> to comply with the President's Executive
+- *SA (schema 3, `psar.catalog.sample_sa_stratified`):* negatives come from the positives' agencies, in two levels.
+  The outer level is the agency (`psar.drp.agency_key`, which merges the CDC, FEMA, AmeriCorps and NASA fragments of
+  the re-harvested publisher strings and maps the offices of a single-agency organisation, such as the VA's "State
+  Summaries Review Team", to that agency; KNOWN_ISSUES d6, DECISIONS D64). The inner level is the publisher string
+  (`psar.drp.publisher_stratum`: `normalize_publisher`, case-folded). Each string gets as many negatives as it has
+  positives where candidates allow (**matched**). The agency's shortfall is then filled from its other strings with
+  positives, always into the one with the lowest negatives-per-positive ratio, and only then from strings without
+  positives (**top-up**). The draw is seeded and deterministic (DECISIONS D63).
+  - Result (`MANIFEST.json` `sampling`, `snapshot_sa_strata.csv`): 1,096 positives in 38 agencies and 108 strata (112
+    raw strings); 690 negatives matched within their stratum, 380 topped up into strata with positives (318 of them
+    into NCHS), 26 from another stratum (all AmeriCorps), 0 unfilled, so **1,096 negatives**.
+  - Every agency is exactly balanced (CDC 668 / 668, VA 127 / 127, USGS 97 / 97). 46 strata, with 256 positives, are
+    exactly balanced. Summed over strata, |negatives − positives| is 812.
+  - The strata that stay unbalanced are data.cdc.gov accounts and centres that the rescue took almost whole, so few
+    non-rescued records are left: `aso7@cdc.gov` 101 positives / 18 negatives, `wja0@cdc.gov` 100 / 2, the NCIPC
+    unintentional-injury string 46 / 2, Environmental Public Health Tracking 12 / 0, and NCHS the other way (147 /
+    465, top-up; 438 of the 465 are ftp.cdc.gov file stubs, a record type no positive has, KNOWN_ISSUES d22). The generic "Centers for Disease Control and Prevention" stratum (156 / 105) also merges two raw
+    strings, because `normalize_publisher` drops a trailing "(CDC)" (KNOWN_ISSUES d18).
+  - Matching every string exactly would mean dropping positives (406 of the 1,096 have no matched negative); this was
+    not done, so the raw publisher string remains a partial shortcut (identity baseline 0.732,
+    `identity_baselines.csv`).
+  - Earlier builds: schema 2 matched agencies only (41 agency keys; 1,095 negatives; NCHS 401 negatives against 147
+    positives); schema 1 matched raw publisher strings without merging, which left the agencies unbalanced (CDC 393
+    negatives against 668 positives).
+- *Text cleaning (since schema 2, T1):* the post-event notice "Updated on <date> to comply with the President's Executive
   Order 14168" (and any other sentence citing EO 14168) is stripped from every record before the funnel
   (`psar.catalog.strip_agency_boilerplate`), the same way for positives, negatives and the PU pool. 24 catalogue
   records changed: 22 positives (in both pools) and 2 PU records, 0 negatives (`MANIFEST.json` `text_cleaning`).
@@ -260,9 +280,9 @@ all 19 keyword columns exactly. The broad "no flagged word" filter is computed o
 - Every pool column's univariate AUC was checked in a provisional pool and in the final pools
   (`snapshot_univariate_auc_pools.csv`, `MANIFEST.json` `feature_audit_max_auc`); nothing used as an input exceeds
   0.9. Highest inputs: broad 0.72 (the keyword features; by construction, broad negatives have no flagged word),
-  `has_landing_page` 0.68, `n_keywords` 0.66; SA `n_keywords` 0.70, `desc_length` 0.68, `title_length` 0.65.
-  Non-inputs: broad `n_themes` and `has_spatial` 0.75; SA `n_distributions` 0.71, `modified_year` 0.68.
-  `popularity` (page views): 0.56 in both pools.
+  `has_landing_page` 0.68, `n_keywords` 0.66; SA `desc_length` 0.69, `n_keywords` 0.68, `title_length` 0.66.
+  Non-inputs: broad `n_themes` and `has_spatial` 0.75; SA `n_distributions` 0.71, `modified_year` 0.69.
+  `popularity` (page views): 0.56 (broad) and 0.55 (SA).
 - Popularity stays an input (engagement), with an ablation without it in 06_01 §5.1 and 06_02
   (`*_popularity_ablation.csv`). The feature set of `psar.drp` is unchanged.
 
@@ -273,8 +293,9 @@ re-tune on the 2026-12 training splits: Optuna TPE (seed 42), 30 trials per fami
 5 conditions), stratified 5-fold CV on the training split only, the same search spaces as the paper, MedianPruner
 on the running fold mean. CatBoost is not installed and was skipped. Parameters:
 `config/drp_{broad,sa}_optuna_best_params_2026-12.json`; search summaries `*_optuna_summary.csv`. Re-tuned on the
-schema-2 pools (D62): 279.5 min (broad) and 296.5 min (SA) wall for the search on a shared 10-core machine
-(notebooks 5.5 h and 6.2 h); later runs refit the stored parameters (about 1 h per notebook). See D51.
+schema-3 pools (D66) on a heavily loaded 10-core machine: search wall time 275.3 min (broad, 5 study processes) and
+587.2 min (SA, 2 study processes × 3 trial threads); notebooks about 5.5 h and 11.1 h. Later runs refit the stored
+parameters (about 1 h per notebook). See D51.
 
 **C9. Evaluation.** The same 80/20 stratified split (seed 42) stays primary, for comparability with the paper. A
 "best tuned family" is the one with the highest CV AUC-PR on the training split, not on the test set (D60).
@@ -288,15 +309,16 @@ series, seed 42: 887 train / 209 holdout; D59) with the random 80/20 split as a 
 series/collection records removed from the unlabeled pool and scored separately, convergence diagnostic in the
 TF-IDF space (155 bags), centroid similarity in the TF-IDF space, `RANK_BY = "pu"`, all seeds fixed.
 
-**C11. Embeddings.** Only the 3,281 distinct pool records (positives included) are embedded, not the whole
+**C11. Embeddings.** Only the 3,283 distinct pool records (positives included) are embedded, not the whole
 catalogue. Model `nomic-ai/nomic-embed-text-v1.5` at revision `e9b6763023c676ca8431644204f50c2b100d9aab` (remote
 code `nomic-ai/nomic-bert-2048` at `7710840340a098cfb869c4f65e87cf2b1b70caca`), Apple MPS, fp32,
 `max_seq_length` 1024, prefix `"classification: "`, normalised, batch 128, title and description separately, as in
 DRP 04. transformers 5.27 removed `get_extended_attention_mask`, which the remote code calls;
 `psar.catalog.load_embedder` re-attaches the transformers-4 implementation. Check: re-embedding 256 February
 positives gives cosine ≥ 0.9995 (minimum 0.99959, description) with the committed Colab fp16 vectors (`snapshot_embedding_check.csv`). The settings
-are stored in `MANIFEST.json`. The schema-2 build re-embedded the stripped text; a second run of 05b gave identical
-sha256 for every file, embeddings included.
+are stored in `MANIFEST.json`. A second run of 05b on the same commit gave byte-identical pools, embeddings included.
+The schema-3 broad pool has the same rows and non-embedding values as the schema-2 one; its embeddings differ only in
+the last float32 digits, because the batches sent to the model changed with the SA pool.
 
 ---
 
@@ -307,7 +329,7 @@ In `data_rescue_project/00_data/snapshots/2026-12/` (98 MB in total; sizes and s
 | File | Size | Content |
 |---|---|---|
 | `05_broad.parquet` | 18 MB | broad pool, 2,192 × 77, with embeddings |
-| `05_sa.parquet` | 18 MB | same-agency pool, 2,191 × 77, with embeddings |
+| `05_sa.parquet` | 18 MB | same-agency pool, 2,192 × 77, with embeddings |
 | `05_unlabeled_text.parquet` | 60 MB | PU file, 168,071 rows (text columns, `is_child`, the two C3 flags) |
 | `positives_relocated.parquet` | 0.7 MB | the 1,096 modelling positives (December metadata, unstripped text, bookkeeping columns) |
 | `positives_relocation.csv` | 0.6 MB | one row per frozen positive: key used, old and new keys, `not_found_reason`, kept or why dropped |
@@ -315,17 +337,18 @@ In `data_rescue_project/00_data/snapshots/2026-12/` (98 MB in total; sizes and s
 | `05a_summary.json` | 6 KB | numbers from 05a, copied into the manifest |
 | `MANIFEST.json` | 12 KB | see below |
 
-**`MANIFEST.json`** (`pool_schema_version` 2) records:
+**`MANIFEST.json`** (`pool_schema_version` 3) records:
 - the crawl: runs, UTC times, the catalogue's own counts, drift and the DB sha256;
 - the February comparison, relocation (`positives`), corrections (`decisions`), funnel, near-dedup parameters,
-  `text_cleaning`, `sampling` (broad federal mix; SA key `agency`, groups, matched / top-up counts),
+  `text_cleaning`, `sampling` (broad federal mix; SA sampler, agency and stratum keys, strata, matched / top-up /
+  unfilled counts, imbalance),
   `pool_columns_dropped`, `pools` (rows, classes, columns, split), `unlabeled_pool`, keywords, embeddings (model,
   revision, settings, check against February), `feature_audit_max_auc` and the file sha256 values;
 - since schema 2:
   - `runtime`: Python 3.12.9, CPython, macOS arm64;
   - `package_versions`: pandas, numpy, scikit-learn, scipy, xgboost, lightgbm, optuna, duckdb, torch,
     sentence-transformers, transformers, joblib, pyarrow;
-  - `git`: commit 979250d, branch, `dirty`, `code_dirty` false, `code_dirty_files` and the code state at the start
+  - `git`: commit (c18bb48 for the schema-3 build), branch, `dirty`, `code_dirty` false, `code_dirty_files` and the code state at the start
     of the build.
 
 The crawl database is not committed (859 MB); its sha256 is in the manifest. Schema-2 pools no longer carry the
@@ -336,7 +359,7 @@ bookkeeping columns (`old_identifier`, `old_slug`, `old_title`, `old_publisher`,
 Tables written by 05a/05b to `results/data_rescue_project/`: `snapshot_crawl_runs`, `snapshot_catalogue_profile`,
 `snapshot_feb_overlap`, `snapshot_relocation_summary`, `snapshot_relocation_not_found_publishers`,
 `snapshot_corrections_evidence`, `snapshot_univariate_auc_provisional`, `snapshot_funnel`,
-`snapshot_pool_composition`, `snapshot_univariate_auc_pools`, `snapshot_embedding_check`. The cross-snapshot
+`snapshot_pool_composition`, `snapshot_sa_strata`, `snapshot_univariate_auc_pools`, `snapshot_embedding_check`. The cross-snapshot
 summary is `snapshot_comparison.csv` (`scripts/make_snapshot_comparison.py`).
 
 ---
@@ -362,7 +385,7 @@ make test
   both, add a new id to `psar.paths.SNAPSHOTS`, set `SNAPSHOT = "<id>"` in the first code cell of 05a and 05b, and run
   the analysis notebooks with `PSAR_DRP_SNAPSHOT=<id>`.
 - **Re-tuning.** 06_01 and 06_02 re-run the Optuna search automatically when the snapshot's
-  `config/drp_*_optuna_best_params_<id>.json` is missing (5.5-6.5 h each on a shared 10-core laptop); `PSAR_RUN_OPTUNA=0|1`
+  `config/drp_*_optuna_best_params_<id>.json` is missing (5.5-11 h each on a shared 10-core laptop); `PSAR_RUN_OPTUNA=0|1`
   forces it off or on.
 - **Determinism.** With the same database the build is deterministic: the catalogue is loaded ordered by slug, the
   near-dedup sorts stably with `slug` as tie-break and the relocation applies each key to all positives before the

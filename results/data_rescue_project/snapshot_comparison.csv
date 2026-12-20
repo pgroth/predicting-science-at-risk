@@ -12,65 +12,65 @@ pool,test prevalence,broad,0.5,0.498861,-0.00113895,psar.drp.load_drp,
 pool,negatives not public (share),broad,0.593298,0,-0.593298,psar.drp.load_drp,
 pool,positives not public (share),broad,0.0220868,0,-0.0220868,psar.drp.load_drp,
 pool,negatives non-federal (share),broad,0,0.0127737,0.0127737,psar.drp.load_drp,
-pool,publishers (agency key),broad,120,112,-8,psar.drp.load_drp,"psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
+pool,publishers (agency key),broad,109,101,-8,psar.drp.load_drp,"psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
 pool,publisher strings (raw),broad,167,245,78,psar.drp.load_drp,raw data.gov publisher strings; the 2026-12 re-harvest splits CDC over many strings
-pool,records,sa,2514,2191,-323,psar.drp.load_drp,
+pool,records,sa,2514,2192,-322,psar.drp.load_drp,
 pool,positives,sa,1313,1096,-217,psar.drp.load_drp,
-pool,negatives,sa,1201,1095,-106,psar.drp.load_drp,
-pool,train records,sa,2011,1752,-259,psar.drp.load_drp,
+pool,negatives,sa,1201,1096,-105,psar.drp.load_drp,
+pool,train records,sa,2011,1753,-258,psar.drp.load_drp,
 pool,test records,sa,503,439,-64,psar.drp.load_drp,
-pool,test prevalence,sa,0.522863,0.501139,-0.0217239,psar.drp.load_drp,
+pool,test prevalence,sa,0.522863,0.498861,-0.0240018,psar.drp.load_drp,
 pool,negatives not public (share),sa,0.0799334,0,-0.0799334,psar.drp.load_drp,
 pool,positives not public (share),sa,0.0220868,0,-0.0220868,psar.drp.load_drp,
-pool,negatives non-federal (share),sa,0.0191507,0.0173516,-0.00179911,psar.drp.load_drp,
-pool,publishers (agency key),sa,51,41,-10,psar.drp.load_drp,"psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
-pool,publisher strings (raw),sa,73,161,88,psar.drp.load_drp,raw data.gov publisher strings; the 2026-12 re-harvest splits CDC over many strings
+pool,negatives non-federal (share),sa,0.0191507,0.0100365,-0.00911421,psar.drp.load_drp,
+pool,publishers (agency key),sa,48,38,-10,psar.drp.load_drp,"psar.drp.agency_key (CDC centres / accounts / staff, FEMA, AmeriCorps, NASA merged)"
+pool,publisher strings (raw),sa,73,115,42,psar.drp.load_drp,raw data.gov publisher strings; the 2026-12 re-harvest splits CDC over many strings
 Table 4 baselines (test AUC-PR),Majority,broad,0.5,0.498861,-0.00113895,broad_text_baselines.csv,
 Table 4 baselines (test AUC-PR),Keywords (flagged ratio),broad,0.676806,0.741421,0.0646154,broad_text_baselines.csv,
 Table 4 baselines (test AUC-PR),TF-IDF,broad,0.982174,0.989514,0.00733981,broad_text_baselines.csv,
 Table 4 baselines (test AUC-PR),Embeddings,broad,0.988591,0.984238,-0.00435293,broad_text_baselines.csv,
-Table 4 baselines (test AUC-PR),Majority,sa,0.522863,0.501139,-0.0217239,sa_text_baselines.csv,
-Table 4 baselines (test AUC-PR),Keywords (flagged ratio),sa,0.563013,0.546107,-0.0169062,sa_text_baselines.csv,
-Table 4 baselines (test AUC-PR),TF-IDF,sa,0.932576,0.949267,0.0166913,sa_text_baselines.csv,
-Table 4 baselines (test AUC-PR),Embeddings,sa,0.898433,0.95435,0.0559177,sa_text_baselines.csv,
+Table 4 baselines (test AUC-PR),Majority,sa,0.522863,0.498861,-0.0240018,sa_text_baselines.csv,
+Table 4 baselines (test AUC-PR),Keywords (flagged ratio),sa,0.563013,0.544076,-0.0189369,sa_text_baselines.csv,
+Table 4 baselines (test AUC-PR),TF-IDF,sa,0.932576,0.915297,-0.0172789,sa_text_baselines.csv,
+Table 4 baselines (test AUC-PR),Embeddings,sa,0.898433,0.906453,0.00802053,sa_text_baselines.csv,
 "LR refit, C=1 (test AUC-PR)",TF-IDF: text only,broad,0.974701,0.987793,0.0130915,broad_refit.csv,
 "LR refit, C=1 (test AUC-PR)",TF-IDF: text + all metadata,broad,0.98952,0.983467,-0.00605289,broad_refit.csv,
 "LR refit, C=1 (test AUC-PR)",TF-IDF: metadata only,broad,0.966762,0.94337,-0.0233913,broad_refit.csv,
 "LR refit, C=1 (test AUC-PR)",Embeddings: text only,broad,0.986974,0.983593,-0.00338114,broad_refit.csv,
 "LR refit, C=1 (test AUC-PR)",Embeddings: text + all metadata,broad,0.99429,0.98834,-0.00594987,broad_refit.csv,
-"LR refit, C=1 (test AUC-PR)",TF-IDF: text only,sa,0.914619,0.952006,0.0373873,sa_refit.csv,
-"LR refit, C=1 (test AUC-PR)",TF-IDF: text + all metadata,sa,0.884704,0.951475,0.0667713,sa_refit.csv,
-"LR refit, C=1 (test AUC-PR)",TF-IDF: metadata only,sa,0.718331,0.790646,0.0723156,sa_refit.csv,
-"LR refit, C=1 (test AUC-PR)",Embeddings: text only,sa,0.889956,0.935257,0.0453009,sa_refit.csv,
-"LR refit, C=1 (test AUC-PR)",Embeddings: text + all metadata,sa,0.863588,0.937361,0.0737728,sa_refit.csv,
+"LR refit, C=1 (test AUC-PR)",TF-IDF: text only,sa,0.914619,0.894685,-0.0199341,sa_refit.csv,
+"LR refit, C=1 (test AUC-PR)",TF-IDF: text + all metadata,sa,0.884704,0.905525,0.0208209,sa_refit.csv,
+"LR refit, C=1 (test AUC-PR)",TF-IDF: metadata only,sa,0.718331,0.731466,0.0131349,sa_refit.csv,
+"LR refit, C=1 (test AUC-PR)",Embeddings: text only,sa,0.889956,0.880167,-0.0097887,sa_refit.csv,
+"LR refit, C=1 (test AUC-PR)",Embeddings: text + all metadata,sa,0.863588,0.891135,0.0275469,sa_refit.csv,
 popularity ablation (test AUC-PR),LR TF-IDF text + all metadata without popularity,broad,,0.982493,,broad_popularity_ablation.csv,2026-02: not computed for broad
-popularity ablation (test AUC-PR),LR TF-IDF text + all metadata without popularity,sa,0.901256,0.949744,0.0484877,sa_popularity_ablation.csv,
-identity baselines (test AUC-PR),Publisher (agency) only,broad,0.963294,0.920827,-0.0424668,identity_baselines.csv,"PRIMARY. 2026-12: psar.drp.agency_key (CDC, FEMA, AmeriCorps, NASA fragments merged); 2026-02: the raw publisher string, as published"
+popularity ablation (test AUC-PR),LR TF-IDF text + all metadata without popularity,sa,0.901256,0.904113,0.00285615,sa_popularity_ablation.csv,
+identity baselines (test AUC-PR),Publisher (agency) only,broad,0.963294,0.92146,-0.041834,identity_baselines.csv,"PRIMARY. 2026-12: psar.drp.agency_key (CDC, FEMA, AmeriCorps, NASA fragments merged); 2026-02: the raw publisher string, as published"
 identity baselines (test AUC-PR),Publisher string (raw) only,broad,0.963294,0.936288,-0.027006,identity_baselines.csv,SECONDARY: raw data.gov publisher string (2026-02 column = the agency row)
 identity baselines (test AUC-PR),Parent organisation only,broad,0.923688,0.874282,-0.0494056,identity_baselines.csv,
-identity baselines (test AUC-PR),Publisher (agency) only,sa,0.718216,0.456973,-0.261244,identity_baselines.csv,"PRIMARY. 2026-12: psar.drp.agency_key (CDC, FEMA, AmeriCorps, NASA fragments merged); 2026-02: the raw publisher string, as published"
-identity baselines (test AUC-PR),Publisher string (raw) only,sa,0.718216,0.814266,0.0960494,identity_baselines.csv,SECONDARY: raw data.gov publisher string (2026-02 column = the agency row)
-identity baselines (test AUC-PR),Parent organisation only,sa,0.685962,0.500452,-0.185511,identity_baselines.csv,
+identity baselines (test AUC-PR),Publisher (agency) only,sa,0.718216,0.449867,-0.268349,identity_baselines.csv,"PRIMARY. 2026-12: psar.drp.agency_key (CDC, FEMA, AmeriCorps, NASA fragments merged); 2026-02: the raw publisher string, as published"
+identity baselines (test AUC-PR),Publisher string (raw) only,sa,0.718216,0.732264,0.0140477,identity_baselines.csv,SECONDARY: raw data.gov publisher string (2026-02 column = the agency row)
+identity baselines (test AUC-PR),Parent organisation only,sa,0.685962,0.45861,-0.227353,identity_baselines.csv,
 tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text TF-IDF,broad,0.981396,0.988983,0.00758638,broad_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 MLP; 2026-12 MLP (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
 tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Metadata,broad,0.985916,0.981971,-0.00394497,broad_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 RandomForest; 2026-12 RandomForest (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
 tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text+Meta TF-IDF,broad,0.992322,0.992899,0.000576906,broad_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 MLP; 2026-12 MLP (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
-tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text Emb,broad,0.978879,0.984689,0.00580946,broad_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 LightGBM; 2026-12 LightGBM (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
+tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text Emb,broad,0.978879,0.983075,0.00419607,broad_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 LightGBM; 2026-12 XGBoost (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
 tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text+Meta Emb,broad,0.987609,0.990652,0.00304308,broad_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 LightGBM; 2026-12 MLP (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
-tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text TF-IDF,sa,0.935112,0.955142,0.0200304,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 LinearSVC; 2026-12 LinearSVC (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
-tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Metadata,sa,0.875861,0.941577,0.0657162,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 RandomForest; 2026-12 RandomForest (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
-tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text+Meta TF-IDF,sa,0.921797,0.965566,0.0437692,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 MLP; 2026-12 LightGBM (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
-tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text Emb,sa,0.935227,0.962322,0.0270948,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 XGBoost; 2026-12 HistGradBoost (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
-tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text+Meta Emb,sa,0.941074,0.967214,0.0261406,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 HistGradBoost; 2026-12 HistGradBoost (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
+tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text TF-IDF,sa,0.935112,0.928919,-0.00619268,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 LinearSVC; 2026-12 LinearSVC (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
+tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Metadata,sa,0.875861,0.909643,0.0337822,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 RandomForest; 2026-12 RandomForest (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
+tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text+Meta TF-IDF,sa,0.921797,0.939588,0.0177912,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 MLP; 2026-12 MLP (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
+tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text Emb,sa,0.935227,0.928395,-0.00683149,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 XGBoost; 2026-12 LightGBM (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
+tuned model family selected by CV AUC-PR (test AUC-PR of the selected family),Text+Meta Emb,sa,0.941074,0.928781,-0.0122925,sa_model_comparison.csv,"family with the highest 5-fold CV AUC-PR on the training split (not chosen on the test set): 2026-02 HistGradBoost; 2026-12 HistGradBoost (2026-02: stored GPU-searched parameters; 2026-12: re-tuned, 30 Optuna trials)"
 SHAP group share (%),TF-IDF + metadata: text / embeddings,broad,25.9208,24.2585,-1.66232,broad_shap_group_shares.csv,
 SHAP group share (%),Embeddings + metadata: text / embeddings,broad,49.4347,51.3265,1.8918,broad_shap_group_shares.csv,
 SHAP group share (%),TF-IDF + metadata: flagged terms,broad,30.0154,28.6046,-1.41079,broad_shap_group_shares.csv,
 SHAP group share (%),Embeddings + metadata: flagged terms,broad,20.456,22.5233,2.06725,broad_shap_group_shares.csv,
 SHAP group share (%),TF-IDF + metadata: access level,broad,14.5324,0,-14.5324,broad_shap_group_shares.csv,
 SHAP group share (%),Embeddings + metadata: access level,broad,10.2772,0,-10.2772,broad_shap_group_shares.csv,
-SHAP group share (%),TF-IDF + metadata: text / embeddings,sa,48.4934,59.933,11.4396,sa_shap_group_shares.csv,
-SHAP group share (%),Embeddings + metadata: text / embeddings,sa,69.1799,78.4066,9.22672,sa_shap_group_shares.csv,
-SHAP group share (%),TF-IDF + metadata: flagged terms,sa,20.402,32.5583,12.1563,sa_shap_group_shares.csv,
-SHAP group share (%),Embeddings + metadata: flagged terms,sa,12.3614,14.1434,1.78199,sa_shap_group_shares.csv,
+SHAP group share (%),TF-IDF + metadata: text / embeddings,sa,48.4934,61.4985,13.0051,sa_shap_group_shares.csv,
+SHAP group share (%),Embeddings + metadata: text / embeddings,sa,69.1799,78.9637,9.78379,sa_shap_group_shares.csv,
+SHAP group share (%),TF-IDF + metadata: flagged terms,sa,20.402,29.1611,8.75906,sa_shap_group_shares.csv,
+SHAP group share (%),Embeddings + metadata: flagged terms,sa,12.3614,13.2655,0.904096,sa_shap_group_shares.csv,
 SHAP group share (%),TF-IDF + metadata: access level,sa,1.28528,0,-1.28528,sa_shap_group_shares.csv,
 SHAP group share (%),Embeddings + metadata: access level,sa,0.575963,0,-0.575963,sa_shap_group_shares.csv,
 bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: estimate,broad,0.974701,0.987793,0.0130915,bootstrap_ci.csv,
@@ -79,44 +79,44 @@ bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: CI high,broad,0.997132,0.993
 bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: estimate,broad,0.0148186,-0.00432578,-0.0191444,bootstrap_ci.csv,
 bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: CI low,broad,-0.00580253,-0.0120494,-0.00624684,bootstrap_ci.csv,
 bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: CI high,broad,0.0424035,0.00292932,-0.0394742,bootstrap_ci.csv,
-bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: estimate,sa,0.914619,0.952006,0.0373873,bootstrap_ci.csv,
-bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: CI low,sa,0.883861,0.926216,0.0423545,bootstrap_ci.csv,
-bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: CI high,sa,0.941775,0.972127,0.0303527,bootstrap_ci.csv,
-bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: estimate,sa,-0.029915,-0.000531076,0.029384,bootstrap_ci.csv,
-bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: CI low,sa,-0.0661393,-0.0100134,0.0561259,bootstrap_ci.csv,
-bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: CI high,sa,0.00686641,0.00948268,0.00261627,bootstrap_ci.csv,
+bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: estimate,sa,0.914619,0.894685,-0.0199341,bootstrap_ci.csv,
+bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: CI low,sa,0.883861,0.848974,-0.0348875,bootstrap_ci.csv,
+bootstrap 95% CI (test AUC-PR),TF-IDF LR text only: CI high,sa,0.941775,0.935081,-0.00669391,bootstrap_ci.csv,
+bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: estimate,sa,-0.029915,0.0108399,0.0407549,bootstrap_ci.csv,
+bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: CI low,sa,-0.0661393,-0.00389624,0.0622431,bootstrap_ci.csv,
+bootstrap 95% CI (test AUC-PR),text + all metadata minus text only: CI high,sa,0.00686641,0.0258686,0.0190022,bootstrap_ci.csv,
 series-grouped CV (CV AUC-PR),TF-IDF LR (text): random 5-fold,broad,0.990186,0.989167,-0.00101873,grouped_split.csv,
 series-grouped CV (CV AUC-PR),TF-IDF LR (text): series-grouped 5-fold,broad,0.991005,0.98827,-0.00273565,grouped_split.csv,
 series-grouped CV (CV AUC-PR),TF-IDF LR (text+meta): random 5-fold,broad,0.992298,0.986758,-0.00554061,grouped_split.csv,
 series-grouped CV (CV AUC-PR),TF-IDF LR (text+meta): series-grouped 5-fold,broad,0.992038,0.985986,-0.00605195,grouped_split.csv,
-series-grouped CV (CV AUC-PR),TF-IDF LR (text): random 5-fold,sa,0.919569,0.940343,0.0207747,grouped_split.csv,
-series-grouped CV (CV AUC-PR),TF-IDF LR (text): series-grouped 5-fold,sa,0.910616,0.919798,0.00918127,grouped_split.csv,
-series-grouped CV (CV AUC-PR),TF-IDF LR (text+meta): random 5-fold,sa,0.907334,0.928241,0.0209066,grouped_split.csv,
-series-grouped CV (CV AUC-PR),TF-IDF LR (text+meta): series-grouped 5-fold,sa,0.897971,0.906519,0.00854857,grouped_split.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_unseen,broad,0.961736,0.938342,-0.0233942,publisher_grouped_cv.csv,
+series-grouped CV (CV AUC-PR),TF-IDF LR (text): random 5-fold,sa,0.919569,0.925297,0.00572856,grouped_split.csv,
+series-grouped CV (CV AUC-PR),TF-IDF LR (text): series-grouped 5-fold,sa,0.910616,0.907199,-0.00341708,grouped_split.csv,
+series-grouped CV (CV AUC-PR),TF-IDF LR (text+meta): random 5-fold,sa,0.907334,0.916478,0.00914399,grouped_split.csv,
+series-grouped CV (CV AUC-PR),TF-IDF LR (text+meta): series-grouped 5-fold,sa,0.897971,0.897212,-0.000758479,grouped_split.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_unseen,broad,0.961736,0.928811,-0.0329246,publisher_grouped_cv.csv,
 publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_seen,broad,0.988882,0.988041,-0.000841799,publisher_grouped_cv.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_aucpr_unseen,broad,0.860595,0.865198,0.00460281,publisher_grouped_cv.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_chance,broad,0.75003,0.574222,-0.175808,publisher_grouped_cv.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_unseen,sa,0.62967,0.602771,-0.0268988,publisher_grouped_cv.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_seen,sa,0.914201,0.936203,0.0220017,publisher_grouped_cv.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_aucpr_unseen,sa,0.521246,0.682953,0.161707,publisher_grouped_cv.csv,
-publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_chance,sa,0.418916,0.524098,0.105182,publisher_grouped_cv.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_aucpr_unseen,broad,0.860595,0.807508,-0.0530877,publisher_grouped_cv.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_chance,broad,0.75003,0.526568,-0.223462,publisher_grouped_cv.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_unseen,sa,0.62967,0.551356,-0.0783139,publisher_grouped_cv.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: aucpr_seen,sa,0.914201,0.924528,0.0103263,publisher_grouped_cv.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_aucpr_unseen,sa,0.521246,0.597653,0.0764075,publisher_grouped_cv.csv,
+publisher-grouped CV (AUC-PR),TF-IDF LR text only: within_publisher_chance,sa,0.418916,0.5,0.0810842,publisher_grouped_cv.csv,
 CDC (test AUC-PR),CDC removed: TF-IDF LR text only,broad,0.982155,0.943336,-0.0388197,cdc_removed.csv,2026-12: CDC = merged agency key (09)
 CDC (test AUC-PR),CDC removed: chance,broad,0.329049,0.288525,-0.0405243,cdc_removed.csv,
-CDC (test AUC-PR),CDC removed: TF-IDF LR text only,sa,0.805396,0.892971,0.0875755,cdc_removed.csv,2026-12: CDC = merged agency key (09)
-CDC (test AUC-PR),CDC removed: chance,sa,0.353846,0.551282,0.197436,cdc_removed.csv,
-CDC (test AUC-PR),"train without CDC, test on CDC: TF-IDF LR text only",sa,0.875359,0.580789,-0.29457,cdc_removed.csv,2026-12: CDC = merged agency key (09)
-CDC (test AUC-PR),"train without CDC, test on CDC: chance",sa,0.842697,0.495549,-0.347148,cdc_removed.csv,
+CDC (test AUC-PR),CDC removed: TF-IDF LR text only,sa,0.805396,0.84646,0.0410639,cdc_removed.csv,2026-12: CDC = merged agency key (09)
+CDC (test AUC-PR),CDC removed: chance,sa,0.353846,0.505747,0.151901,cdc_removed.csv,
+CDC (test AUC-PR),"train without CDC, test on CDC: TF-IDF LR text only",sa,0.875359,0.540618,-0.334742,cdc_removed.csv,2026-12: CDC = merged agency key (09)
+CDC (test AUC-PR),"train without CDC, test on CDC: chance",sa,0.842697,0.5,-0.342697,cdc_removed.csv,
 masked text (test AUC-PR),publisher & place names removed,broad,0.973714,0.985172,0.011458,masked_text.csv,
-masked text (test AUC-PR),publisher & place names removed,sa,0.914351,0.952379,0.0380281,masked_text.csv,
+masked text (test AUC-PR),publisher & place names removed,sa,0.914351,0.892227,-0.0221234,masked_text.csv,
 temporal split (test AUC-PR),temporal: TF-IDF LR text only,broad,0.911432,0.832283,-0.0791486,temporal_split.csv,
 temporal split (test AUC-PR),temporal: chance,broad,0.212651,0.230061,0.0174099,temporal_split.csv,
 temporal split (test AUC-PR),random split of the same records: TF-IDF LR text only,broad,0.962674,0.954669,-0.00800489,temporal_split.csv,
-temporal split (test AUC-PR),temporal: TF-IDF LR text only,sa,0.633857,0.640078,0.00622133,temporal_split.csv,
-temporal split (test AUC-PR),temporal: chance,sa,0.227994,0.230415,0.00242052,temporal_split.csv,
-temporal split (test AUC-PR),random split of the same records: TF-IDF LR text only,sa,0.837787,0.864216,0.0264286,temporal_split.csv,
-"SA error analysis (07, TF-IDF + metadata LR, threshold 0.5)",FN,sa,50,31,-19,sa_error_baselines.csv,
-"SA error analysis (07, TF-IDF + metadata LR, threshold 0.5)",FP,sa,35,21,-14,sa_error_baselines.csv,
+temporal split (test AUC-PR),temporal: TF-IDF LR text only,sa,0.633857,0.621648,-0.0122082,temporal_split.csv,
+temporal split (test AUC-PR),temporal: chance,sa,0.227994,0.230061,0.00206712,temporal_split.csv,
+temporal split (test AUC-PR),random split of the same records: TF-IDF LR text only,sa,0.837787,0.849801,0.0120135,temporal_split.csv,
+"SA error analysis (07, TF-IDF + metadata LR, threshold 0.5)",FN,sa,50,37,-13,sa_error_baselines.csv,
+"SA error analysis (07, TF-IDF + metadata LR, threshold 0.5)",FP,sa,35,31,-4,sa_error_baselines.csv,
 PU learning (08),positives,unlabeled,1313,1096,-217,pu_summary.csv (2026-12); original saved run (2026-02),"2026-02: cuML GPU run, Nomic convergence diagnostic, not recomputable offline; 2026-12: CPU sklearn, TF-IDF convergence diagnostic"
 PU learning (08),unlabeled pool,unlabeled,268100,167978,-100122,pu_summary.csv (2026-12); original saved run (2026-02),"2026-02: cuML GPU run, Nomic convergence diagnostic, not recomputable offline; 2026-12: CPU sklearn, TF-IDF convergence diagnostic"
 PU learning (08),bags,unlabeled,115,155,40,pu_summary.csv (2026-12); original saved run (2026-02),"2026-02: cuML GPU run, Nomic convergence diagnostic, not recomputable offline; 2026-12: CPU sklearn, TF-IDF convergence diagnostic"

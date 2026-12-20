@@ -368,8 +368,8 @@ flowchart TD
 split with seed 42.
 - 2026-02: broad (`00_data/05_broad_nb.parquet`) 2,626 records (1,313 / 1,313), split 2,100 / 526; same-agency (SA,
   `00_data/05_sa.parquet`) 2,514 records (1,313 / 1,201), split 2,011 / 503. Both files are frozen as committed.
-- 2026-12 (pool schema 2): broad (`snapshots/2026-12/05_broad.parquet`) 2,192 (1,096 / 1,096), split 1,753 / 439;
-  SA (`snapshots/2026-12/05_sa.parquet`) 2,191 (1,096 / 1,095), split 1,752 / 439.
+- 2026-12 (pool schema 3): broad (`snapshots/2026-12/05_broad.parquet`) 2,192 (1,096 / 1,096), split 1,753 / 439;
+  SA (`snapshots/2026-12/05_sa.parquet`) 2,192 (1,096 / 1,096), split 1,753 / 439.
 
 ### 01_data_prep_drp (upstream)
 
@@ -473,10 +473,12 @@ split with seed 42.
 - **Purpose.** Build the 2026-12 pools with the code and parameters of DRP 03-05 (`psar.catalog`) plus corrections
   C1-C6 and C11: public datasets only, near-dedup (title topic + TF-IDF 0.7), negatives that exclude the positives'
   keys, series and collections, case-insensitive keyword features, broad negatives matched to the positives'
-  federal mix, SA negatives matched per agency (`psar.drp.agency_key`), a feature audit, and Nomic embeddings of
-  every pool record at a pinned model revision. Pool schema 2: the EO 14168 notice is stripped from all text before
-  the funnel, the near-dedup sort is stable, bookkeeping columns are dropped (and no column may be filled for one
-  class only), and `MANIFEST.json` records the Python, platform, package versions and code state.
+  federal mix, SA negatives matched per agency (`psar.drp.agency_key`) and, inside each agency, per publisher
+  string with a top-up inside the agency (`psar.catalog.sample_sa_stratified`, pool schema 3), a feature audit, and
+  Nomic embeddings of every pool record at a pinned model revision. Since pool schema 2: the EO 14168 notice is
+  stripped from all text before the funnel, the near-dedup sort is stable, bookkeeping columns are dropped (and no
+  column may be filled for one class only), and `MANIFEST.json` records the Python, platform, package versions and
+  code state.
 - **Guard.** 05b refuses to build if `src/` or the cell sources of 05a / 05b differ from the git HEAD commit
   (`psar.catalog.require_clean_code`); `PSAR_ALLOW_DIRTY_BUILD=1` overrides with a warning. Commit code changes
   first; refreshed 05a outputs do not count.
@@ -484,8 +486,8 @@ split with seed 42.
   is downloaded from Hugging Face on the first run; needs `torch`, `sentence-transformers`, `einops` (pyproject extra
   `upstream`) and `duckdb`.
 - **Outputs** (`snapshots/2026-12/`, committed): `05_broad.parquet`, `05_sa.parquet`, `05_unlabeled_text.parquet`,
-  `funnel.csv`, `MANIFEST.json`; tables `snapshot_funnel`, `snapshot_pool_composition`,
-  `snapshot_univariate_auc_pools`, `snapshot_embedding_check`.
+  `funnel.csv`, `MANIFEST.json`; tables `snapshot_funnel`, `snapshot_pool_composition`, `snapshot_sa_strata`
+  (SA sampling per agency and publisher string), `snapshot_univariate_auc_pools`, `snapshot_embedding_check`.
 - **Runtime.** About 6 minutes (6.1 min measured) on a 10-core laptop with Apple MPS.
 - **Details.** [DATA_CREATION.md](DATA_CREATION.md) (funnel, every correction with numbers, how to rebuild).
 
@@ -521,7 +523,7 @@ split with seed 42.
   (`psar.evaluation.best_family`), not the highest test score. The `paper_*` columns and the "max |test − paper|"
   check are written only on 2026-02.
 - **Runtime.** 2026-02: about 55 minutes under heavy load. 2026-12: about 1 hour with the stored parameters; the run
-  with the search took 5.5 h on a shared machine (search 279.5 min).
+  with the search on the schema-3 pool took about 5.5 h on a heavily loaded machine (search 275.3 min).
 
 ### 06_02_modeling_sa (analysis)
 
@@ -545,19 +547,22 @@ split with seed 42.
   New (not paper items): `sa_optuna_summary` (2026-12 search), `sa_popularity_ablation`, `sa_snapshot_comparison`
   (2026-12 only). The `paper_*` comparison columns and the identity-baseline assert apply only on 2026-02.
 - **Outputs: figures.** `drp_sa_shap_groups`.
-- **Flags.** `RUN_OPTUNA` as in 06_01 (automatic per snapshot; `FORCE_RETUNE` / `PSAR_RUN_OPTUNA`). A forced 2026-02
-  search runs 80 trials per family and condition.
+- **Flags.** `RUN_OPTUNA` as in 06_01 (automatic per snapshot; `FORCE_RETUNE` / `PSAR_RUN_OPTUNA`). On 2026-12 the
+  30 studies run in `TUNE_WORKERS` = 2 processes with `TRIAL_JOBS` = 3 concurrent trials each
+  (`run_optuna(trial_n_jobs=3)`; DECISIONS D66). A forced 2026-02 search runs 80 trials per family and condition.
 - **Identity baselines.** On 2026-12 the primary key is the agency (`psar.drp.agency_key`), with the raw publisher
   string as a secondary row; on 2026-02 the raw string, as published. "Best family" rows are chosen by CV AUC-PR.
 - **Runtime.** 2026-02: about 15-20 minutes on an idle laptop (about 70 minutes under heavy load). 2026-12: about 1 h
-  with the stored parameters (estimate); the run with the search took 6.2 h on a shared machine (search 296.5 min).
+  with the stored parameters (estimate); the run with the search on the schema-3 pool took 11.1 h on a heavily
+  loaded machine (search 587.2 min wall, 19.2 h summed over studies). Trial threads sped up XGBoost but slowed
+  HistGradBoost and the MLP (Python GIL); a future search should run those as separate processes.
 - **Note.** The "L1" variants here are true L1. That matches the original SA run. In 06_01 the "L1" variants are
   explicitly L2 (liblinear), which matches the original broad run.
 
 ### 07_evaluation (analysis)
 
 - **Purpose.** Error analysis on the SA pool:
-  - text baselines, including the flagged-term ratio (AUC-PR 0.563)
+  - text baselines, including the flagged-term ratio (AUC-PR 0.563 on 2026-02, 0.544 on 2026-12)
   - a TP/FN/FP/TN outcome profile (risk vocabulary, the HIFLD template, CDC surveillance vocabulary)
   - per-publisher error rates
   - errors shared by all three text models, and the vocabulary behind them
@@ -591,7 +596,9 @@ split with seed 42.
 - **Outputs** (`results/data_rescue_project/`, with the suffix `_SMOKE` in SMOKE mode):
   - Tables: `pu_convergence`, `pu_holdout_scores`, `pu_tier_counts`, `pu_high_tier_agencies`,
     `pu_top_candidates`, `pu_summary`, and on 2026-12 `pu_related_scores` (the 93 related records) and
-    `pu_holdout_split_comparison` (series-grouped holdout, the headline, vs the random 80/20 split). Every CSV has a
+    `pu_holdout_split_comparison` (series-grouped holdout, the headline, vs the random 80/20 split). On 2026-12
+    `pu_summary` also has the holdout split into CDC and non-CDC positives (`holdout_cdc_*`, `holdout_noncdc_*`) and
+    the org-type mix of the top 100 and the High tier (`top100_*`, `high_tier_*`). Every CSV has a
     `mode` column. On 2026-12 the held-out positives are 20% of the positives' dataset series (`GroupShuffleSplit` on
     `psar.drp.series_key`); on 2026-02 a random 80/20 split, as published.
   - Figures: `drp_pu_convergence`, `drp_pu_holdout_hist` (Figure 5), `drp_pu_tiers`.
@@ -608,8 +615,9 @@ split with seed 42.
   | `N_JOBS` | -1 | joblib workers |
   | `USE_CUML` | automatic | uses the GPU path only if RAPIDS cuML is installed |
 
-- **Runtime.** 2026-12 FULL: 28 minutes measured on a loaded 10-core machine (diagnostic 5.7 min, 155 bags 20 min,
-  random-split comparison 1 min; `pu_summary.csv` `runtime_s_*`).
+- **Runtime.** 2026-12 FULL: 28 minutes measured on a loaded 10-core machine; the latest run took 52 minutes under
+  heavier load (diagnostic 9.8 min, 155 bags 38.8 min, random-split comparison 2.2 min; `pu_summary.csv`
+  `runtime_s_*`).
   2026-02: about 3 minutes in SMOKE mode; a FULL run needs the missing pool file.
 - **Bug fix.** The original attached the scores of a shuffled pool to the unshuffled records by position. The tier
   counts and score distribution were unaffected, but every per-record result (top candidates, agency breakdown,
@@ -623,7 +631,9 @@ split with seed 42.
   - identity baselines, grouped versus random CV, and bootstrap CIs
   - publisher-grouped CV and leave-one-publisher-out
   - CDC removed, and publisher and place names masked
-  - an approximate temporal split by rescue date
+  - an approximate temporal split by rescue date, with the CDC share of each side and a variant without CDC
+  - sub-agency checks (§10b): CV grouped by raw publisher string (all records, CDC only, and a subset with
+    equal rescued and non-rescued records per string), and a test without training text twins (TF-IDF cosine ≥ 0.9)
   - a sensitivity analysis on a **corrected broad pool** (1% non-federal negatives drawn from
     `05_c0_nonfed_nb.parquet`)
 - **Inputs.** The broad and SA pools of the snapshot, `00_data/datarescuetracker.csv` and, on 2026-02 only,
@@ -646,10 +656,11 @@ split with seed 42.
   | `masked_text` | Table A7 (DRP rows) |
   | `corrected_pool_composition`, `corrected_pool_refit`, `corrected_pool_summary` | new sensitivity analysis |
   | `series_unseen_test` | new: test records with seen / unseen dataset series (C9) |
+  | `publisher_string_grouped_cv`, `twin_free_test` | new: sub-agency checks (§10b) |
   | `robustness_snapshot_comparison` | new, 2026-12 only: headline cells against the 2026-02 folder |
 
 - **Outputs: figures.** `drp_bootstrap_ci`.
-- **Runtime.** About 4-6 minutes on 2026-02, about 2 minutes on 2026-12.
+- **Runtime.** About 4-6 minutes on 2026-02, about 5 minutes on 2026-12.
 - **Findings (2026-02).**
   - It reproduces every DRP row of the `general/revision/results` CSVs exactly. To do so, the bootstrap replays the
     revision's shared random-number stream.

@@ -22,13 +22,19 @@ holdout_share_gt_0.35,0.9473684210526315
 holdout_n_below_0.35,11
 holdout_n_0.35_0.60,6
 holdout_split,series-grouped
+holdout_cdc_n,143
+holdout_cdc_mean,0.9870691894155948
+holdout_cdc_share_gt_0.60,1.0
+holdout_noncdc_n,66
+holdout_noncdc_mean,0.7318971045388295
+holdout_noncdc_share_gt_0.60,0.7424242424242424
 holdout_random_n,220
 holdout_random_mean,0.8879185805122458
 holdout_random_median,0.9871720827047759
 holdout_random_share_gt_0.60,0.8863636363636364
 holdout_random_n_series_sibling,74
 holdout_random_share_gt_0.60_no_sibling,0.8287671232876712
-runtime_s_random_split_comparison,65.4
+runtime_s_random_split_comparison,129.5
 tier_High,6337
 tier_Medium,6218
 tier_Low,155423
@@ -38,6 +44,16 @@ n_pu_ge_0.60,6337
 n_pu_ge_0.70,4688
 n_pu_ge_0.80,3147
 high_tier_n_agencies,82
+top100_share_federal,0.85
+top100_org_type_Federal Government,85
+top100_org_type_State Government,11
+top100_org_type_City Government,4
+high_tier_share_federal,0.7844405870285625
+high_tier_org_type_Federal Government,4971
+high_tier_org_type_State Government,899
+high_tier_org_type_City Government,405
+high_tier_org_type_County Government,61
+high_tier_org_type_(missing),1
 related_n,93
 related_n_same_series,64
 related_n_same_collection,32
@@ -46,6 +62,6 @@ related_median,0.9334503395841798
 related_share_gt_0.60,0.7956989247311828
 ranked_by,pu
 top100_overlap_pu_vs_composite,72
-runtime_s_convergence,342.8
-runtime_s_tfidf_pu,1213.2
-runtime_s_total,1670.5
+runtime_s_convergence,590.8
+runtime_s_tfidf_pu,2328.0
+runtime_s_total,3099.8

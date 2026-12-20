@@ -34,26 +34,26 @@
       "reg_lambda": 6.8625789463783775
     },
     "Text Emb": {
-      "num_leaves": 221,
-      "max_depth": 7,
-      "learning_rate": 0.25378473661874346,
-      "n_estimators": 973,
-      "min_child_samples": 28,
-      "subsample": 0.5076446689643815,
-      "colsample_bytree": 0.5124157356342676,
-      "reg_alpha": 0.00043608716459051156,
-      "reg_lambda": 0.4100009074746673
+      "num_leaves": 280,
+      "max_depth": 5,
+      "learning_rate": 0.08816132181660122,
+      "n_estimators": 1189,
+      "min_child_samples": 51,
+      "subsample": 0.5239536470165443,
+      "colsample_bytree": 0.7069201675195942,
+      "reg_alpha": 0.005292779245507252,
+      "reg_lambda": 1.011595197939559
     },
     "Text+Meta Emb": {
-      "num_leaves": 98,
-      "max_depth": 9,
-      "learning_rate": 0.14654308503295616,
-      "n_estimators": 863,
-      "min_child_samples": 91,
-      "subsample": 0.7919169553640284,
-      "colsample_bytree": 0.6474977899777471,
-      "reg_alpha": 0.0002555932115948746,
-      "reg_lambda": 0.5450737122357651
+      "num_leaves": 101,
+      "max_depth": 6,
+      "learning_rate": 0.2820248722390357,
+      "n_estimators": 1121,
+      "min_child_samples": 26,
+      "subsample": 0.5141196834987991,
+      "colsample_bytree": 0.6464115686878168,
+      "reg_alpha": 0.0022797983927201554,
+      "reg_lambda": 0.048274500937448825
     }
   },
   "LinearSVC": {
@@ -109,14 +109,14 @@
     },
     "Text Emb": {
       "max_depth": 6,
-      "learning_rate": 0.021295196643982127,
-      "n_estimators": 1469,
-      "min_child_weight": 2,
-      "subsample": 0.5737724571015539,
-      "colsample_bytree": 0.7876139268051543,
-      "reg_alpha": 0.0064831059934112156,
-      "reg_lambda": 0.04381131416254327,
-      "gamma": 0.4751860632412945
+      "learning_rate": 0.02315715486001289,
+      "n_estimators": 1644,
+      "min_child_weight": 1,
+      "subsample": 0.518593055703441,
+      "colsample_bytree": 0.7832000482280542,
+      "reg_alpha": 0.019550463524331367,
+      "reg_lambda": 0.08779693202496726,
+      "gamma": 0.5562511422223217
     },
     "Text+Meta Emb": {
       "max_depth": 7,
@@ -153,11 +153,11 @@
       "l2_regularization": 0.0005488047000766044
     },
     "Text Emb": {
-      "max_iter": 212,
-      "learning_rate": 0.16391695463842848,
+      "max_iter": 357,
+      "learning_rate": 0.1746854083357362,
       "max_depth": 5,
-      "min_samples_leaf": 18,
-      "l2_regularization": 0.1001098290131753
+      "min_samples_leaf": 17,
+      "l2_regularization": 0.009241498568911734
     },
     "Text+Meta Emb": {
       "max_iter": 320,
@@ -219,13 +219,13 @@
       "max_features": "sqrt"
     },
     "Text Emb": {
-      "n_estimators": 485,
+      "n_estimators": 428,
       "max_depth": 14,
       "min_samples_leaf": 1,
       "max_features": "log2"
     },
     "Text+Meta Emb": {
-      "n_estimators": 491,
+      "n_estimators": 446,
       "max_depth": 12,
       "min_samples_leaf": 1,
       "max_features": "sqrt"

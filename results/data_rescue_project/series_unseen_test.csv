@@ -11,15 +11,15 @@ DRP broad,training purged of test series,1571,695,TF-IDF LR text only,series see
 DRP broad,training purged of test series,1571,695,TF-IDF LR text + all metadata,all test records,439,219,0.4988610478359909,0.9824123908093924,0.98208800332088
 DRP broad,training purged of test series,1571,695,TF-IDF LR text + all metadata,series unseen in training,374,154,0.4117647058823529,0.9689767176218123,0.9773022432113342
 DRP broad,training purged of test series,1571,695,TF-IDF LR text + all metadata,series seen in training,65,65,1.0,,
-DRP sa,canonical training split,1752,876,TF-IDF LR text only,all test records,439,220,0.5011389521640092,0.9520063806144479,0.955977584059776
-DRP sa,canonical training split,1752,876,TF-IDF LR text only,series unseen in training,357,149,0.4173669467787115,0.8975756853949062,0.9342733608673206
-DRP sa,canonical training split,1752,876,TF-IDF LR text only,series seen in training,82,71,0.8658536585365854,0.9999999999999999,1.0
-DRP sa,canonical training split,1752,876,TF-IDF LR text + all metadata,all test records,439,220,0.5011389521640092,0.9514753048014972,0.9520755500207556
-DRP sa,canonical training split,1752,876,TF-IDF LR text + all metadata,series unseen in training,357,149,0.4173669467787115,0.9009061665885684,0.929207537429014
-DRP sa,canonical training split,1752,876,TF-IDF LR text + all metadata,series seen in training,82,71,0.8658536585365854,1.0,1.0
-DRP sa,training purged of test series,1533,694,TF-IDF LR text only,all test records,439,220,0.5011389521640092,0.9438577174996866,0.9503320880033209
-DRP sa,training purged of test series,1533,694,TF-IDF LR text only,series unseen in training,357,149,0.4173669467787115,0.9106394847359272,0.9435660815694373
-DRP sa,training purged of test series,1533,694,TF-IDF LR text only,series seen in training,82,71,0.8658536585365854,0.9994048012645512,0.9961587708066582
-DRP sa,training purged of test series,1533,694,TF-IDF LR text + all metadata,all test records,439,220,0.5011389521640092,0.942945932730379,0.9451847239518472
-DRP sa,training purged of test series,1533,694,TF-IDF LR text + all metadata,series unseen in training,357,149,0.4173669467787115,0.9114681407461643,0.9376935983479607
-DRP sa,training purged of test series,1533,694,TF-IDF LR text + all metadata,series seen in training,82,71,0.8658536585365854,1.0,1.0
+DRP sa,canonical training split,1753,877,TF-IDF LR text only,all test records,439,219,0.4988610478359909,0.8946850365021259,0.9199045246990453
+DRP sa,canonical training split,1753,877,TF-IDF LR text only,series unseen in training,367,154,0.4196185286103542,0.8025635742236255,0.893604048533626
+DRP sa,canonical training split,1753,877,TF-IDF LR text only,series seen in training,72,65,0.9027777777777778,0.9999999999999998,1.0
+DRP sa,canonical training split,1753,877,TF-IDF LR text + all metadata,all test records,439,219,0.4988610478359909,0.9055249043933585,0.921357409713574
+DRP sa,canonical training split,1753,877,TF-IDF LR text + all metadata,series unseen in training,367,154,0.4196185286103542,0.8215015112031192,0.8935125906956893
+DRP sa,canonical training split,1753,877,TF-IDF LR text + all metadata,series seen in training,72,65,0.9027777777777778,1.0,1.0
+DRP sa,training purged of test series,1536,695,TF-IDF LR text only,all test records,439,219,0.4988610478359909,0.8951409745562987,0.9183893731838938
+DRP sa,training purged of test series,1536,695,TF-IDF LR text only,series unseen in training,367,154,0.4196185286103542,0.8255310218547948,0.9014084507042254
+DRP sa,training purged of test series,1536,695,TF-IDF LR text only,series seen in training,72,65,0.9027777777777778,0.9999999999999998,1.0
+DRP sa,training purged of test series,1536,695,TF-IDF LR text + all metadata,all test records,439,219,0.4988610478359909,0.9021548104353547,0.9180365296803653
+DRP sa,training purged of test series,1536,695,TF-IDF LR text + all metadata,series unseen in training,367,154,0.4196185286103542,0.8410786140769227,0.9011340771904153
+DRP sa,training purged of test series,1536,695,TF-IDF LR text + all metadata,series seen in training,72,65,0.9027777777777778,1.0,1.0

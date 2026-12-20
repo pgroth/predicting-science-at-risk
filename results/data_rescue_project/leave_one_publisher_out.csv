@@ -1,16 +1,16 @@
 analysis,pool,model,n_train,n_test,test_positives,test_prevalence,aucpr,auc,setting,seen_aucpr_text,seen_n_test
-held out: AmeriCorps,sa,Publisher only,2112,79,39,0.4936708860759494,0.4936708860759494,0.5,unseen,,
-held out: AmeriCorps,sa,TF-IDF LR text only,2112,79,39,0.4936708860759494,0.7284779882121465,0.7455128205128205,unseen,1.0,12.0
-held out: AmeriCorps,sa,TF-IDF LR text + metadata,2112,79,39,0.4936708860759494,0.8743129116109319,0.8493589743589742,unseen,,
-held out: Centers for Disease Control and Prevention,sa,Publisher only,843,1348,668,0.49554896142433236,0.49554896142433236,0.5,unseen,,
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,843,1348,668,0.49554896142433236,0.5807893384412001,0.607847173300458,unseen,0.9790687148290597,283.0
-held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,843,1348,668,0.49554896142433236,0.5325351105978022,0.49566748855230713,unseen,,
-held out: Department of Veterans Affairs,sa,Publisher only,1999,192,95,0.4947916666666667,0.4947916666666667,0.5,unseen,,
-held out: Department of Veterans Affairs,sa,TF-IDF LR text only,1999,192,95,0.4947916666666667,0.6493660549403784,0.45648399348887686,unseen,0.9239455404703083,39.0
-held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,1999,192,95,0.4947916666666667,0.6393975210811556,0.4937059142702117,unseen,,
-held out: Office of Enterprise Data and Analytics,sa,Publisher only,2102,89,44,0.4943820224719101,0.4943820224719101,0.5,unseen,,
-held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text only,2102,89,44,0.4943820224719101,0.5556036120036166,0.5535353535353535,unseen,0.9391555204055205,19.0
-held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text + metadata,2102,89,44,0.4943820224719101,0.6125888439101985,0.6424242424242425,unseen,,
-held out: U.S. Geological Survey,sa,Publisher only,1995,196,97,0.49489795918367346,0.49489795918367346,0.5,unseen,,
-held out: U.S. Geological Survey,sa,TF-IDF LR text only,1995,196,97,0.49489795918367346,0.5575556593006222,0.5437883994585025,unseen,0.9783111625216885,31.0
-held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,1995,196,97,0.49489795918367346,0.42039214245520934,0.35540976778090183,unseen,,
+held out: AmeriCorps,sa,Publisher only,2114,78,39,0.5,0.5,0.5,unseen,,
+held out: AmeriCorps,sa,TF-IDF LR text only,2114,78,39,0.5,0.6891746045615471,0.6962524654832347,unseen,0.9861111111111112,11.0
+held out: AmeriCorps,sa,TF-IDF LR text + metadata,2114,78,39,0.5,0.8308772041232277,0.7810650887573964,unseen,,
+held out: Centers for Disease Control and Prevention,sa,Publisher only,856,1336,668,0.5,0.5,0.5,unseen,,
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text only,856,1336,668,0.5,0.5406176503501938,0.5497586413998351,unseen,0.9184653321756847,265.0
+held out: Centers for Disease Control and Prevention,sa,TF-IDF LR text + metadata,856,1336,668,0.5,0.4867659570735437,0.4575370217648535,unseen,,
+held out: Department of Veterans Affairs,sa,Publisher only,1938,254,127,0.5,0.5,0.5,unseen,,
+held out: Department of Veterans Affairs,sa,TF-IDF LR text only,1938,254,127,0.5,0.6014167596882434,0.5109120218240437,unseen,0.9312606633562517,47.0
+held out: Department of Veterans Affairs,sa,TF-IDF LR text + metadata,1938,254,127,0.5,0.44073389876001634,0.41946183892367783,unseen,,
+held out: Office of Enterprise Data and Analytics,sa,Publisher only,2104,88,44,0.5,0.5,0.5,unseen,,
+held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text only,2104,88,44,0.5,0.49921924396405615,0.4674586776859504,unseen,0.7435554641436993,20.0
+held out: Office of Enterprise Data and Analytics,sa,TF-IDF LR text + metadata,2104,88,44,0.5,0.5319427391421361,0.559400826446281,unseen,,
+held out: U.S. Geological Survey,sa,Publisher only,1998,194,97,0.5,0.5,0.5,unseen,,
+held out: U.S. Geological Survey,sa,TF-IDF LR text only,1998,194,97,0.5,0.5045189184704508,0.4760335848655543,unseen,0.9043028053996396,49.0
+held out: U.S. Geological Survey,sa,TF-IDF LR text + metadata,1998,194,97,0.5,0.41666301499262604,0.3193750664257626,unseen,,
