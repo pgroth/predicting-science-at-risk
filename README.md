@@ -82,8 +82,8 @@ If you use this code or data, please cite the paper.
 
 ## History
 
-This repository grew out of the analysis for the first version of the manuscript (February 2026). We kept its
-approach and reworked the data and code to make every result reproducible: a recorded crawl of data.gov, a corrected
+This repository grew out of the analysis of Maja's MSc Thesis (Spring 2026). Using Claude, we kept its
+approach and reworked the data and code to make the result more reproducible: a recorded crawl of data.gov, a corrected
 grant sample, and a shared, tested package. The February analysis can still be re-run
 (`make drp SNAPSHOT=2026-02`). [`docs/RESULTS.md`](docs/RESULTS.md#appendix-b-the-february-2026-analysis) compares
 the two, and [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md#part-2-problems-found-in-the-february-2026-analysis) lists
