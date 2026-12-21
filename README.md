@@ -70,7 +70,7 @@ of Amsterdam. CC BY covers our own contribution; third-party content in these fi
 
 | Source | Used for | Terms |
 |---|---|---|
-| [Data.gov](https://data.gov) catalog API (crawled 19 Dec 2026) | dataset pools and candidates | U.S. federal data is "offered free and without restriction"; attribution requested ("Data retrieved from Data.gov"). Non-federal records (about 17% of the unlabeled pool) carry their own per-record licence. |
+| [Data.gov](https://data.gov) catalog API (crawled 19 Dec 2026) | dataset pools and candidates | U.S. federal data is "offered free and without restriction"; attribution requested ("Data retrieved from Data.gov"). Non-federal records (about 17% of the unlabeled pool) carry their own per-record licence. Note, contact us for the crawl. We are trying to upload to Zenodo but there seems to be issues. |
 | [Data Rescue Project](https://portal.datarescueproject.org/) portal | the list of rescued datasets | No data licence stated; please credit the Data Rescue Project. |
 | [DataCite](https://api.datacite.org) REST API | DOI metadata of rescued datasets | DataCite claims no ownership of the metadata. |
 | [Harvard Library Innovation Lab Data.gov archive](https://source.coop/harvard-lil/gov-data) | matching rescued datasets (no files included) | No data licence stated. |
