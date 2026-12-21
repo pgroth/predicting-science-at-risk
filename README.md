@@ -9,7 +9,7 @@ grants and datasets at risk have been recognised in advance, from their text and
 
 We look at this in two studies:
 
-- **Grant Witness** ([`grant_witness/`](grant_witness/)): about 10,700 NIH, NSF, EPA and SAMHSA grants that were
+- **Grant Witness** ([`grant_witness/`](grant_witness/)): about 10,000 NIH, NSF, EPA and SAMHSA grants that were
   terminated or frozen in 2025. Which of these interventions persisted, and which were reversed?
 - **Data Rescue Project** ([`data_rescue_project/`](data_rescue_project/)): which federal datasets on data.gov did
   volunteers of the [Data Rescue Project](https://www.datarescueproject.org/) choose to rescue? We compare the
