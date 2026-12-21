@@ -4,7 +4,7 @@ This repository holds the code and data behind the paper *Predicting Science at 
 Kathleen Gregory and Paul Groth.
 
 In 2025 and 2026, political interventions in the United States terminated research grants and took public datasets
-offline. Most efforts to track this record the damage after it happens. We ask a different question: **could the
+offline. Most efforts to track this record after it happens. We ask a different question: **could the
 grants and datasets at risk have been recognised in advance, from their text and metadata?**
 
 We look at this in two studies:
